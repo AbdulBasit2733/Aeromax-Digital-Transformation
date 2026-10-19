@@ -1,0 +1,32 @@
+# Cursor Rules - Aeromax Engineering
+
+You are assisting on the Aeromax Engineering codebase. Adhere strictly to these principles:
+
+## Tech Stack
+- Next.js 16.4.2 (App Router, Turbopack, Cache Components, Partial Prefetching)
+- React 19.3.0
+- Tailwind CSS v4 (configured via app/globals.css variables)
+- NextAuth v5 beta (Credentials Provider, Bcrypt)
+- Prisma ORM 6.4.1 + Supabase PostgreSQL
+- Supabase Storage (bucket: aeromax-media)
+- Lucide React Icons
+- Radix UI accessible primitives (@radix-ui/react-dialog, @radix-ui/react-slot)
+
+## Critical Constraints
+1. **Server Actions CRUD**:
+   - DO NOT create custom REST API routes in `app/api/*`.
+   - All CRUD logic belongs in `actions/` (`inquiries.ts`, `projects.ts`, `upload.ts`, `security.ts`).
+   - `app/api/auth/[...nextauth]` is the ONLY permitted API route.
+2. **Next.js 16 Proxy**:
+   - `proxy.ts` replaces `middleware.ts`. Do not introduce `middleware.ts`.
+3. **Async Headers**:
+   - `await headers()` and `await cookies()` are mandatory.
+4. **Static Prerendering**:
+   - All dynamic routes (`[slug]`) must export `generateStaticParams()`.
+   - Wrap `useSearchParams()` in `<Suspense>`.
+5. **No Admin Navigation on Public UI**:
+   - Do NOT add links to `/admin` or `/admin/login` in public headers, footers, or landing pages.
+6. **Global Dialog Popups**:
+   - Use `useFeedback()` from `@/context/feedback-context` for alerts, confirmations, errors, and success dialogs.
+7. **Verification**:
+   - Always run `npm run lint` and `npm run build` after modifications.
