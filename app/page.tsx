@@ -4,9 +4,11 @@ import Image from "next/image";
 import { useState } from "react";
 
 const services = [
-  { number: "01", title: "Structural Engineering", text: "Resilient structural systems designed for performance, clarity, and lasting value." },
-  { number: "02", title: "Civil & Infrastructure", text: "Thoughtful civil engineering that connects people, places, and possibility." },
-  { number: "03", title: "Project Management", text: "Disciplined delivery from first brief to final handover, without compromise." },
+  { number: "01", title: "Mechanical", text: "Advanced mechanical systems designed for efficiency, durability, and seamless integration across diverse engineering applications." },
+  { number: "02", title: "Electrical", text: "Reliable electrical installations and systems tailored to power modern infrastructure with safety and energy efficiency." },
+  { number: "03", title: "Plumbing", text: "Comprehensive plumbing solutions for water supply, drainage, and sanitation, ensuring reliability and compliance with industry standards." },
+  { number: "04", title: "HVAC", text: "Cutting-edge HVAC solutions for optimal climate control, energy efficiency, and indoor air quality in residential and commercial spaces." },
+  { number: "05", title: "Green Environment Solutions", text: "Eco-friendly solutions promoting sustainability through renewable energy, resource conservation, waste reduction, and energy-efficient technologies." },
 ];
 
 const projects = [
