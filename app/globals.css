@@ -95,6 +95,34 @@ h2 span { color: var(--muted); }
 .footer-links { display: flex; font-size: 11px; gap: 26px; letter-spacing: .1em; text-transform: uppercase; }
 .footer p { color: #778198; font-size: 11px; }
 
+.detail-page { background: var(--deep); color: white; min-height: 100vh; padding: 120px clamp(24px, 8vw, 128px) 90px; }
+.detail-shell { margin: 0 auto; max-width: 1120px; }
+.back-link { color: #b6bdcd; display: inline-block; font-size: 11px; letter-spacing: .12em; margin-bottom: 55px; text-transform: uppercase; }
+.back-link:hover { color: var(--amber); }
+.detail-page h1 { font-family: Georgia, serif; font-size: clamp(48px, 7vw, 88px); font-weight: 400; letter-spacing: -.05em; line-height: .95; margin: 22px 0 45px; }
+.detail-page h1 em { color: var(--amber); font-style: italic; }
+.detail-project-list { display: grid; gap: 22px; grid-template-columns: repeat(3, 1fr); margin-top: 65px; }
+.detail-project-card { background: #252d49; border: 1px solid #39425f; display: flex; flex-direction: column; transition: transform .25s, border-color .25s; }
+.detail-project-card:hover { border-color: var(--amber); transform: translateY(-5px); }
+.detail-project-image { height: 190px; overflow: hidden; position: relative; }
+.detail-project-card > div:last-child { padding: 24px; }
+.detail-kicker { color: var(--amber); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; }
+.detail-project-card h2 { font-size: 27px; margin: 17px 0 10px; }
+.detail-project-card p { color: #aeb5c4; font-size: 13px; line-height: 1.6; }
+.detail-arrow { color: white; display: inline-block; font-size: 11px; letter-spacing: .12em; margin-top: 18px; text-transform: uppercase; }
+.project-detail-card { background: white; color: var(--graphite); overflow: hidden; }
+.project-detail-header { align-items: center; background: var(--navy); color: white; display: grid; gap: 40px; grid-template-columns: 1fr 1fr; padding: 48px; }
+.project-detail-header h1 { font-size: clamp(42px, 5vw, 68px); margin: 18px 0 20px; }
+.detail-hero-image { height: 250px; object-fit: cover; width: 100%; }
+.project-pill { background: white; border-radius: 999px; color: var(--navy); display: inline-block; font-size: 11px; padding: 7px 12px; }
+.project-detail-body { padding: 45px 48px 55px; }
+.detail-overview { color: var(--muted); font-size: 16px; line-height: 1.7; margin: 18px 0 38px; }
+.project-facts { display: grid; gap: 32px 50px; grid-template-columns: repeat(2, 1fr); }
+.project-facts b { color: var(--navy); display: block; font-family: Georgia, serif; font-size: 18px; font-weight: 400; margin-bottom: 8px; text-transform: capitalize; }
+.project-facts p { color: var(--muted); font-size: 14px; line-height: 1.65; margin: 0; }
+.service-detail-card { background: white; color: var(--graphite); max-width: 760px; padding: clamp(35px, 7vw, 80px); }
+.service-detail-card h1 { color: var(--navy); margin-bottom: 24px; }
+.service-detail-card > p { color: var(--muted); font-size: 18px; line-height: 1.75; margin: 0 0 35px; max-width: 580px; }
 @media (max-width: 750px) {
   .site-header { height: 68px; }
   .menu-toggle { background: none; border: 0; display: flex; flex-direction: column; gap: 6px; padding: 12px; }
