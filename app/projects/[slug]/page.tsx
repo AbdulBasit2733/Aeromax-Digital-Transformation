@@ -1,0 +1,13 @@
+import Image from "next/image";
+
+const projects: Record<string, { title: string; type: string; location: string; duration: string; scope: string; outcome: string }> = {
+  "abs-airtech": { title: "ABS Airtech", type: "88 HP Midea VRF System", location: "Chikaltha MIDC, Aurangabad", duration: "1 week", scope: "Installation and commissioning of an advanced VRF HVAC system to ensure efficient climate control for the facility.", outcome: "The project was completed within the stipulated time frame, ensuring seamless operation and optimal performance of the system." },
+  "nathfoil-project": { title: "Nathfoil Project", type: "76 HP Bluestar VRF System", location: "Shendra DMIC, Auric City, Aurangabad", duration: "3 weeks", scope: "Supply, installation, and testing commissioning of an advanced VRF HVAC system to ensure efficient climate control for the facility.", outcome: "The project was completed within the stipulated time frame, ensuring seamless operation and optimal performance of the system." },
+  "warren-remedies-pvt-ltd": { title: "Warren Remedies Pvt. Ltd.", type: "66 HP Carrier VRF System", location: "Shendra DMIC, Auric City, Aurangabad", duration: "2 weeks", scope: "Execution, testing, and commissioning of an advanced VRF HVAC system to ensure efficient climate control for the facility.", outcome: "The project was completed within the stipulated time frame, ensuring seamless operation and optimal performance of the system." },
+};
+
+export default async function ProjectDetail({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const project = projects[slug] ?? projects["abs-airtech"];
+  return <main className="detail-page"><div className="detail-shell"><a className="back-link" href="/projects">← All projects</a><article className="project-detail-card"><div className="project-detail-header"><div><span className="detail-kicker">Project detail</span><h1>{project.title}</h1><span className="project-pill">{project.type}</span></div><Image src="/aeromax-hero.png" alt="Aeromax engineering project" width={480} height={300} className="detail-hero-image" /></div><div className="project-detail-body"><p className="eyebrow amber">Project overview</p><p className="detail-overview">We successfully executed the installation of a {project.type.toLowerCase()} for {project.title}, located in {project.location}.</p><div className="project-facts"><div><b>Scope of work</b><p>{project.scope}</p></div><div><b>Duration</b><p>{project.duration}</p></div><div><b>Location</b><p>{project.location}</p></div><div><b>Outcome</b><p>{project.outcome}</p></div></div></div></article></div></main>;
+}
