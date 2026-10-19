@@ -176,13 +176,19 @@ export default function Home() {
       if (!res.success) {
         showError({
           title: res.retryAfter ? "Rate Limit Exceeded" : "Submission Failed",
-          message: res.error || "Unable to send your inquiry. Please try again shortly.",
-          details: res.retryAfter ? `Retry allowed in ${res.retryAfter} seconds.` : undefined,
+          message:
+            res.error ||
+            "Unable to send your inquiry. Please try again shortly.",
+          details: res.retryAfter
+            ? `Retry allowed in ${res.retryAfter} seconds.`
+            : undefined,
         });
       } else {
         showSuccess({
           title: "Inquiry Successfully Dispatched",
-          message: res.data?.message || "Thank you. Our engineering team will review your specifications and contact you shortly.",
+          message:
+            res.data?.message ||
+            "Thank you. Our engineering team will review your specifications and contact you shortly.",
         });
         setFormData({
           name: "",
@@ -195,7 +201,8 @@ export default function Home() {
     } catch (err: unknown) {
       showError({
         title: "Connection Error",
-        message: "Network request failed. Please check your connection and try again.",
+        message:
+          "Network request failed. Please check your connection and try again.",
         details: err instanceof Error ? err.message : String(err),
       });
     } finally {
@@ -291,7 +298,9 @@ export default function Home() {
                   <span className="text-[11px] font-mono font-semibold tracking-wider text-slate-300 uppercase">
                     CERTIFIED MEP &amp; HVAC ENGINEERING
                   </span>
-                  <span className="hidden sm:inline-block text-slate-600">•</span>
+                  <span className="hidden sm:inline-block text-slate-600">
+                    •
+                  </span>
                   <span className="hidden sm:inline-block text-[11px] font-mono text-[#d99a36] tracking-wider uppercase font-medium">
                     AURANGABAD MIDC &amp; SHENDRA DMIC
                   </span>
@@ -309,7 +318,10 @@ export default function Home() {
 
                 {/* Engineering Subtitle */}
                 <p className="text-base sm:text-lg text-slate-300 max-w-xl leading-relaxed">
-                  Aeromax Engineering executes end-to-end commercial VRF climate systems, heavy mechanical pipe routing, and industrial electrical installations engineered with zero-leak nitrogen pressure testing and thermal modeling.
+                  Aeromax Engineering executes end-to-end commercial VRF climate
+                  systems, heavy mechanical pipe routing, and industrial
+                  electrical installations engineered with zero-leak nitrogen
+                  pressure testing and thermal modeling.
                 </p>
 
                 {/* Primary Action Controls */}
@@ -431,7 +443,11 @@ export default function Home() {
                       <button
                         type="button"
                         onClick={() =>
-                          setActiveSlide((prev) => (prev - 1 + heroSlides.length) % heroSlides.length)
+                          setActiveSlide(
+                            (prev) =>
+                              (prev - 1 + heroSlides.length) %
+                              heroSlides.length,
+                          )
                         }
                         aria-label="Previous Project Slide"
                         className="p-1.5 rounded-lg bg-[#1e253d] hover:bg-[#252f4e] text-slate-300 hover:text-white transition-colors"
@@ -440,7 +456,11 @@ export default function Home() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => setActiveSlide((prev) => (prev + 1) % heroSlides.length)}
+                        onClick={() =>
+                          setActiveSlide(
+                            (prev) => (prev + 1) % heroSlides.length,
+                          )
+                        }
                         aria-label="Next Project Slide"
                         className="p-1.5 rounded-lg bg-[#1e253d] hover:bg-[#252f4e] text-slate-300 hover:text-white transition-colors"
                       >
@@ -477,9 +497,13 @@ export default function Home() {
             <div className="mt-16 pt-8 border-t border-slate-800/80 grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
               <div className="space-y-1">
                 <div className="flex items-baseline gap-2">
-                  <span className="text-2xl sm:text-3xl font-serif text-[#d99a36]">230+ HP</span>
+                  <span className="text-2xl sm:text-3xl font-serif text-[#d99a36]">
+                    230+ HP
+                  </span>
                 </div>
-                <div className="text-xs font-semibold text-white">Delivered VRF Capacity</div>
+                <div className="text-xs font-semibold text-white">
+                  Delivered VRF Capacity
+                </div>
                 <p className="text-[11px] text-slate-400 leading-normal">
                   Chikaltha MIDC &amp; Shendra DMIC commercial installations
                 </p>
@@ -487,9 +511,13 @@ export default function Home() {
 
               <div className="space-y-1">
                 <div className="flex items-baseline gap-2">
-                  <span className="text-2xl sm:text-3xl font-serif text-[#d99a36]">450 PSI</span>
+                  <span className="text-2xl sm:text-3xl font-serif text-[#d99a36]">
+                    450 PSI
+                  </span>
                 </div>
-                <div className="text-xs font-semibold text-white">Nitrogen Pressure Tested</div>
+                <div className="text-xs font-semibold text-white">
+                  Nitrogen Pressure Tested
+                </div>
                 <p className="text-[11px] text-slate-400 leading-normal">
                   Zero-leak assurance across commercial refrigerant piping
                 </p>
@@ -497,9 +525,13 @@ export default function Home() {
 
               <div className="space-y-1">
                 <div className="flex items-baseline gap-2">
-                  <span className="text-2xl sm:text-3xl font-serif text-[#d99a36]">100%</span>
+                  <span className="text-2xl sm:text-3xl font-serif text-[#d99a36]">
+                    100%
+                  </span>
                 </div>
-                <div className="text-xs font-semibold text-white">On-Time Commissioning</div>
+                <div className="text-xs font-semibold text-white">
+                  On-Time Commissioning
+                </div>
                 <p className="text-[11px] text-slate-400 leading-normal">
                   Turnaround on schedule with manufacturer-certified sign-off
                 </p>
@@ -507,9 +539,13 @@ export default function Home() {
 
               <div className="space-y-1">
                 <div className="flex items-baseline gap-2">
-                  <span className="text-2xl sm:text-3xl font-serif text-[#d99a36]">&lt;0.5 mm</span>
+                  <span className="text-2xl sm:text-3xl font-serif text-[#d99a36]">
+                    &lt;0.5 mm
+                  </span>
                 </div>
-                <div className="text-xs font-semibold text-white">Structural Alignment</div>
+                <div className="text-xs font-semibold text-white">
+                  Structural Alignment
+                </div>
                 <p className="text-[11px] text-slate-400 leading-normal">
                   Vibration isolation and precision leveling on heavy rooftops
                 </p>
@@ -519,23 +555,14 @@ export default function Home() {
         </section>
 
         {/* SECTION 01: ABOUT US */}
-        <section id="about" className="section-light section-pad bg-white relative overflow-hidden">
+        <section
+          id="about"
+          className="section-light section-pad bg-white relative overflow-hidden"
+        >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            {/* CAD Coordinate Bar */}
-            <div className="flex items-center justify-between pb-6 mb-8 border-b border-slate-200 text-[10px] font-mono tracking-widest text-slate-400 uppercase">
-              <div className="flex items-center gap-2">
-                <span className="text-[#d99a36] font-bold">+</span>
-                <span>SYS_ARCH // 01-PHILOSOPHY</span>
-                <span>•</span>
-                <span>REG: MH-AUR-43N</span>
-              </div>
-              <div className="hidden sm:flex items-center gap-2">
-                <span>DATUM: ZERO TOLERANCE</span>
-                <span className="text-[#d99a36] font-bold">+</span>
-              </div>
+            <div className="section-label text-[#d99a36] mb-4">
+              01 // Who We Are
             </div>
-
-            <div className="section-label text-[#d99a36] mb-4">01 // Who We Are</div>
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
               <div className="lg:col-span-5 space-y-4">
                 <h2 className="text-3xl sm:text-5xl font-serif font-normal text-[#1d2339] leading-tight">
@@ -549,20 +576,31 @@ export default function Home() {
               </div>
               <div className="lg:col-span-7 space-y-6 text-slate-600 leading-relaxed text-base sm:text-lg">
                 <p className="text-slate-800 font-medium leading-relaxed font-sans">
-                  We believe the best engineering is felt before it is seen. It is the confidence in a structure, the ease of climate control, and the quiet assurance that every single detail has been considered.
+                  We believe the best engineering is felt before it is seen. It
+                  is the confidence in a structure, the ease of climate control,
+                  and the quiet assurance that every single detail has been
+                  considered.
                 </p>
                 <p className="font-sans">
-                  From complex industrial infrastructure in Aurangabad MIDC and Auric Smart City to purposeful commercial spaces, Aeromax brings technical rigour, precision calculation, and execution excellence together to build systems that stand the test of time.
+                  From complex industrial infrastructure in Aurangabad MIDC and
+                  Auric Smart City to purposeful commercial spaces, Aeromax
+                  brings technical rigour, precision calculation, and execution
+                  excellence together to build systems that stand the test of
+                  time.
                 </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-100 text-xs font-mono text-slate-700">
                   <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200/80 flex items-start gap-2.5">
                     <span className="text-[#d99a36] font-bold">[01]</span>
-                    <span>Precision load modeling &amp; psychrometric analysis</span>
+                    <span>
+                      Precision load modeling &amp; psychrometric analysis
+                    </span>
                   </div>
                   <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200/80 flex items-start gap-2.5">
                     <span className="text-[#d99a36] font-bold">[02]</span>
-                    <span>Zero-leak 450 PSI nitrogen pressure certification</span>
+                    <span>
+                      Zero-leak 450 PSI nitrogen pressure certification
+                    </span>
                   </div>
                 </div>
 
@@ -581,18 +619,25 @@ export default function Home() {
         </section>
 
         {/* SECTION 02: SERVICES */}
-        <section id="services" className="section-mist section-pad bg-[#f1f5f9] relative">
+        <section
+          id="services"
+          className="section-mist section-pad bg-[#f1f5f9] relative"
+        >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col md:flex-row md:items-end justify-between mb-12">
               <div>
-                <div className="section-label text-[#d99a36] mb-2">02 // Capabilities</div>
+                <div className="section-label text-[#d99a36] mb-2">
+                  02 // Capabilities
+                </div>
                 <h2 className="text-3xl sm:text-5xl font-serif font-normal text-[#1d2339]">
                   Expertise that <br />
                   <span className="text-slate-500">moves you forward.</span>
                 </h2>
               </div>
               <p className="text-sm text-slate-500 max-w-sm mt-4 md:mt-0 leading-relaxed font-sans">
-                Integrated mechanical, electrical, and HVAC services engineered for peak energy efficiency, durability, and full code compliance.
+                Integrated mechanical, electrical, and HVAC services engineered
+                for peak energy efficiency, durability, and full code
+                compliance.
               </p>
             </div>
 
@@ -630,11 +675,16 @@ export default function Home() {
         </section>
 
         {/* SECTION 03: SELECTED PROJECTS */}
-        <section id="projects" className="section-dark section-pad bg-[#1d2339] text-white relative">
+        <section
+          id="projects"
+          className="section-dark section-pad bg-[#1d2339] text-white relative"
+        >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-12">
               <div>
-                <div className="section-label text-[#d99a36] mb-2">03 // Selected Portfolio</div>
+                <div className="section-label text-[#d99a36] mb-2">
+                  03 // Selected Portfolio
+                </div>
                 <h2 className="text-3xl sm:text-5xl font-serif font-normal">
                   Made to matter.
                 </h2>
@@ -693,7 +743,9 @@ export default function Home() {
         {/* SECTION 04: OUR APPROACH */}
         <section id="approach" className="section-light section-pad bg-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="section-label text-[#d99a36] mb-4">04 // Execution Methodology</div>
+            <div className="section-label text-[#d99a36] mb-4">
+              04 // Execution Methodology
+            </div>
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start mb-12">
               <div className="lg:col-span-5">
                 <h2 className="text-3xl sm:text-5xl font-serif font-normal text-[#1d2339] leading-tight">
@@ -703,7 +755,9 @@ export default function Home() {
               </div>
               <div className="lg:col-span-7">
                 <p className="text-base sm:text-lg text-slate-600 leading-relaxed font-sans">
-                  Engineering excellence requires an uncompromising commitment to listening, thermodynamic and fluid dynamic modeling, and disciplined on-site verification.
+                  Engineering excellence requires an uncompromising commitment
+                  to listening, thermodynamic and fluid dynamic modeling, and
+                  disciplined on-site verification.
                 </p>
               </div>
             </div>
@@ -716,9 +770,13 @@ export default function Home() {
                   </span>
                   <div className="h-2 w-2 rounded-full bg-[#d99a36]" />
                 </div>
-                <h3 className="text-xl font-serif text-[#1d2339]">Listen &amp; Model</h3>
+                <h3 className="text-xl font-serif text-[#1d2339]">
+                  Listen &amp; Model
+                </h3>
                 <p className="text-sm text-slate-600 leading-relaxed font-sans">
-                  Every installation begins with understanding architectural constraints, occupancy loads, and heat gain calculations with certified Carrier E20-II modeling.
+                  Every installation begins with understanding architectural
+                  constraints, occupancy loads, and heat gain calculations with
+                  certified Carrier E20-II modeling.
                 </p>
               </div>
 
@@ -729,9 +787,13 @@ export default function Home() {
                   </span>
                   <div className="h-2 w-2 rounded-full bg-[#d99a36]" />
                 </div>
-                <h3 className="text-xl font-serif text-[#1d2339]">Calculate &amp; Route</h3>
+                <h3 className="text-xl font-serif text-[#1d2339]">
+                  Calculate &amp; Route
+                </h3>
                 <p className="text-sm text-slate-600 leading-relaxed font-sans">
-                  We turn complexity into compliant BIM schematics, refrigerant piping maps, and structural vibration isolation details before touching a single tool on site.
+                  We turn complexity into compliant BIM schematics, refrigerant
+                  piping maps, and structural vibration isolation details before
+                  touching a single tool on site.
                 </p>
               </div>
 
@@ -742,9 +804,13 @@ export default function Home() {
                   </span>
                   <div className="h-2 w-2 rounded-full bg-[#d99a36]" />
                 </div>
-                <h3 className="text-xl font-serif text-[#1d2339]">Commission &amp; Sign-off</h3>
+                <h3 className="text-xl font-serif text-[#1d2339]">
+                  Commission &amp; Sign-off
+                </h3>
                 <p className="text-sm text-slate-600 leading-relaxed font-sans">
-                  We verify each zone with 450 PSI nitrogen hold testing, acoustic decibel checks, and formal OEM manufacturer commissioning sign-offs.
+                  We verify each zone with 450 PSI nitrogen hold testing,
+                  acoustic decibel checks, and formal OEM manufacturer
+                  commissioning sign-offs.
                 </p>
               </div>
             </div>
@@ -752,7 +818,10 @@ export default function Home() {
         </section>
 
         {/* SECTION 05: INTERACTIVE CONTACT & INQUIRY FORM */}
-        <section id="contact" className="section-pad bg-[#131726] text-white relative overflow-hidden border-t border-slate-800">
+        <section
+          id="contact"
+          className="section-pad bg-[#131726] text-white relative overflow-hidden border-t border-slate-800"
+        >
           {/* Blueprint CAD Grid Overlay */}
           <div
             className="absolute inset-0 opacity-[0.08] pointer-events-none"
@@ -764,20 +833,6 @@ export default function Home() {
           />
 
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-            {/* Top Coordinate Marker */}
-            <div className="flex items-center justify-between pb-6 mb-8 border-b border-slate-800/80 text-[10px] font-mono tracking-widest text-slate-500 uppercase">
-              <div className="flex items-center gap-2">
-                <span className="text-[#d99a36] font-bold">+</span>
-                <span>SYS_DESK // INQUIRY-ROUTING</span>
-                <span>•</span>
-                <span>PORT: 443 / SSL ENCRYPTED</span>
-              </div>
-              <div className="hidden sm:flex items-center gap-2">
-                <span className="text-emerald-400">● LIVE DISPATCH</span>
-                <span className="text-[#d99a36] font-bold">+</span>
-              </div>
-            </div>
-
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
               {/* Left Column: Heading & Contact Meta */}
               <div className="w-full lg:col-span-5 space-y-6">
@@ -792,7 +847,9 @@ export default function Home() {
                   </span>
                 </h2>
                 <p className="text-base text-slate-300 leading-relaxed max-w-xl font-sans">
-                  Have an industrial MEP or VRF HVAC project in mind, or want to audit your existing facility&apos;s energy footprint? Submit your specifications directly to our engineering desk.
+                  Have an industrial MEP or VRF HVAC project in mind, or want to
+                  audit your existing facility&apos;s energy footprint? Submit
+                  your specifications directly to our engineering desk.
                 </p>
 
                 {/* Contact Meta Cards */}
@@ -838,7 +895,8 @@ export default function Home() {
                         Guaranteed Turnaround
                       </div>
                       <div className="text-sm font-semibold text-white leading-snug mt-0.5 font-sans">
-                        Technical review &amp; initial consultation within 24 business hours
+                        Technical review &amp; initial consultation within 24
+                        business hours
                       </div>
                     </div>
                   </div>
@@ -853,7 +911,8 @@ export default function Home() {
                       Engineering Consultation
                     </h3>
                     <p className="text-xs text-slate-500 mt-1">
-                      Protected with sliding-window rate limiting and secure submission handling.
+                      Protected with sliding-window rate limiting and secure
+                      submission handling.
                     </p>
                   </div>
                   <div className="hidden sm:block text-[10px] font-mono text-[#d99a36] border border-[#d99a36]/40 px-2 py-1 rounded">
@@ -871,7 +930,9 @@ export default function Home() {
                         type="text"
                         required
                         value={formData.name}
-                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                        onChange={(e) =>
+                          setFormData({ ...formData, name: e.target.value })
+                        }
                         placeholder="e.g. Sunil Deshmukh"
                         className="w-full h-11 px-3 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#d99a36] transition-all font-sans"
                       />
@@ -884,7 +945,9 @@ export default function Home() {
                         type="email"
                         required
                         value={formData.email}
-                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                        onChange={(e) =>
+                          setFormData({ ...formData, email: e.target.value })
+                        }
                         placeholder="e.g. s.deshmukh@company.com"
                         className="w-full h-11 px-3 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#d99a36] transition-all font-sans"
                       />
@@ -899,7 +962,9 @@ export default function Home() {
                       <input
                         type="tel"
                         value={formData.phone}
-                        onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                        onChange={(e) =>
+                          setFormData({ ...formData, phone: e.target.value })
+                        }
                         placeholder="+91 98000 00000"
                         className="w-full h-11 px-3 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#d99a36] transition-all font-sans"
                       />
@@ -910,14 +975,24 @@ export default function Home() {
                       </label>
                       <select
                         value={formData.service}
-                        onChange={(e) => setFormData({ ...formData, service: e.target.value })}
+                        onChange={(e) =>
+                          setFormData({ ...formData, service: e.target.value })
+                        }
                         className="w-full h-11 px-3 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#d99a36] transition-all font-sans"
                       >
                         <option value="HVAC">HVAC &amp; VRF Systems</option>
-                        <option value="Mechanical">Mechanical Engineering</option>
-                        <option value="Electrical">Electrical Installations</option>
-                        <option value="Plumbing">Plumbing &amp; Water Systems</option>
-                        <option value="Green Environment Solutions">Green Energy Solutions</option>
+                        <option value="Mechanical">
+                          Mechanical Engineering
+                        </option>
+                        <option value="Electrical">
+                          Electrical Installations
+                        </option>
+                        <option value="Plumbing">
+                          Plumbing &amp; Water Systems
+                        </option>
+                        <option value="Green Environment Solutions">
+                          Green Energy Solutions
+                        </option>
                       </select>
                     </div>
                   </div>
@@ -930,7 +1005,9 @@ export default function Home() {
                       required
                       rows={4}
                       value={formData.message}
-                      onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                      onChange={(e) =>
+                        setFormData({ ...formData, message: e.target.value })
+                      }
                       placeholder="Outline your building size, location (e.g. Shendra DMIC), tonnage/HP requirement, or project timeline..."
                       className="w-full p-3 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#d99a36] transition-all font-sans"
                     />
