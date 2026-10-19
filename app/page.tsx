@@ -12,9 +12,24 @@ const services = [
 ];
 
 const projects = [
-  { title: "Apex Logistics Hub", type: "Industrial Development", location: "Lagos, Nigeria", image: "/aeromax-hero.png" },
-  { title: "The Meridian Offices", type: "Commercial Architecture", location: "Abuja, Nigeria", image: "/aeromax-hero.png" },
-  { title: "Coastal Resilience Works", type: "Civil Infrastructure", location: "Port Harcourt, Nigeria", image: "/aeromax-hero.png" },
+  {
+    title: "ABS Airtech",
+    type: "88 HP Midea VRF System",
+    location: "Chikaltha MIDC, Aurangabad",
+    image: "/aeromax-hero.png",
+  },
+  {
+    title: "Nathfoil Project",
+    type: "76 HP Bluestar VRF System",
+    location: "Shendra DMIC, Auric City, Aurangabad",
+    image: "/aeromax-hero.png",
+  },
+  {
+    title: "Warren Remedies Pvt. Ltd.",
+    type: "66 HP Carrier VRF System",
+    location: "Shendra DMIC, Auric City, Aurangabad",
+    image: "/aeromax-hero.png",
+  },
 ];
 
 export default function Home() {
