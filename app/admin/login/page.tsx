@@ -1,10 +1,11 @@
 "use client";
 
 import React, { useState, Suspense } from "react";
+import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { useFeedback } from "@/context/feedback-context";
-import { Shield, Lock, Mail, Eye, EyeOff, ArrowLeft } from "lucide-react";
+import { Lock, Mail, Eye, EyeOff, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 
@@ -167,8 +168,15 @@ export default function AdminLoginPage() {
             <ArrowLeft className="h-3.5 w-3.5" /> Return to Website
           </Link>
 
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-[#d99a36]/10 border border-[#d99a36]/30 text-[#d99a36] shadow-inner">
-            <Shield className="h-7 w-7" />
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#d99a36]/10 border border-[#d99a36]/30 shadow-inner p-3">
+            <Image
+              src="/logo_2.webp"
+              alt="Aeromax Engineering Logo"
+              width={40}
+              height={40}
+              className="h-full w-full object-contain brightness-0 invert"
+              priority
+            />
           </div>
 
           <h1 className="text-2xl sm:text-3xl font-serif font-normal text-white">

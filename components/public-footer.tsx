@@ -1,80 +1,185 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 
 export function PublicFooter() {
   return (
-    <footer className="bg-[#131726] text-white border-t border-slate-800">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-12">
-          {/* Brand info */}
-          <div className="space-y-4 md:col-span-2">
-            <Link href="/" className="brand">
-              <span className="brand-mark">A</span>
+    <footer className="bg-[#131726] text-white border-t border-slate-800/90 relative overflow-hidden">
+      {/* Subtle CAD Grid Background */}
+      <div
+        className="absolute inset-0 opacity-[0.05] pointer-events-none"
+        style={{
+          backgroundImage:
+            "linear-gradient(rgba(217, 154, 54, 0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(217, 154, 54, 0.3) 1px, transparent 1px)",
+          backgroundSize: "48px 48px",
+        }}
+      />
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 relative z-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 py-12">
+          {/* Brand & Overview */}
+          <div className="space-y-4 lg:col-span-2">
+            <Link href="/" className="brand group flex items-center gap-3">
+              <div className="relative flex items-center justify-center h-8 w-8 rounded bg-[#d99a36]/10 border border-[#d99a36]/40 p-1 group-hover:border-[#d99a36] group-hover:bg-[#d99a36]/20 transition-all shadow-sm">
+                <Image
+                  src="/logo_2.webp"
+                  alt="Aeromax Engineering Logo"
+                  width={24}
+                  height={24}
+                  className="h-full w-full object-contain brightness-0 invert group-hover:scale-105 transition-transform"
+                />
+              </div>
               <span className="font-sans tracking-widest text-xs font-bold uppercase text-white">
-                AEROMAX<span className="brand-light"> ENGINEERING</span>
+                AEROMAX
+                <span className="text-slate-400 font-normal"> ENGINEERING</span>
               </span>
             </Link>
             <p className="text-slate-400 text-sm max-w-sm leading-relaxed">
-              Considered structural, civil, and MEP project solutions for modern infrastructure and commercial facilities.
+              Industrial MEP engineering, commercial VRF climate systems, and
+              precision structural coordination built for durability across
+              Maharashtra&apos;s manufacturing corridors.
             </p>
-            <div className="pt-2 text-xs text-slate-500 font-mono">
-              Aurangabad • Shendra DMIC • Waluj MIDC • Maharashtra, India
+            <div className="pt-2 text-[11px] text-slate-500 font-mono tracking-wider space-y-1">
+              <div>REGIONAL OPERATIONS:</div>
+              <div className="text-slate-400">
+                Shendra DMIC • Chikaltha MIDC • Waluj • Auric City
+              </div>
             </div>
           </div>
 
-          {/* Quick links */}
+          {/* Capabilities */}
           <div className="space-y-3">
-            <p className="text-xs uppercase tracking-widest font-bold text-[#d99a36]">
-              Navigation
+            <p className="text-[11px] font-mono uppercase tracking-widest font-bold text-[#d99a36]">
+              Capabilities
             </p>
-            <ul className="space-y-2 text-xs uppercase tracking-wider text-slate-300">
+            <ul className="space-y-2 text-xs uppercase tracking-wider text-slate-300 font-sans">
               <li>
-                <Link href="/#about" className="hover:text-[#d99a36] transition-colors">
-                  About Us
+                <Link
+                  href="/services/hvac"
+                  className="hover:text-[#d99a36] transition-colors"
+                >
+                  VRF Climate Systems
                 </Link>
               </li>
               <li>
-                <Link href="/#services" className="hover:text-[#d99a36] transition-colors">
-                  Services
+                <Link
+                  href="/services/mechanical"
+                  className="hover:text-[#d99a36] transition-colors"
+                >
+                  Mechanical Systems
                 </Link>
               </li>
               <li>
-                <Link href="/projects" className="hover:text-[#d99a36] transition-colors">
-                  Projects Catalog
+                <Link
+                  href="/services/electrical"
+                  className="hover:text-[#d99a36] transition-colors"
+                >
+                  Electrical Infrastructure
                 </Link>
               </li>
               <li>
-                <Link href="/#approach" className="hover:text-[#d99a36] transition-colors">
-                  Our Approach
+                <Link
+                  href="/services/plumbing"
+                  className="hover:text-[#d99a36] transition-colors"
+                >
+                  Plumbing &amp; Sanitation
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/services/green-environment-solutions"
+                  className="hover:text-[#d99a36] transition-colors"
+                >
+                  Green Energy Retrofits
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Direct contact */}
+          {/* Portfolio & Links */}
           <div className="space-y-3">
-            <p className="text-xs uppercase tracking-widest font-bold text-[#d99a36]">
-              Direct Inquiries
+            <p className="text-[11px] font-mono uppercase tracking-widest font-bold text-[#d99a36]">
+              Navigation
+            </p>
+            <ul className="space-y-2 text-xs uppercase tracking-wider text-slate-300 font-sans">
+              <li>
+                <Link
+                  href="/#about"
+                  className="hover:text-[#d99a36] transition-colors"
+                >
+                  01 Who We Are
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/#services"
+                  className="hover:text-[#d99a36] transition-colors"
+                >
+                  02 Capabilities
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/projects"
+                  className="hover:text-[#d99a36] transition-colors"
+                >
+                  03 Project Portfolio
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/#approach"
+                  className="hover:text-[#d99a36] transition-colors"
+                >
+                  04 Our Approach
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/#contact"
+                  className="hover:text-[#d99a36] transition-colors"
+                >
+                  05 Consultation Desk
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Direct Desk */}
+          <div className="space-y-3">
+            <p className="text-[11px] font-mono uppercase tracking-widest font-bold text-[#d99a36]">
+              Engineering Desk
             </p>
             <p className="text-xs text-slate-400 leading-relaxed">
-              Ready to discuss an upcoming engineering or HVAC installation project?
+              Consult with our senior MEP engineering team regarding technical
+              site specifications.
             </p>
-            <a
-              href="mailto:hello@aeromaxengineering.com"
-              className="inline-flex items-center gap-1.5 text-xs text-[#d99a36] hover:underline uppercase tracking-wider font-semibold"
-            >
-              hello@aeromaxengineering.com <ArrowUpRight className="h-3 w-3" />
-            </a>
+            <div className="pt-1">
+              <a
+                href="mailto:hello@aeromaxengineering.com"
+                className="inline-flex items-center gap-1.5 text-xs text-[#d99a36] hover:text-[#f4d180] uppercase tracking-wider font-mono font-semibold"
+              >
+                <span>hello@aeromaxengineering.com</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </a>
+            </div>
+            <div className="text-[10px] font-mono text-slate-500 pt-2">
+              RESPONSE: &lt; 24 BUSINESS HOURS
+            </div>
           </div>
         </div>
 
-        <div className="mt-12 pt-8 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
+        {/* Bottom Bar */}
+        <div className="mt-8 pt-8 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
           <p>© 2025 Aeromax Engineering Solutions. All rights reserved.</p>
-          <div className="flex gap-6">
-            <span>Built to endure.</span>
-            <span>Security Hardened</span>
+          <div className="flex flex-wrap items-center gap-6 font-mono text-[11px]">
+            <span className="text-slate-400">ISO 9001:2015 Standards</span>
+            <span>•</span>
+            <span className="text-slate-400">450 PSI Nitrogen Verified</span>
+            <span>•</span>
+            <span className="text-[#d99a36]">Built to endure.</span>
           </div>
         </div>
       </div>

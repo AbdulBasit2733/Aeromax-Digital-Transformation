@@ -120,26 +120,46 @@ export default async function ServiceDetailPage({
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-[#1d2339] text-white">
+    <div className="flex flex-col min-h-screen bg-[#131726] text-white relative">
+      {/* Blueprint CAD Grid Overlay */}
+      <div
+        className="absolute inset-0 opacity-[0.08] pointer-events-none"
+        style={{
+          backgroundImage:
+            "linear-gradient(rgba(217, 154, 54, 0.25) 1px, transparent 1px), linear-gradient(90deg, rgba(217, 154, 54, 0.25) 1px, transparent 1px)",
+          backgroundSize: "64px 64px",
+        }}
+      />
+
       <PublicHeader />
 
-      <main className="flex-1 pt-32 pb-24 px-4 sm:px-6 lg:px-8">
+      <main className="flex-1 pt-32 pb-24 px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="max-w-4xl mx-auto space-y-8">
-          {/* Breadcrumb Navigation */}
-          <div className="flex items-center gap-2 text-xs uppercase tracking-widest text-slate-400">
-            <Link href="/#services" className="hover:text-[#d99a36] flex items-center gap-1.5 transition-colors">
-              <ArrowLeft className="h-3.5 w-3.5" /> Back to Services
-            </Link>
-            <span>/</span>
-            <span className="text-[#d99a36]">{service.title}</span>
+          {/* Breadcrumb Navigation & Top Telemetry */}
+          <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-800 text-[10px] font-mono tracking-widest text-slate-400 uppercase">
+            <div className="flex items-center gap-2">
+              <Link href="/#services" className="hover:text-[#d99a36] flex items-center gap-1.5 transition-colors">
+                <ArrowLeft className="h-3.5 w-3.5" /> Back to Capabilities
+              </Link>
+              <span className="text-slate-600">/</span>
+              <span className="text-[#d99a36]">{service.title}</span>
+            </div>
+            <div className="hidden sm:flex items-center gap-2 text-slate-500">
+              <span className="text-[#d99a36] font-bold">+</span>
+              <span>SYS_CAPABILITY // {slug.toUpperCase()}</span>
+            </div>
           </div>
 
           {/* Service Card */}
-          <article className="bg-white text-slate-900 rounded-2xl p-8 sm:p-12 shadow-2xl space-y-8">
+          <article className="bg-white text-slate-900 rounded-2xl p-8 sm:p-12 shadow-2xl space-y-8 border border-slate-200">
             <div className="space-y-4 pb-6 border-b border-slate-200">
               <div className="flex items-center justify-between">
-                <Badge variant="amber">{service.category}</Badge>
-                {getServiceIcon()}
+                <Badge variant="amber" className="font-mono text-xs">
+                  {service.category}
+                </Badge>
+                <div className="p-3 rounded-xl bg-[#131726] border border-slate-800">
+                  {getServiceIcon()}
+                </div>
               </div>
 
               <h1 className="text-3xl sm:text-5xl font-serif font-normal text-[#1d2339]">
@@ -153,14 +173,17 @@ export default async function ServiceDetailPage({
 
             {/* Highlights */}
             <div className="space-y-4">
-              <h2 className="text-lg font-serif text-[#1d2339]">
-                Key Engineering Deliverables & Capabilities
-              </h2>
+              <div className="flex items-center gap-2">
+                <span className="h-2 w-2 rounded-full bg-[#d99a36]" />
+                <h2 className="text-lg font-serif text-[#1d2339]">
+                  Key Engineering Deliverables &amp; Capabilities
+                </h2>
+              </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {service.highlights.map((item, idx) => (
                   <div
                     key={idx}
-                    className="flex items-start gap-3 p-4 bg-slate-50 border border-slate-200/80 rounded-lg text-sm text-slate-700"
+                    className="flex items-start gap-3 p-4 bg-slate-50 border border-slate-200/80 rounded-xl text-sm text-slate-700 font-sans"
                   >
                     <CheckCircle2 className="h-5 w-5 text-emerald-600 flex-shrink-0 mt-0.5" />
                     <span>{item}</span>
@@ -170,7 +193,7 @@ export default async function ServiceDetailPage({
             </div>
 
             {/* Standards */}
-            <div className="flex items-center gap-3 p-4 bg-amber-500/10 border border-amber-500/30 rounded-lg text-xs text-[#1d2339] font-medium">
+            <div className="flex items-center gap-3 p-4 bg-amber-500/10 border border-[#d99a36]/30 rounded-xl text-xs text-[#1d2339] font-mono">
               <ShieldCheck className="h-5 w-5 text-[#d99a36] flex-shrink-0" />
               <span>
                 Standard Compliance: <strong className="font-semibold">{service.standards}</strong>
@@ -178,20 +201,21 @@ export default async function ServiceDetailPage({
             </div>
 
             {/* CTA */}
-            <div className="pt-6 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="pt-6 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 bg-slate-50 p-6 rounded-xl border border-slate-200/80">
               <div>
                 <p className="text-sm font-semibold text-[#1d2339]">
                   Have an upcoming tender or engineering requirement?
                 </p>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-500 font-sans mt-0.5">
                   Our specialists provide comprehensive design sizing and quote estimates.
                 </p>
               </div>
               <Link
                 href="/#contact"
-                className="button button-amber flex items-center gap-2 whitespace-nowrap"
+                className="button button-amber flex items-center gap-2 whitespace-nowrap shadow-md group"
               >
-                Discuss Your Project <ArrowUpRight className="h-4 w-4" />
+                <span>Consult Engineering Desk</span>
+                <ArrowUpRight className="h-4 w-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
               </Link>
             </div>
           </article>

@@ -58,7 +58,7 @@ const initialProjects: ProjectItem[] = [
     duration: "3 weeks",
     scope: "Supply, installation, and testing commissioning of an advanced VRF HVAC system to ensure efficient climate control for the facility.",
     outcome: "The project was completed within the stipulated time frame, ensuring seamless operation and optimal performance of the system.",
-    image: "/aeromax-hero.png",
+    image: "/project-nathfoil.jpg",
     published: true,
   },
   {
@@ -69,7 +69,7 @@ const initialProjects: ProjectItem[] = [
     duration: "2 weeks",
     scope: "Execution, testing, and commissioning of an advanced VRF HVAC system to ensure efficient climate control for the facility.",
     outcome: "The project was completed within the stipulated time frame, ensuring seamless operation and optimal performance of the system.",
-    image: "/aeromax-hero.png",
+    image: "/project-warren.jpg",
     published: true,
   },
 ];

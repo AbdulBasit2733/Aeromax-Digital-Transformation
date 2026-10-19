@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
@@ -80,8 +81,16 @@ export default function AdminLayout({
       {/* Sidebar for Desktop */}
       <aside className="hidden md:flex flex-col w-64 bg-[#131726] border-r border-slate-800 flex-shrink-0">
         <div className="p-6 border-b border-slate-800 flex items-center justify-between">
-          <Link href="/admin" className="brand text-white">
-            <span className="brand-mark">A</span>
+          <Link href="/admin" className="brand text-white flex items-center gap-3">
+            <div className="relative flex items-center justify-center h-8 w-8 rounded bg-[#d99a36]/10 border border-[#d99a36]/40 p-1 shadow-sm">
+              <Image
+                src="/logo_2.webp"
+                alt="Aeromax Admin Logo"
+                width={24}
+                height={24}
+                className="h-full w-full object-contain brightness-0 invert"
+              />
+            </div>
             <span className="font-sans text-xs tracking-widest font-bold uppercase">
               AEROMAX <span className="text-[#d99a36]">ADMIN</span>
             </span>
@@ -148,8 +157,16 @@ export default function AdminLayout({
       <div className="flex-1 flex flex-col min-w-0">
         {/* Mobile Header */}
         <header className="md:hidden bg-[#131726] border-b border-slate-800 p-4 flex items-center justify-between sticky top-0 z-30">
-          <Link href="/admin" className="brand text-white">
-            <span className="brand-mark">A</span>
+          <Link href="/admin" className="brand text-white flex items-center gap-2.5">
+            <div className="relative flex items-center justify-center h-7 w-7 rounded bg-[#d99a36]/10 border border-[#d99a36]/40 p-1 shadow-sm">
+              <Image
+                src="/logo_2.webp"
+                alt="Aeromax Admin Logo"
+                width={20}
+                height={20}
+                className="h-full w-full object-contain brightness-0 invert"
+              />
+            </div>
             <span className="text-xs tracking-wider font-bold">AEROMAX ADMIN</span>
           </Link>
           <button
