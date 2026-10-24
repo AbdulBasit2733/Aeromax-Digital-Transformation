@@ -5,11 +5,13 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import { PublicHeader } from "@/components/public-header";
 import { PublicFooter } from "@/components/public-footer";
+import { ProjectImageSliderDialog } from "@/components/project-image-slider-dialog";
 import { useFeedback } from "@/context/feedback-context";
 import { submitInquiryAction } from "@/actions/inquiries";
 import { getServicesAction } from "@/actions/services";
+import { getProjectsAction } from "@/actions/projects";
 import { getHeroSlidesAction } from "@/actions/hero";
-import { HeroSlideItem } from "@/lib/store";
+import { HeroSlideItem, ProjectItem } from "@/lib/store";
 import { SITE_CONFIG } from "@/lib/site-config";
 import {
   ArrowUpRight,
@@ -53,34 +55,12 @@ function getServiceIcon(slug: string) {
   }
 }
 
-const projects = [
-  {
-    slug: "abs-airtech",
-    title: "ABS Airtech",
-    type: "88 HP Midea VRF System",
-    location: "Chikaltha MIDC, Aurangabad",
-    image: "/aeromax-hero.png",
-  },
-  {
-    slug: "nathfoil-project",
-    title: "Nathfoil Project",
-    type: "76 HP Bluestar VRF System",
-    location: "Shendra DMIC, Auric City, Aurangabad",
-    image: "/project-nathfoil.jpg",
-  },
-  {
-    slug: "warren-remedies-pvt-ltd",
-    title: "Warren Remedies Pvt. Ltd.",
-    type: "66 HP Carrier VRF System",
-    location: "Shendra DMIC, Auric City, Aurangabad",
-    image: "/project-warren.jpg",
-  },
-];
-
 export default function Home() {
   const { showSuccess, showError } = useFeedback();
   const [activeSlide, setActiveSlide] = useState(0);
   const [heroSlides, setHeroSlides] = useState<HeroSlideItem[]>([]);
+  const [portfolioProjects, setPortfolioProjects] = useState<ProjectItem[]>([]);
+  const [sliderProject, setSliderProject] = useState<ProjectItem | null>(null);
   const [services, setServices] = useState<
     { number: string; slug: string; title: string; text: string }[]
   >([]);
@@ -109,6 +89,14 @@ export default function Home() {
             .filter((s) => s.published)
             .sort((a, b) => a.sortOrder - b.sortOrder)
         );
+      }
+    });
+  }, []);
+
+  useEffect(() => {
+    getProjectsAction().then((res) => {
+      if (res.success && res.data) {
+        setPortfolioProjects(res.data.filter((p) => p.published));
       }
     });
   }, []);
@@ -183,7 +171,7 @@ export default function Home() {
         {/* HERO SECTION: MODERN INDUSTRIAL & MEP ENGINEERING SHOWCASE */}
         <section
           id="home"
-          className="relative min-h-[820px] pt-32 pb-24 overflow-hidden bg-[var(--hero-bg)] text-white flex items-center"
+          className="relative min-h-[820px] pt-32 pb-24 overflow-hidden bg-[#131726] text-white flex items-center"
         >
           {/* Blueprint CAD Grid Overlay */}
           <div
@@ -235,7 +223,7 @@ export default function Home() {
             ))}
 
             {/* Mobile Contrast Dimmer (Ensures 100% text legibility on narrow screens) */}
-            <div className="absolute inset-0 bg-[var(--hero-bg)]/65 lg:hidden" />
+            <div className="absolute inset-0 bg-[#131726]/65 lg:hidden" />
 
             {/* Seamless Vignette & Boundary Dissolve Gradients into #131726 */}
             {/* Left Edge Dissolve: Wide horizontal gradient blending seamlessly into solid navy */}
@@ -255,15 +243,15 @@ export default function Home() {
               {/* Left Column: Headlines & Action Hub */}
               <div className="w-full lg:col-span-7 space-y-6 lg:pr-4">
                 {/* Live Engineering Status Pill */}
-                <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-[var(--slate-800)] border border-[var(--slate-700)]/80 shadow-inner">
+                <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-[#1e253d] border border-slate-700/80 shadow-inner">
                   <span className="relative flex h-2 w-2">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                     <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
                   </span>
-                  <span className="text-[11px] font-mono font-semibold tracking-wider text-[var(--slate-300)] uppercase">
+                  <span className="text-[11px] font-mono font-semibold tracking-wider text-slate-300 uppercase">
                     CERTIFIED MEP &amp; HVAC ENGINEERING
                   </span>
-                  <span className="hidden sm:inline-block text-[var(--slate-600)]">
+                  <span className="hidden sm:inline-block text-slate-600">
                     •
                   </span>
                   <span className="hidden sm:inline-block text-[11px] font-mono text-[#d99a36] tracking-wider uppercase font-medium">
@@ -282,7 +270,7 @@ export default function Home() {
                 </h1>
 
                 {/* Engineering Subtitle */}
-                <p className="text-base sm:text-lg text-[var(--slate-300)] max-w-xl leading-relaxed">
+                <p className="text-base sm:text-lg text-slate-300 max-w-xl leading-relaxed">
                   Aeromax Engineering executes end-to-end commercial VRF climate
                   systems, heavy mechanical pipe routing, and industrial
                   electrical installations engineered with zero-leak nitrogen
@@ -300,14 +288,14 @@ export default function Home() {
                   </Link>
                   <Link
                     href="/#contact"
-                    className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-white px-5 py-3.5 rounded bg-[var(--slate-800)] border border-[var(--slate-700)] hover:border-[#d99a36] hover:bg-[var(--slate-700)] transition-all"
+                    className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-white px-5 py-3.5 rounded bg-[#1e253d] border border-slate-700 hover:border-[#d99a36] hover:bg-[#252f4e] transition-all"
                   >
                     <Compass className="h-4 w-4 text-[#d99a36]" />
                     <span>Request Engineering Audit</span>
                   </Link>
                   <Link
                     href="/#services"
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--slate-400)] hover:text-[#d99a36] py-2 transition-colors ml-1"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400 hover:text-[#d99a36] py-2 transition-colors ml-1"
                   >
                     <Layers className="h-3.5 w-3.5 text-[#d99a36]" />
                     <span>Capabilities</span>
@@ -315,7 +303,7 @@ export default function Home() {
                 </div>
 
                 {/* Micro CAD Technical Specs Bar */}
-                <div className="pt-6 border-t border-[var(--slate-800)]/80 flex flex-wrap items-center gap-y-2 gap-x-6 text-[11px] font-mono text-[var(--slate-400)]">
+                <div className="pt-6 border-t border-slate-800/80 flex flex-wrap items-center gap-y-2 gap-x-6 text-[11px] font-mono text-slate-400">
                   <div className="flex items-center gap-1.5">
                     <CheckCircle2 className="h-3.5 w-3.5 text-[#d99a36]" />
                     <span>ISO 9001:2015 Standards</span>
@@ -336,14 +324,14 @@ export default function Home() {
                 {heroSlides.length > 0 && (<>
                 {/* Top Architectural Telemetry Tag (Boundless floating HUD) */}
                 <div className="flex items-center justify-between text-xs gap-3">
-                  <div className="bg-[var(--hero-bg)]/85 backdrop-blur-md px-3.5 py-1.5 rounded-lg border border-[var(--slate-700)]/80 flex items-center gap-2 shadow-xl">
+                  <div className="bg-[#131726]/85 backdrop-blur-md px-3.5 py-1.5 rounded-lg border border-slate-700/80 flex items-center gap-2 shadow-xl">
                     <Activity className="h-3.5 w-3.5 text-[#d99a36] animate-pulse" />
-                    <span className="font-mono text-[10px] uppercase font-bold text-[var(--slate-200)] tracking-wider">
+                    <span className="font-mono text-[10px] uppercase font-bold text-slate-200 tracking-wider">
                       {heroSlides[activeSlide]?.dwg}
                     </span>
                   </div>
                   <div className="bg-[#d99a36] text-[#131726] font-mono text-[10px] font-bold px-3 py-1.5 rounded-md tracking-wider uppercase shadow-md flex items-center gap-1.5">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[var(--hero-bg)] animate-ping" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#131726] animate-ping" />
                     <span>{heroSlides[activeSlide]?.badge}</span>
                   </div>
                 </div>
@@ -351,13 +339,13 @@ export default function Home() {
                 {/* Middle Floating Telemetry HUD Cards */}
                 <div className="my-auto py-6 space-y-4">
                   {/* Floating HUD Pill 1 (Top-Right aligned) */}
-                  <div className="bg-[var(--hero-bg)]/85 backdrop-blur-md border border-[var(--slate-700)]/80 p-3.5 rounded-xl shadow-2xl space-y-1 max-w-[240px] ml-auto transition-all duration-500">
+                  <div className="bg-[#131726]/85 backdrop-blur-md border border-slate-700/80 p-3.5 rounded-xl shadow-2xl space-y-1 max-w-[240px] ml-auto transition-all duration-500">
                     <div className="flex items-center gap-2.5">
                       <div className="p-2 rounded-lg bg-[#d99a36]/20 text-[#d99a36]">
                         <Wind className="h-4 w-4" />
                       </div>
                       <div>
-                        <div className="text-[10px] font-mono text-[var(--slate-400)] uppercase tracking-wider">
+                        <div className="text-[10px] font-mono text-slate-400 uppercase tracking-wider">
                           {heroSlides[activeSlide]?.metric1Label}
                         </div>
                         <div className="text-xs font-bold text-white font-mono">
@@ -368,12 +356,12 @@ export default function Home() {
                   </div>
 
                   {/* Floating HUD Pill 2 (Bottom-Left aligned) */}
-                  <div className="bg-[var(--hero-bg)]/85 backdrop-blur-md border border-[var(--slate-700)]/80 p-3.5 rounded-xl shadow-2xl flex items-center gap-3 max-w-[260px] mr-auto transition-all duration-500">
+                  <div className="bg-[#131726]/85 backdrop-blur-md border border-slate-700/80 p-3.5 rounded-xl shadow-2xl flex items-center gap-3 max-w-[260px] mr-auto transition-all duration-500">
                     <div className="p-2 rounded-lg bg-blue-500/20 text-blue-400">
                       <Gauge className="h-4 w-4" />
                     </div>
                     <div>
-                      <div className="text-[10px] font-mono text-[var(--slate-400)] uppercase tracking-wider">
+                      <div className="text-[10px] font-mono text-slate-400 uppercase tracking-wider">
                         {heroSlides[activeSlide]?.metric2Label}
                       </div>
                       <div className="text-xs font-bold text-white font-mono">
@@ -384,7 +372,7 @@ export default function Home() {
                 </div>
 
                 {/* Bottom Blueprint Spec Banner & Slide Controls */}
-                <div className="bg-[var(--hero-bg)]/90 backdrop-blur-md border border-[var(--slate-700)]/80 rounded-xl p-4 shadow-2xl space-y-3">
+                <div className="bg-[#131726]/90 backdrop-blur-md border border-slate-700/80 rounded-xl p-4 shadow-2xl space-y-3">
                   <div className="flex items-center justify-between text-xs gap-3">
                     <Link
                       href={`/projects/${heroSlides[activeSlide]?.slug}`}
@@ -395,7 +383,7 @@ export default function Home() {
                         <div className="font-serif text-white font-medium text-sm sm:text-base truncate group-hover:text-[#d99a36] transition-colors">
                           {heroSlides[activeSlide]?.title}
                         </div>
-                        <div className="text-[11px] font-mono text-[var(--slate-400)] truncate">
+                        <div className="text-[11px] font-mono text-slate-400 truncate">
                           {heroSlides[activeSlide]?.type}
                         </div>
                       </div>
@@ -403,7 +391,7 @@ export default function Home() {
                     </Link>
 
                     <div className="flex items-center gap-1.5 shrink-0">
-                      <span className="text-[11px] font-mono text-[var(--slate-400)] mr-1.5">
+                      <span className="text-[11px] font-mono text-slate-400 mr-1.5">
                         {heroSlides[activeSlide]?.id} / 0{heroSlides.length}
                       </span>
                       <button
@@ -416,7 +404,7 @@ export default function Home() {
                           )
                         }
                         aria-label="Previous Project Slide"
-                        className="p-1.5 rounded-lg bg-[var(--slate-800)] hover:bg-[var(--slate-700)] text-[var(--slate-300)] hover:text-white transition-colors"
+                        className="p-1.5 rounded-lg bg-[#1e253d] hover:bg-[#252f4e] text-slate-300 hover:text-white transition-colors"
                       >
                         <ChevronLeft className="h-4 w-4" />
                       </button>
@@ -428,7 +416,7 @@ export default function Home() {
                           )
                         }
                         aria-label="Next Project Slide"
-                        className="p-1.5 rounded-lg bg-[var(--slate-800)] hover:bg-[var(--slate-700)] text-[var(--slate-300)] hover:text-white transition-colors"
+                        className="p-1.5 rounded-lg bg-[#1e253d] hover:bg-[#252f4e] text-slate-300 hover:text-white transition-colors"
                       >
                         <ChevronRight className="h-4 w-4" />
                       </button>
@@ -449,7 +437,7 @@ export default function Home() {
                           className={`h-1 rounded-full transition-all duration-300 ${
                             idx === activeSlide
                               ? "bg-[#d99a36] shadow-sm shadow-[#d99a36]/50"
-                              : "bg-slate-700/80 group-hover:bg-[var(--slate-600)]"
+                              : "bg-slate-700/80 group-hover:bg-slate-600"
                           }`}
                         />
                       </button>
@@ -461,7 +449,7 @@ export default function Home() {
             </div>
 
             {/* Bottom Engineering Performance Telemetry Strip */}
-            <div className="mt-16 pt-8 border-t border-[var(--slate-800)]/80 grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
+            <div className="mt-16 pt-8 border-t border-slate-800/80 grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
               <div className="space-y-1">
                 <div className="flex items-baseline gap-2">
                   <CountUpStat end={230} suffix="+ HP" className="text-2xl sm:text-3xl font-serif text-[#d99a36]" />
@@ -469,7 +457,7 @@ export default function Home() {
                 <div className="text-xs font-semibold text-white">
                   Delivered VRF Capacity
                 </div>
-                <p className="text-[11px] text-[var(--slate-400)] leading-normal">
+                <p className="text-[11px] text-slate-400 leading-normal">
                   Chikaltha MIDC &amp; Shendra DMIC commercial installations
                 </p>
               </div>
@@ -481,7 +469,7 @@ export default function Home() {
                 <div className="text-xs font-semibold text-white">
                   Nitrogen Pressure Tested
                 </div>
-                <p className="text-[11px] text-[var(--slate-400)] leading-normal">
+                <p className="text-[11px] text-slate-400 leading-normal">
                   Zero-leak assurance across commercial refrigerant piping
                 </p>
               </div>
@@ -493,7 +481,7 @@ export default function Home() {
                 <div className="text-xs font-semibold text-white">
                   On-Time Commissioning
                 </div>
-                <p className="text-[11px] text-[var(--slate-400)] leading-normal">
+                <p className="text-[11px] text-slate-400 leading-normal">
                   Turnaround on schedule with manufacturer-certified sign-off
                 </p>
               </div>
@@ -505,7 +493,7 @@ export default function Home() {
                 <div className="text-xs font-semibold text-white">
                   Structural Alignment
                 </div>
-                <p className="text-[11px] text-[var(--slate-400)] leading-normal">
+                <p className="text-[11px] text-slate-400 leading-normal">
                   Vibration isolation and precision leveling on heavy rooftops
                 </p>
               </div>
@@ -526,15 +514,15 @@ export default function Home() {
               <div className="lg:col-span-5 space-y-4">
                 <h2 className="text-3xl sm:text-5xl font-serif font-normal text-[#1d2339] leading-tight">
                   Engineering with <br />
-                  <span className="text-[var(--slate-500)]">intention.</span>
+                  <span className="text-slate-500">intention.</span>
                 </h2>
-                <div className="pt-2 text-xs font-mono text-[var(--slate-500)] uppercase tracking-wider flex items-center gap-2">
+                <div className="pt-2 text-xs font-mono text-slate-500 uppercase tracking-wider flex items-center gap-2">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#d99a36]" />
                   <span>ISO 9001:2015 &amp; NBC Compliant Standards</span>
                 </div>
               </div>
-              <div className="lg:col-span-7 space-y-6 text-[var(--slate-600)] leading-relaxed text-base sm:text-lg">
-                <p className="text-[var(--slate-800)] font-medium leading-relaxed font-sans">
+              <div className="lg:col-span-7 space-y-6 text-slate-600 leading-relaxed text-base sm:text-lg">
+                <p className="text-slate-800 font-medium leading-relaxed font-sans">
                   We believe the best engineering is felt before it is seen. It
                   is the confidence in a structure, the ease of climate control,
                   and the quiet assurance that every single detail has been
@@ -548,14 +536,14 @@ export default function Home() {
                   time.
                 </p>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-[var(--slate-100)] text-xs font-mono text-[var(--slate-700)]">
-                  <div className="p-3.5 rounded-lg bg-[var(--slate-100)] border border-[var(--slate-200)]/80 flex items-start gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-100 text-xs font-mono text-slate-700">
+                  <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200/80 flex items-start gap-2.5">
                     <span className="text-[#d99a36] font-bold">[01]</span>
                     <span>
                       Precision load modeling &amp; psychrometric analysis
                     </span>
                   </div>
-                  <div className="p-3.5 rounded-lg bg-[var(--slate-100)] border border-[var(--slate-200)]/80 flex items-start gap-2.5">
+                  <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200/80 flex items-start gap-2.5">
                     <span className="text-[#d99a36] font-bold">[02]</span>
                     <span>
                       Zero-leak 450 PSI nitrogen pressure certification
@@ -590,10 +578,10 @@ export default function Home() {
                 </div>
                 <h2 className="text-3xl sm:text-5xl font-serif font-normal text-[#1d2339]">
                   Expertise that <br />
-                  <span className="text-[var(--slate-500)]">moves you forward.</span>
+                  <span className="text-slate-500">moves you forward.</span>
                 </h2>
               </div>
-              <p className="text-sm text-[var(--slate-500)] max-w-sm mt-4 md:mt-0 leading-relaxed font-sans">
+              <p className="text-sm text-slate-500 max-w-sm mt-4 md:mt-0 leading-relaxed font-sans">
                 Integrated mechanical, electrical, and HVAC services engineered
                 for peak energy efficiency, durability, and full code
                 compliance.
@@ -605,7 +593,7 @@ export default function Home() {
                 <Link
                   key={service.number}
                   href={`/services/${service.slug}`}
-                  className="bg-white p-8 rounded-xl border border-[var(--slate-200)] hover:border-[#d99a36] hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group relative overflow-hidden"
+                  className="bg-white p-8 rounded-xl border border-slate-200 hover:border-[#d99a36] hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group relative overflow-hidden"
                 >
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
@@ -619,11 +607,11 @@ export default function Home() {
                     <h3 className="text-2xl font-serif font-normal text-[#1d2339] group-hover:text-[#d99a36] transition-colors">
                       {service.title}
                     </h3>
-                    <p className="text-sm text-[var(--slate-600)] leading-relaxed font-sans">
+                    <p className="text-sm text-slate-600 leading-relaxed font-sans">
                       {service.text}
                     </p>
                   </div>
-                  <div className="pt-6 border-t border-[var(--slate-100)] flex items-center justify-between text-[11px] font-mono font-semibold uppercase tracking-wider text-[var(--slate-400)] group-hover:text-[#1d2339] transition-colors">
+                  <div className="pt-6 border-t border-slate-100 flex items-center justify-between text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-400 group-hover:text-[#1d2339] transition-colors">
                     <span>Explore Capability</span>
                     <ArrowUpRight className="h-4 w-4 text-[#d99a36] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                   </div>
@@ -636,7 +624,7 @@ export default function Home() {
         {/* SECTION 03: SELECTED PROJECTS */}
         <section
           id="projects"
-          className="section-dark section-pad bg-[var(--section-dark)] text-white relative"
+          className="section-dark section-pad bg-[#1d2339] text-white relative"
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-12">
@@ -658,44 +646,64 @@ export default function Home() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              {projects.map((project, idx) => (
-                <Link
-                  key={project.title}
-                  href={`/projects/${project.slug}`}
-                  className="group bg-[var(--slate-700)] rounded-xl overflow-hidden border border-[var(--slate-700)]/80 hover:border-[#d99a36] transition-all duration-300 flex flex-col hover:-translate-y-1 shadow-xl"
-                >
-                  <div className="relative h-64 w-full overflow-hidden bg-[var(--slate-900)]">
-                    <Image
-                      src={project.image}
-                      alt={project.title}
-                      fill
-                      className="object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                    <div className="absolute top-4 left-4 bg-[var(--hero-bg)]/85 backdrop-blur-sm border border-[var(--slate-700)]/80 px-2.5 py-1 rounded text-[10px] font-mono uppercase tracking-wider text-[#d99a36]">
-                      DWG // AMX-PRJ-0{idx + 1}
-                    </div>
-                  </div>
-                  <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
-                    <div>
-                      <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[#d99a36]">
-                        {project.type}
-                      </span>
-                      <h3 className="text-xl font-serif font-normal text-white mt-1 group-hover:text-[#d99a36] transition-colors">
-                        {project.title}
-                      </h3>
-                      <div className="flex items-center gap-1.5 text-xs text-[var(--slate-400)] mt-2 font-sans">
-                        <MapPin className="h-3.5 w-3.5 text-[var(--slate-500)] flex-shrink-0" />
-                        <span>{project.location}</span>
+              {portfolioProjects.map((project, idx) => {
+                const hasMultipleImages = (project.images?.length ?? 0) > 1;
+                return (
+                  <div
+                    key={project.slug}
+                    className="group bg-[#252d49] rounded-xl overflow-hidden border border-slate-700/80 hover:border-[#d99a36] transition-all duration-300 flex flex-col hover:-translate-y-1 shadow-xl"
+                  >
+                    <div
+                      className="relative h-64 w-full overflow-hidden bg-slate-900 cursor-pointer"
+                      onClick={() => setSliderProject(project)}
+                    >
+                      <Image
+                        src={project.image}
+                        alt={project.title}
+                        fill
+                        className="object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                      <div className="absolute top-4 left-4 bg-[#131726]/85 backdrop-blur-sm border border-slate-700/80 px-2.5 py-1 rounded text-[10px] font-mono uppercase tracking-wider text-[#d99a36]">
+                        DWG // AMX-PRJ-0{idx + 1}
                       </div>
+                      {hasMultipleImages && (
+                        <div className="absolute bottom-3 right-3 bg-[#131726]/85 backdrop-blur-sm border border-slate-700/80 px-2 py-1 rounded-full text-[10px] font-mono text-[#d99a36] flex items-center gap-1">
+                          {project.images!.length} Photos
+                        </div>
+                      )}
                     </div>
-                    <div className="pt-4 border-t border-[var(--slate-700)]/60 flex items-center justify-between text-[11px] font-mono text-[var(--slate-300)]">
-                      <span>View Specifications</span>
-                      <ArrowUpRight className="h-4 w-4 text-[#d99a36] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-                    </div>
+                    <Link href={`/projects/${project.slug}`} className="p-6 flex-1 flex flex-col justify-between space-y-4">
+                      <div>
+                        <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[#d99a36]">
+                          {project.type}
+                        </span>
+                        <h3 className="text-xl font-serif font-normal text-white mt-1 group-hover:text-[#d99a36] transition-colors">
+                          {project.title}
+                        </h3>
+                        <div className="flex items-center gap-1.5 text-xs text-slate-400 mt-2 font-sans">
+                          <MapPin className="h-3.5 w-3.5 text-slate-500 flex-shrink-0" />
+                          <span>{project.location}</span>
+                        </div>
+                      </div>
+                      <div className="pt-4 border-t border-slate-700/60 flex items-center justify-between text-[11px] font-mono text-slate-300">
+                        <span>View Specifications</span>
+                        <ArrowUpRight className="h-4 w-4 text-[#d99a36] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                      </div>
+                    </Link>
                   </div>
-                </Link>
-              ))}
+                );
+              })}
             </div>
+
+            {sliderProject && (
+              <ProjectImageSliderDialog
+                open={!!sliderProject}
+                onOpenChange={(open) => { if (!open) setSliderProject(null); }}
+                images={sliderProject.images ?? [{ id: "legacy", url: sliderProject.image, order: 0, isPrimary: true }]}
+                projectTitle={sliderProject.title}
+                projectType={sliderProject.type}
+              />
+            )}
           </div>
         </section>
 
@@ -709,11 +717,11 @@ export default function Home() {
               <div className="lg:col-span-5">
                 <h2 className="text-3xl sm:text-5xl font-serif font-normal text-[#1d2339] leading-tight">
                   Clear thinking. <br />
-                  <span className="text-[var(--slate-500)]">Rigorous outcomes.</span>
+                  <span className="text-slate-500">Rigorous outcomes.</span>
                 </h2>
               </div>
               <div className="lg:col-span-7">
-                <p className="text-base sm:text-lg text-[var(--slate-600)] leading-relaxed font-sans">
+                <p className="text-base sm:text-lg text-slate-600 leading-relaxed font-sans">
                   Engineering excellence requires an uncompromising commitment
                   to listening, thermodynamic and fluid dynamic modeling, and
                   disciplined on-site verification.
@@ -721,9 +729,9 @@ export default function Home() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-8 border-t border-[var(--slate-200)]">
-              <div className="p-6 rounded-xl bg-[var(--slate-100)] border border-[var(--slate-200)]/80 space-y-3 relative group hover:border-[#d99a36] transition-colors">
-                <div className="flex items-center justify-between pb-3 border-b border-[var(--slate-200)]">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-8 border-t border-slate-200">
+              <div className="p-6 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3 relative group hover:border-[#d99a36] transition-colors">
+                <div className="flex items-center justify-between pb-3 border-b border-slate-200">
                   <span className="text-xs font-mono font-bold text-[#d99a36] tracking-widest">
                     PHASE 01 // AUDIT
                   </span>
@@ -732,15 +740,15 @@ export default function Home() {
                 <h3 className="text-xl font-serif text-[#1d2339]">
                   Listen &amp; Model
                 </h3>
-                <p className="text-sm text-[var(--slate-600)] leading-relaxed font-sans">
+                <p className="text-sm text-slate-600 leading-relaxed font-sans">
                   Every installation begins with understanding architectural
                   constraints, occupancy loads, and heat gain calculations with
                   certified Carrier E20-II modeling.
                 </p>
               </div>
 
-              <div className="p-6 rounded-xl bg-[var(--slate-100)] border border-[var(--slate-200)]/80 space-y-3 relative group hover:border-[#d99a36] transition-colors">
-                <div className="flex items-center justify-between pb-3 border-b border-[var(--slate-200)]">
+              <div className="p-6 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3 relative group hover:border-[#d99a36] transition-colors">
+                <div className="flex items-center justify-between pb-3 border-b border-slate-200">
                   <span className="text-xs font-mono font-bold text-[#d99a36] tracking-widest">
                     PHASE 02 // SPECIFY
                   </span>
@@ -749,15 +757,15 @@ export default function Home() {
                 <h3 className="text-xl font-serif text-[#1d2339]">
                   Calculate &amp; Route
                 </h3>
-                <p className="text-sm text-[var(--slate-600)] leading-relaxed font-sans">
+                <p className="text-sm text-slate-600 leading-relaxed font-sans">
                   We turn complexity into compliant BIM schematics, refrigerant
                   piping maps, and structural vibration isolation details before
                   touching a single tool on site.
                 </p>
               </div>
 
-              <div className="p-6 rounded-xl bg-[var(--slate-100)] border border-[var(--slate-200)]/80 space-y-3 relative group hover:border-[#d99a36] transition-colors">
-                <div className="flex items-center justify-between pb-3 border-b border-[var(--slate-200)]">
+              <div className="p-6 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3 relative group hover:border-[#d99a36] transition-colors">
+                <div className="flex items-center justify-between pb-3 border-b border-slate-200">
                   <span className="text-xs font-mono font-bold text-[#d99a36] tracking-widest">
                     PHASE 03 // VERIFY
                   </span>
@@ -766,7 +774,7 @@ export default function Home() {
                 <h3 className="text-xl font-serif text-[#1d2339]">
                   Commission &amp; Sign-off
                 </h3>
-                <p className="text-sm text-[var(--slate-600)] leading-relaxed font-sans">
+                <p className="text-sm text-slate-600 leading-relaxed font-sans">
                   We verify each zone with 450 PSI nitrogen hold testing,
                   acoustic decibel checks, and formal OEM manufacturer
                   commissioning sign-offs.
@@ -779,7 +787,7 @@ export default function Home() {
         {/* SECTION 05: INTERACTIVE CONTACT & INQUIRY FORM */}
         <section
           id="contact"
-          className="section-pad bg-[var(--hero-bg)] text-white relative overflow-hidden border-t border-[var(--slate-800)]"
+          className="section-pad bg-[#131726] text-white relative overflow-hidden border-t border-slate-800"
         >
           {/* Blueprint CAD Grid Overlay */}
           <div
@@ -795,7 +803,7 @@ export default function Home() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
               {/* Left Column: Heading & Contact Meta */}
               <div className="w-full lg:col-span-5 space-y-6">
-                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[var(--slate-800)] border border-[var(--slate-700)]/80 text-[11px] font-mono uppercase tracking-widest font-bold text-[#d99a36]">
+                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#1e253d] border border-slate-700/80 text-[11px] font-mono uppercase tracking-widest font-bold text-[#d99a36]">
                   05 // Start a Project
                 </div>
                 <h2 className="text-4xl sm:text-5xl lg:text-6xl font-serif font-normal text-white leading-tight">
@@ -805,7 +813,7 @@ export default function Home() {
                     lasting.
                   </span>
                 </h2>
-                <p className="text-base text-[var(--slate-300)] leading-relaxed max-w-xl font-sans">
+                <p className="text-base text-slate-300 leading-relaxed max-w-xl font-sans">
                   Have an industrial MEP or VRF HVAC project in mind, or want to
                   audit your existing facility&apos;s energy footprint? Submit
                   your specifications directly to our engineering desk.
@@ -813,12 +821,12 @@ export default function Home() {
 
                 {/* Contact Meta Cards */}
                 <div className="w-full space-y-3 pt-2">
-                  <div className="flex items-start gap-3.5 p-4 rounded-xl bg-[var(--section-dark)]/90 border border-[var(--slate-700)]/80 hover:border-[#d99a36]/50 transition-colors">
-                    <div className="p-2.5 rounded-lg bg-[var(--slate-700)] text-[#d99a36] shrink-0 mt-0.5">
+                  <div className="flex items-start gap-3.5 p-4 rounded-xl bg-[#1d2339]/90 border border-slate-700/80 hover:border-[#d99a36]/50 transition-colors">
+                    <div className="p-2.5 rounded-lg bg-[#252d49] text-[#d99a36] shrink-0 mt-0.5">
                       <MapPin className="h-4 w-4" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="text-[10px] font-mono uppercase font-bold tracking-wider text-[var(--slate-400)]">
+                      <div className="text-[10px] font-mono uppercase font-bold tracking-wider text-slate-400">
                         Operational Facilities
                       </div>
                       <div className="text-sm font-semibold text-white leading-snug mt-0.5 font-sans">
@@ -829,13 +837,13 @@ export default function Home() {
 
                   <a
                     href={`mailto:${SITE_CONFIG.email}`}
-                    className="flex items-start gap-3.5 p-4 rounded-xl bg-[var(--section-dark)]/90 border border-[var(--slate-700)]/80 hover:border-[#d99a36] transition-colors group block"
+                    className="flex items-start gap-3.5 p-4 rounded-xl bg-[#1d2339]/90 border border-slate-700/80 hover:border-[#d99a36] transition-colors group block"
                   >
-                    <div className="p-2.5 rounded-lg bg-[var(--slate-700)] text-[#d99a36] shrink-0 mt-0.5 group-hover:scale-105 transition-transform">
+                    <div className="p-2.5 rounded-lg bg-[#252d49] text-[#d99a36] shrink-0 mt-0.5 group-hover:scale-105 transition-transform">
                       <Mail className="h-4 w-4" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="text-[10px] font-mono uppercase font-bold tracking-wider text-[var(--slate-400)]">
+                      <div className="text-[10px] font-mono uppercase font-bold tracking-wider text-slate-400">
                         Engineering Inquiries
                       </div>
                       <div className="text-sm font-semibold text-white group-hover:text-[#d99a36] truncate mt-0.5 flex items-center gap-1.5 font-sans">
@@ -847,13 +855,13 @@ export default function Home() {
 
                   <a
                     href={`tel:${SITE_CONFIG.phone}`}
-                    className="flex items-start gap-3.5 p-4 rounded-xl bg-[var(--section-dark)]/90 border border-[var(--slate-700)]/80 hover:border-[#d99a36] transition-colors group block"
+                    className="flex items-start gap-3.5 p-4 rounded-xl bg-[#1d2339]/90 border border-slate-700/80 hover:border-[#d99a36] transition-colors group block"
                   >
-                    <div className="p-2.5 rounded-lg bg-[var(--slate-700)] text-[#d99a36] shrink-0 mt-0.5 group-hover:scale-105 transition-transform">
+                    <div className="p-2.5 rounded-lg bg-[#252d49] text-[#d99a36] shrink-0 mt-0.5 group-hover:scale-105 transition-transform">
                       <Phone className="h-4 w-4" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="text-[10px] font-mono uppercase font-bold tracking-wider text-[var(--slate-400)]">
+                      <div className="text-[10px] font-mono uppercase font-bold tracking-wider text-slate-400">
                         Direct Consultation Line
                       </div>
                       <div className="text-sm font-semibold text-white group-hover:text-[#d99a36] mt-0.5 flex items-center gap-1.5 font-sans">
@@ -863,12 +871,12 @@ export default function Home() {
                     </div>
                   </a>
 
-                  <div className="flex items-start gap-3.5 p-4 rounded-xl bg-[var(--section-dark)]/90 border border-[var(--slate-700)]/80 hover:border-[#d99a36]/50 transition-colors">
-                    <div className="p-2.5 rounded-lg bg-[var(--slate-700)] text-[#d99a36] shrink-0 mt-0.5">
+                  <div className="flex items-start gap-3.5 p-4 rounded-xl bg-[#1d2339]/90 border border-slate-700/80 hover:border-[#d99a36]/50 transition-colors">
+                    <div className="p-2.5 rounded-lg bg-[#252d49] text-[#d99a36] shrink-0 mt-0.5">
                       <Clock className="h-4 w-4" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="text-[10px] font-mono uppercase font-bold tracking-wider text-[var(--slate-400)]">
+                      <div className="text-[10px] font-mono uppercase font-bold tracking-wider text-slate-400">
                         Guaranteed Turnaround
                       </div>
                       <div className="text-sm font-semibold text-white leading-snug mt-0.5 font-sans">
@@ -881,13 +889,13 @@ export default function Home() {
               </div>
 
               {/* Right Column: Inquiry Form Card */}
-              <div className="w-full lg:col-span-7 bg-white p-6 sm:p-8 md:p-10 rounded-2xl shadow-2xl border border-[var(--slate-200)] text-slate-900">
-                <div className="flex items-center justify-between pb-3 border-b border-[var(--slate-100)] mb-6">
+              <div className="w-full lg:col-span-7 bg-white p-6 sm:p-8 md:p-10 rounded-2xl shadow-2xl border border-slate-200 text-slate-900">
+                <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-6">
                   <div>
                     <h3 className="text-2xl sm:text-3xl font-serif font-normal text-[#1d2339]">
                       Engineering Consultation
                     </h3>
-                    <p className="text-xs text-[var(--slate-500)] mt-1">
+                    <p className="text-xs text-slate-500 mt-1">
                       Protected with sliding-window rate limiting and secure
                       submission handling.
                     </p>
@@ -900,7 +908,7 @@ export default function Home() {
                 <form onSubmit={handleSubmit} className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
-                      <label className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[var(--slate-700)]">
+                      <label className="text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-700">
                         Full Name *
                       </label>
                       <input
@@ -911,11 +919,11 @@ export default function Home() {
                           setFormData({ ...formData, name: e.target.value })
                         }
                         placeholder="e.g. Sunil Deshmukh"
-                        className="w-full h-11 px-3 text-sm bg-[var(--slate-100)] border border-slate-300 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#d99a36] transition-all font-sans"
+                        className="w-full h-11 px-3 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#d99a36] transition-all font-sans"
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <label className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[var(--slate-700)]">
+                      <label className="text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-700">
                         Corporate Email *
                       </label>
                       <input
@@ -926,14 +934,14 @@ export default function Home() {
                           setFormData({ ...formData, email: e.target.value })
                         }
                         placeholder="e.g. s.deshmukh@company.com"
-                        className="w-full h-11 px-3 text-sm bg-[var(--slate-100)] border border-slate-300 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#d99a36] transition-all font-sans"
+                        className="w-full h-11 px-3 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#d99a36] transition-all font-sans"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
-                      <label className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[var(--slate-700)]">
+                      <label className="text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-700">
                         Contact Number
                       </label>
                       <input
@@ -943,11 +951,11 @@ export default function Home() {
                           setFormData({ ...formData, phone: e.target.value })
                         }
                         placeholder="+91 98000 00000"
-                        className="w-full h-11 px-3 text-sm bg-[var(--slate-100)] border border-slate-300 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#d99a36] transition-all font-sans"
+                        className="w-full h-11 px-3 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#d99a36] transition-all font-sans"
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <label className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[var(--slate-700)]">
+                      <label className="text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-700">
                         Primary Service
                       </label>
                       <select
@@ -955,7 +963,7 @@ export default function Home() {
                         onChange={(e) =>
                           setFormData({ ...formData, service: e.target.value })
                         }
-                        className="w-full h-11 px-3 text-sm bg-[var(--slate-100)] border border-slate-300 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#d99a36] transition-all font-sans"
+                        className="w-full h-11 px-3 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#d99a36] transition-all font-sans"
                       >
                         <option value="HVAC">HVAC &amp; VRF Systems</option>
                         <option value="Mechanical">
@@ -975,7 +983,7 @@ export default function Home() {
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[var(--slate-700)]">
+                    <label className="text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-700">
                       Project Scope &amp; Location *
                     </label>
                     <textarea
@@ -986,7 +994,7 @@ export default function Home() {
                         setFormData({ ...formData, message: e.target.value })
                       }
                       placeholder="Outline your building size, location (e.g. Shendra DMIC), tonnage/HP requirement, or project timeline..."
-                      className="w-full p-3 text-sm bg-[var(--slate-100)] border border-slate-300 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#d99a36] transition-all font-sans"
+                      className="w-full p-3 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#d99a36] transition-all font-sans"
                     />
                   </div>
 
@@ -994,7 +1002,7 @@ export default function Home() {
                     type="submit"
                     disabled={isSubmitting}
                     variant="default"
-                    className="w-full h-12 bg-[var(--section-dark)] text-white hover:bg-[#252f49] text-xs font-mono font-bold tracking-widest uppercase flex items-center justify-center gap-2 rounded-lg cursor-pointer transition-colors shadow-md group"
+                    className="w-full h-12 bg-[#1d2339] text-white hover:bg-[#252f49] text-xs font-mono font-bold tracking-widest uppercase flex items-center justify-center gap-2 rounded-lg cursor-pointer transition-colors shadow-md group"
                   >
                     {isSubmitting ? (
                       "Transmitting Specification..."

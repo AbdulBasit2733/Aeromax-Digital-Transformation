@@ -3,10 +3,10 @@
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { store, ProjectItem } from "@/lib/store";
+import { store, ProjectItem, ProjectImage } from "@/lib/store";
 import { useFeedback } from "@/context/feedback-context";
 import { getProjectsAction, createProjectAction, updateProjectAction, deleteProjectAction, toggleProjectPublishedAction } from "@/actions/projects";
-import { uploadProjectMediaAction } from "@/actions/upload";
+import { uploadProjectMediaAction, deleteStorageFileAction } from "@/actions/upload";
 import { usePaginatedSearch } from "@/hooks/use-paginated-search";
 import { SearchPagination } from "@/components/admin/search-pagination";
 import {
@@ -16,6 +16,11 @@ import {
   Upload,
   Pencil,
   Trash2,
+  Star,
+  ArrowLeft,
+  ArrowRight,
+  Camera,
+  X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -27,6 +32,8 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
+
+const MAX_IMAGES = 8;
 
 export default function AdminProjectsPage() {
   const { showSuccess, showError, showConfirm } = useFeedback();
@@ -44,6 +51,7 @@ export default function AdminProjectsPage() {
     outcome: "",
     image: "/aeromax-hero.png",
   });
+  const [formImages, setFormImages] = useState<ProjectImage[]>([]);
   const [uploadingImage, setUploadingImage] = useState(false);
 
   const {
@@ -82,37 +90,95 @@ export default function AdminProjectsPage() {
     };
   }, []);
 
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const handleMultiFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+
+    const remaining = MAX_IMAGES - formImages.length;
+    if (remaining <= 0) {
+      showError({ title: "Limit Reached", message: `Maximum ${MAX_IMAGES} images per project.` });
+      return;
+    }
+
+    const filesToUpload = Array.from(files).slice(0, remaining);
+    setUploadingImage(true);
 
     try {
-      setUploadingImage(true);
-      const fd = new FormData();
-      fd.append("file", file);
-      const res = await uploadProjectMediaAction(fd);
+      const results = await Promise.all(
+        filesToUpload.map(async (file) => {
+          const fd = new FormData();
+          fd.append("file", file);
+          return uploadProjectMediaAction(fd);
+        })
+      );
 
-      if (!res.success || !res.data) {
-        showError({
-          title: "Upload Failed",
-          message: res.error || "Could not upload asset to Supabase Storage.",
-        });
-      } else {
-        setFormData((prev) => ({ ...prev, image: res.data!.url }));
+      const newImages: ProjectImage[] = [];
+      let errorCount = 0;
+
+      results.forEach((res) => {
+        if (res.success && res.data) {
+          const nextOrder = formImages.length + newImages.length;
+          newImages.push({
+            id: `img-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+            url: res.data.url,
+            order: nextOrder,
+            isPrimary: formImages.length === 0 && newImages.length === 0,
+          });
+        } else {
+          errorCount++;
+        }
+      });
+
+      if (newImages.length > 0) {
+        setFormImages((prev) => [...prev, ...newImages]);
         showSuccess({
-          title: "Image Uploaded",
-          message: "Asset uploaded to Supabase Storage successfully.",
+          title: "Images Uploaded",
+          message: `${newImages.length} image${newImages.length > 1 ? "s" : ""} uploaded.${errorCount > 0 ? ` ${errorCount} failed.` : ""}`,
         });
+      } else if (errorCount > 0) {
+        showError({ title: "Upload Failed", message: "Could not upload images to Supabase Storage." });
       }
     } catch (err: unknown) {
-      showError({
-        title: "Upload Error",
-        message: "Failed to upload file.",
-        details: String(err),
-      });
+      showError({ title: "Upload Error", message: "Failed to upload files.", details: String(err) });
     } finally {
       setUploadingImage(false);
+      e.target.value = "";
     }
+  };
+
+  const handleRemoveImage = async (imageId: string) => {
+    const img = formImages.find((i) => i.id === imageId);
+    if (!img) return;
+
+    if (img.url.includes("supabase") || img.url.includes("storage/v1")) {
+      await deleteStorageFileAction(img.url);
+    }
+
+    const remaining = formImages.filter((i) => i.id !== imageId);
+    if (img.isPrimary && remaining.length > 0) {
+      remaining[0] = { ...remaining[0], isPrimary: true };
+    }
+    remaining.forEach((item, idx) => { item.order = idx; });
+    setFormImages(remaining);
+  };
+
+  const handleSetPrimary = (imageId: string) => {
+    setFormImages((prev) =>
+      prev.map((img) => ({ ...img, isPrimary: img.id === imageId }))
+    );
+  };
+
+  const handleMoveImage = (imageId: string, direction: "left" | "right") => {
+    setFormImages((prev) => {
+      const arr = [...prev];
+      const idx = arr.findIndex((i) => i.id === imageId);
+      if (idx < 0) return prev;
+      const swapIdx = direction === "left" ? idx - 1 : idx + 1;
+      if (swapIdx < 0 || swapIdx >= arr.length) return prev;
+      [arr[idx], arr[swapIdx]] = [arr[swapIdx], arr[idx]];
+      arr.forEach((item, i) => { item.order = i; });
+      return arr;
+    });
   };
 
   const resetFormData = () => {
@@ -125,6 +191,7 @@ export default function AdminProjectsPage() {
       outcome: "",
       image: "/aeromax-hero.png",
     });
+    setFormImages([]);
   };
 
   const handleOpenCreate = () => {
@@ -143,6 +210,11 @@ export default function AdminProjectsPage() {
       outcome: project.outcome,
       image: project.image,
     });
+    setFormImages(
+      project.images && project.images.length > 0
+        ? [...project.images].sort((a, b) => a.order - b.order)
+        : [{ id: "legacy-0", url: project.image, order: 0, isPrimary: true }]
+    );
     setEditingSlug(project.slug);
     setDialogMode("edit");
   };
@@ -151,9 +223,18 @@ export default function AdminProjectsPage() {
     e.preventDefault();
     setIsSubmitting(true);
 
+    const primaryImg = formImages.find((i) => i.isPrimary) ?? formImages[0];
+    const coverUrl = primaryImg?.url ?? formData.image;
+
+    const payload = {
+      ...formData,
+      image: coverUrl,
+      images: formImages,
+    };
+
     try {
       if (dialogMode === "edit" && editingSlug) {
-        const res = await updateProjectAction(editingSlug, formData);
+        const res = await updateProjectAction(editingSlug, payload);
 
         if (!res.success || !res.data) {
           showError({
@@ -171,7 +252,7 @@ export default function AdminProjectsPage() {
           await fetchProjects();
         }
       } else {
-        const res = await createProjectAction(formData);
+        const res = await createProjectAction(payload);
 
         if (!res.success || !res.data) {
           showError({
@@ -304,6 +385,13 @@ export default function AdminProjectsPage() {
                   fill
                   className="object-cover"
                 />
+                <div className="absolute top-3 left-3">
+                  {(project.images?.length ?? 0) > 0 && (
+                    <span className="bg-[#131726]/85 backdrop-blur-sm border border-slate-700/80 px-2 py-1 rounded-full text-[10px] font-mono text-[#d99a36] flex items-center gap-1">
+                      <Camera className="h-3 w-3" /> {project.images!.length}
+                    </span>
+                  )}
+                </div>
                 <div className="absolute top-3 right-3">
                   <Badge variant={project.published ? "success" : "secondary"}>
                     {project.published ? "Published" : "Draft"}
@@ -381,17 +469,17 @@ export default function AdminProjectsPage() {
         />
       )}
 
-      {/* Add Project Dialog */}
+      {/* Add / Edit Project Dialog */}
       <Dialog open={dialogMode !== null} onOpenChange={(open) => { if (!open) { setDialogMode(null); setEditingSlug(null); } }}>
-        <DialogContent className="sm:max-w-xl bg-[#1e2438] text-white border-slate-700">
+        <DialogContent className="sm:max-w-2xl bg-[#1e2438] text-white border-slate-700 max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-2xl font-serif text-white">
               {dialogMode === "edit" ? "Edit Engineering Project" : "Add New Engineering Project"}
             </DialogTitle>
             <DialogDescription className="text-slate-400">
               {dialogMode === "edit"
-                ? "Update the project details below."
-                : "Provide project credentials to showcase on the public website."}
+                ? "Update the project details and manage images below."
+                : "Provide project credentials and upload images to showcase on the public website."}
             </DialogDescription>
           </DialogHeader>
 
@@ -482,26 +570,118 @@ export default function AdminProjectsPage() {
               />
             </div>
 
-            <div className="space-y-1">
-              <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-                Project Image (Supabase Storage)
-              </label>
-              <div className="flex items-center gap-3">
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp,image/svg+xml"
-                  onChange={handleFileUpload}
-                  disabled={uploadingImage}
-                  className="text-xs text-slate-400 file:mr-3 file:py-2 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-slate-800 file:text-[#d99a36] hover:file:bg-slate-700 cursor-pointer"
-                />
-                {uploadingImage && (
-                  <span className="text-xs text-[#d99a36] animate-pulse flex items-center gap-1">
-                    <Upload className="h-3.5 w-3.5" /> Uploading to Supabase...
-                  </span>
+            {/* Multi-Image Upload & Gallery Manager */}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+                  Project Images ({formImages.length}/{MAX_IMAGES})
+                </label>
+                {formImages.length < MAX_IMAGES && (
+                  <label className="cursor-pointer inline-flex items-center gap-1.5 text-xs font-semibold text-[#d99a36] hover:text-[#f4d180] transition-colors">
+                    <Upload className="h-3.5 w-3.5" />
+                    <span>{uploadingImage ? "Uploading..." : "Add Images"}</span>
+                    <input
+                      type="file"
+                      multiple
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={handleMultiFileUpload}
+                      disabled={uploadingImage}
+                      className="hidden"
+                    />
+                  </label>
                 )}
               </div>
-              {formData.image && formData.image !== "/aeromax-hero.png" && (
-                <p className="text-[10px] text-emerald-400 truncate">Stored at: {formData.image}</p>
+
+              {formImages.length === 0 && !uploadingImage && (
+                <label className="flex flex-col items-center justify-center gap-2 p-6 border-2 border-dashed border-slate-700 rounded-lg cursor-pointer hover:border-[#d99a36]/50 transition-colors">
+                  <Camera className="h-8 w-8 text-slate-600" />
+                  <span className="text-xs text-slate-400">Click to upload project images</span>
+                  <span className="text-[10px] text-slate-500">JPG, PNG, WebP — Max 10MB each</span>
+                  <input
+                    type="file"
+                    multiple
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={handleMultiFileUpload}
+                    disabled={uploadingImage}
+                    className="hidden"
+                  />
+                </label>
+              )}
+
+              {uploadingImage && (
+                <div className="flex items-center gap-2 p-3 bg-slate-900/50 rounded-lg">
+                  <Upload className="h-4 w-4 text-[#d99a36] animate-pulse" />
+                  <span className="text-xs text-[#d99a36]">Uploading to Supabase Storage...</span>
+                </div>
+              )}
+
+              {formImages.length > 0 && (
+                <div className="grid grid-cols-4 gap-2">
+                  {formImages.map((img, idx) => (
+                    <div
+                      key={img.id}
+                      className={`relative group rounded-lg overflow-hidden border-2 transition-colors ${
+                        img.isPrimary ? "border-[#d99a36]" : "border-slate-700"
+                      }`}
+                    >
+                      <div className="relative aspect-square">
+                        <Image
+                          src={img.url}
+                          alt={`Image ${idx + 1}`}
+                          fill
+                          className="object-cover"
+                        />
+                      </div>
+
+                      {img.isPrimary && (
+                        <div className="absolute top-1 left-1 bg-[#d99a36] text-[#131726] px-1.5 py-0.5 rounded text-[9px] font-mono font-bold">
+                          PRIMARY
+                        </div>
+                      )}
+
+                      <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1">
+                        {!img.isPrimary && (
+                          <button
+                            type="button"
+                            onClick={() => handleSetPrimary(img.id)}
+                            className="p-1.5 rounded bg-slate-800/90 hover:bg-[#d99a36] text-white transition-colors"
+                            title="Set as primary"
+                          >
+                            <Star className="h-3 w-3" />
+                          </button>
+                        )}
+                        {idx > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => handleMoveImage(img.id, "left")}
+                            className="p-1.5 rounded bg-slate-800/90 hover:bg-slate-700 text-white transition-colors"
+                            title="Move left"
+                          >
+                            <ArrowLeft className="h-3 w-3" />
+                          </button>
+                        )}
+                        {idx < formImages.length - 1 && (
+                          <button
+                            type="button"
+                            onClick={() => handleMoveImage(img.id, "right")}
+                            className="p-1.5 rounded bg-slate-800/90 hover:bg-slate-700 text-white transition-colors"
+                            title="Move right"
+                          >
+                            <ArrowRight className="h-3 w-3" />
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveImage(img.id)}
+                          className="p-1.5 rounded bg-slate-800/90 hover:bg-red-600 text-white transition-colors"
+                          title="Remove image"
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               )}
             </div>
 

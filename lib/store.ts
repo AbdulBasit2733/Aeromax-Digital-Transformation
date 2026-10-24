@@ -11,6 +11,13 @@ export interface Inquiry {
   createdAt: string;
 }
 
+export interface ProjectImage {
+  id: string;
+  url: string;
+  order: number;
+  isPrimary: boolean;
+}
+
 export interface ProjectItem {
   slug: string;
   title: string;
@@ -19,7 +26,8 @@ export interface ProjectItem {
   duration: string;
   scope: string;
   outcome: string;
-  image: string;
+  image: string; // Legacy field - kept for backward compatibility
+  images?: ProjectImage[]; // Multi-image gallery support
   published: boolean;
 }
 
@@ -79,6 +87,9 @@ const initialProjects: ProjectItem[] = [
     scope: "Installation and commissioning of an advanced VRF HVAC system to ensure efficient climate control for the facility.",
     outcome: "The project was completed within the stipulated time frame, ensuring seamless operation and optimal performance of the system.",
     image: "/aeromax-hero.png",
+    images: [
+      { id: "img-abs-1", url: "/aeromax-hero.png", order: 0, isPrimary: true },
+    ],
     published: true,
   },
   {
@@ -90,6 +101,9 @@ const initialProjects: ProjectItem[] = [
     scope: "Supply, installation, and testing commissioning of an advanced VRF HVAC system to ensure efficient climate control for the facility.",
     outcome: "The project was completed within the stipulated time frame, ensuring seamless operation and optimal performance of the system.",
     image: "/project-nathfoil.jpg",
+    images: [
+      { id: "img-nath-1", url: "/project-nathfoil.jpg", order: 0, isPrimary: true },
+    ],
     published: true,
   },
   {
@@ -101,6 +115,9 @@ const initialProjects: ProjectItem[] = [
     scope: "Execution, testing, and commissioning of an advanced VRF HVAC system to ensure efficient climate control for the facility.",
     outcome: "The project was completed within the stipulated time frame, ensuring seamless operation and optimal performance of the system.",
     image: "/project-warren.jpg",
+    images: [
+      { id: "img-war-1", url: "/project-warren.jpg", order: 0, isPrimary: true },
+    ],
     published: true,
   },
 ];
@@ -359,6 +376,9 @@ export const store = {
     }
 
     if (process.env.DATABASE_URL) {
+      const imagesCreate = project.images?.length
+        ? { images: { create: project.images.map((img) => ({ url: img.url, order: img.order, isPrimary: img.isPrimary })) } }
+        : {};
       prisma.project
         .upsert({
           where: { slug: project.slug },
@@ -382,9 +402,10 @@ export const store = {
             outcome: project.outcome,
             image: project.image,
             published: project.published,
+            ...imagesCreate,
           },
         })
-        .catch((err) => console.warn("Prisma project sync notice:", err.message));
+        .catch((err: unknown) => console.warn("Prisma project sync notice:", err instanceof Error ? err.message : String(err)));
     }
 
     return project;
@@ -398,12 +419,29 @@ export const store = {
     Object.assign(project, updates);
 
     if (process.env.DATABASE_URL) {
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { images: _rel, ...scalarUpdates } = updates;
       prisma.project
         .update({
           where: { slug },
-          data: updates,
+          data: scalarUpdates,
         })
-        .catch((err) => console.warn("Prisma project update sync notice:", err.message));
+        .then(async (dbProject) => {
+          if (updates.images) {
+            await prisma.projectImage.deleteMany({ where: { projectId: dbProject.id } });
+            if (updates.images.length > 0) {
+              await prisma.projectImage.createMany({
+                data: updates.images.map((img) => ({
+                  projectId: dbProject.id,
+                  url: img.url,
+                  order: img.order,
+                  isPrimary: img.isPrimary,
+                })),
+              });
+            }
+          }
+        })
+        .catch((err: unknown) => console.warn("Prisma project update sync notice:", err instanceof Error ? err.message : String(err)));
     }
 
     return project;

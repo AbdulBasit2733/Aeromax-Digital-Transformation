@@ -54,22 +54,38 @@ model Inquiry {
 }
 
 model Project {
-  id        String   @id @default(uuid())
-  slug      String   @unique
+  id        String         @id @default(uuid())
+  slug      String         @unique
   title     String
   type      String
   location  String
-  duration  String   @default("2 weeks")
-  scope     String   @db.Text
-  outcome   String   @db.Text
-  image     String   @default("/aeromax-hero.png") // Can store Supabase Storage public URL
-  published Boolean  @default(true)
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  duration  String         @default("2 weeks")
+  scope     String         @db.Text
+  outcome   String         @db.Text
+  image     String         @default("/aeromax-hero.png") // Legacy field - kept for backward compatibility
+  published Boolean        @default(true)
+  images    ProjectImage[] // One-to-many relation for multi-image gallery
+  createdAt DateTime       @default(now()) @map("created_at")
+  updatedAt DateTime       @updatedAt @map("updated_at")
 
   @@index([slug])
   @@index([published])
   @@map("projects")
+}
+
+model ProjectImage {
+  id        String   @id @default(uuid())
+  projectId String   @map("project_id")
+  url       String   // Supabase storage URL
+  order     Int      // Display order (0-4)
+  isPrimary Boolean  @default(false) @map("is_primary") // Only one per project
+  createdAt DateTime @default(now()) @map("created_at")
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+  @@index([projectId, isPrimary])
+  @@map("project_images")
 }
 
 model Service {

@@ -1,7 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { store, ProjectItem } from "@/lib/store";
+import { store, ProjectItem, ProjectImage } from "@/lib/store";
+import { deleteMultipleFromSupabaseStorage } from "@/lib/supabase";
 import { ActionResult } from "@/actions/inquiries";
 
 export interface CreateProjectInput {
@@ -12,11 +13,9 @@ export interface CreateProjectInput {
   scope?: string;
   outcome?: string;
   image?: string;
+  images?: ProjectImage[];
 }
 
-/**
- * Server Action: Fetch all engineering projects
- */
 export async function getProjectsAction(): Promise<ActionResult<ProjectItem[]>> {
   try {
     const projects = store.getProjects();
@@ -29,14 +28,11 @@ export async function getProjectsAction(): Promise<ActionResult<ProjectItem[]>> 
   }
 }
 
-/**
- * Server Action: Create a new engineering project
- */
 export async function createProjectAction(
   input: CreateProjectInput
 ): Promise<ActionResult<ProjectItem>> {
   try {
-    const { title, type, location, duration, scope, outcome, image } = input;
+    const { title, type, location, duration, scope, outcome, image, images } = input;
 
     if (!title || !type || !location) {
       return {
@@ -50,6 +46,14 @@ export async function createProjectAction(
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, "");
 
+    const primaryImage = image || "/aeromax-hero.png";
+    const projectImages: ProjectImage[] =
+      images && images.length > 0
+        ? images
+        : [{ id: `img-${Date.now()}`, url: primaryImage, order: 0, isPrimary: true }];
+
+    const coverUrl = projectImages.find((i) => i.isPrimary)?.url ?? projectImages[0]?.url ?? primaryImage;
+
     const newProject: ProjectItem = {
       slug,
       title: title.trim(),
@@ -58,7 +62,8 @@ export async function createProjectAction(
       duration: duration ? String(duration).trim() : "2 weeks",
       scope: scope ? String(scope).trim() : "Full installation and testing commissioning.",
       outcome: outcome ? String(outcome).trim() : "Delivered on schedule with optimal efficiency.",
-      image: image || "/aeromax-hero.png",
+      image: coverUrl,
+      images: projectImages,
       published: true,
     };
 
@@ -79,9 +84,6 @@ export async function createProjectAction(
   }
 }
 
-/**
- * Server Action: Toggle draft / published visibility of a project
- */
 export async function toggleProjectPublishedAction(
   slug: string,
   published: boolean
@@ -108,9 +110,6 @@ export async function toggleProjectPublishedAction(
   }
 }
 
-/**
- * Server Action: Update an existing engineering project
- */
 export async function updateProjectAction(
   slug: string,
   input: Partial<CreateProjectInput>
@@ -123,6 +122,20 @@ export async function updateProjectAction(
     const existing = store.getProjectBySlug(slug);
     if (!existing) {
       return { success: false, error: "Project not found." };
+    }
+
+    if (input.images) {
+      const existingUrls = new Set((existing.images ?? []).map((i) => i.url));
+      const newUrls = new Set(input.images.map((i) => i.url));
+      const removedUrls = [...existingUrls].filter((u) => !newUrls.has(u));
+      if (removedUrls.length > 0) {
+        await deleteMultipleFromSupabaseStorage(removedUrls);
+      }
+
+      const primary = input.images.find((i) => i.isPrimary) ?? input.images[0];
+      if (primary) {
+        input.image = primary.url;
+      }
     }
 
     const updated = store.updateProject(slug, input);
@@ -145,9 +158,6 @@ export async function updateProjectAction(
   }
 }
 
-/**
- * Server Action: Delete an engineering project
- */
 export async function deleteProjectAction(
   slug: string
 ): Promise<ActionResult<{ slug: string }>> {
@@ -159,6 +169,17 @@ export async function deleteProjectAction(
     const existing = store.getProjectBySlug(slug);
     if (!existing) {
       return { success: false, error: "Project not found." };
+    }
+
+    const allUrls: string[] = [];
+    if (existing.images) {
+      allUrls.push(...existing.images.map((i) => i.url));
+    }
+    if (existing.image && !allUrls.includes(existing.image)) {
+      allUrls.push(existing.image);
+    }
+    if (allUrls.length > 0) {
+      await deleteMultipleFromSupabaseStorage(allUrls);
     }
 
     const deleted = store.deleteProject(slug);

@@ -76,13 +76,48 @@ export async function uploadToSupabaseStorage(
   }
 }
 
-/**
- * Deletes a file from Supabase Storage by its storage path
- */
-export async function deleteFromSupabaseStorage(path: string): Promise<boolean> {
+export function extractStoragePath(urlOrPath: string): string | null {
+  if (!urlOrPath) return null;
+  if (urlOrPath.startsWith("/") && !urlOrPath.includes("storage/v1/object/public")) {
+    return null;
+  }
+  const marker = `/storage/v1/object/public/${BUCKET_NAME}/`;
+  if (urlOrPath.includes(marker)) {
+    return urlOrPath.split(marker)[1] || null;
+  }
+  const genericMarker = "/storage/v1/object/public/";
+  if (urlOrPath.includes(genericMarker)) {
+    const after = urlOrPath.split(genericMarker)[1];
+    if (!after) return null;
+    const slashIdx = after.indexOf("/");
+    return slashIdx !== -1 ? after.substring(slashIdx + 1) : null;
+  }
+  if (urlOrPath.startsWith("projects/")) {
+    return urlOrPath;
+  }
+  return null;
+}
+
+export async function deleteFromSupabaseStorage(pathOrUrl: string): Promise<boolean> {
   try {
     if (!process.env.NEXT_PUBLIC_SUPABASE_URL) return false;
-    const { error } = await supabaseAdmin.storage.from(BUCKET_NAME).remove([path]);
+    const cleanPath = extractStoragePath(pathOrUrl);
+    if (!cleanPath) return false;
+    const { error } = await supabaseAdmin.storage.from(BUCKET_NAME).remove([cleanPath]);
+    return !error;
+  } catch {
+    return false;
+  }
+}
+
+export async function deleteMultipleFromSupabaseStorage(pathsOrUrls: string[]): Promise<boolean> {
+  try {
+    if (!process.env.NEXT_PUBLIC_SUPABASE_URL) return false;
+    const cleanKeys = pathsOrUrls
+      .map(extractStoragePath)
+      .filter((k): k is string => k !== null);
+    if (cleanKeys.length === 0) return true;
+    const { error } = await supabaseAdmin.storage.from(BUCKET_NAME).remove(cleanKeys);
     return !error;
   } catch {
     return false;

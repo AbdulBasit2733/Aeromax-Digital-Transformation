@@ -1,8 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PublicHeader } from "@/components/public-header";
 import { PublicFooter } from "@/components/public-footer";
+import { ProjectDetailGallery } from "@/components/project-detail-gallery";
 import { store } from "@/lib/store";
 import { ArrowLeft, ArrowUpRight, CheckCircle2, MapPin, Calendar, Wrench } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -81,13 +81,11 @@ export default async function ProjectDetailPage({
                 </div>
               </div>
 
-              <div className="md:col-span-5 relative h-64 rounded-xl overflow-hidden shadow-inner border border-slate-700/80 bg-slate-900">
-                <Image
-                  src={project.image || "/aeromax-hero.png"}
-                  alt={project.title}
-                  fill
-                  className="object-cover"
-                  priority
+              <div className="md:col-span-5">
+                <ProjectDetailGallery
+                  images={project.images ?? [{ id: "legacy", url: project.image || "/aeromax-hero.png", order: 0, isPrimary: true }]}
+                  projectTitle={project.title}
+                  projectType={project.type}
                 />
               </div>
             </div>

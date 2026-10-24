@@ -1,7 +1,18 @@
 "use server";
 
-import { uploadToSupabaseStorage } from "@/lib/supabase";
+import { uploadToSupabaseStorage, deleteFromSupabaseStorage } from "@/lib/supabase";
 import { ActionResult } from "@/actions/inquiries";
+
+export async function deleteStorageFileAction(
+  urlOrPath: string
+): Promise<ActionResult<{ deleted: boolean }>> {
+  try {
+    const ok = await deleteFromSupabaseStorage(urlOrPath);
+    return { success: true, data: { deleted: ok } };
+  } catch (err: unknown) {
+    return { success: false, error: err instanceof Error ? err.message : "Delete failed." };
+  }
+}
 
 /**
  * Server Action: Upload project images and documents to Supabase Storage
