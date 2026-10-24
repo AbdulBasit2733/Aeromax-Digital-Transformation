@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight, Menu, X } from "lucide-react";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export function PublicHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -25,8 +26,8 @@ export function PublicHeader() {
     <header
       className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
         scrolled
-          ? "bg-[#131726]/95 backdrop-blur-md shadow-2xl py-3.5 border-b border-slate-800/90"
-          : "bg-[#131726]/70 backdrop-blur-sm py-5 border-b border-slate-800/40"
+          ? "bg-[var(--hero-bg)]/95 backdrop-blur-md shadow-2xl py-3.5 border-b border-[var(--slate-800)]/90"
+          : "bg-[var(--hero-bg)]/70 backdrop-blur-sm py-5 border-b border-[var(--slate-800)]/40"
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
@@ -48,12 +49,12 @@ export function PublicHeader() {
             />
           </div>
           <span className="font-sans tracking-widest text-xs font-bold uppercase text-gray-50">
-            AEROMAX<span className="text-slate-400 font-normal"> ENGINEERING</span>
+            AEROMAX<span className="text-[var(--slate-400)] font-normal"> ENGINEERING</span>
           </span>
         </Link>
 
         {/* Desktop Nav */}
-        <nav className="hidden md:flex items-center gap-8 text-[11px] font-mono font-semibold tracking-widest uppercase text-slate-300">
+        <nav className="hidden md:flex items-center gap-8 text-[11px] font-mono font-semibold tracking-widest uppercase text-[var(--slate-300)]">
           <Link
             href="/#about"
             className="hover:text-[#d99a36] transition-colors py-1 relative group"
@@ -90,11 +91,12 @@ export function PublicHeader() {
           </Link>
           <Link
             href="/#contact"
-            className="border border-slate-700/90 bg-[#1d2339]/60 hover:bg-[#252f4e] px-4 py-2 text-white hover:border-[#d99a36] hover:text-[#d99a36] transition-all flex items-center gap-2 group rounded shadow-sm"
+            className="border border-[var(--slate-700)]/90 bg-[var(--section-dark)]/60 hover:bg-[var(--slate-700)] px-4 py-2 text-white hover:border-[#d99a36] hover:text-[#d99a36] transition-all flex items-center gap-2 group rounded shadow-sm"
           >
             <span>Start Conversation</span>
             <ArrowUpRight className="h-3.5 w-3.5 text-[#d99a36] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
           </Link>
+          <ThemeToggle size="sm" variant="minimal" />
         </nav>
 
         {/* Mobile Hamburger */}
@@ -111,37 +113,37 @@ export function PublicHeader() {
 
       {/* Mobile Drawer */}
       {menuOpen && (
-        <div className="md:hidden bg-[#131726]/98 backdrop-blur-xl border-b border-slate-800 px-6 py-6 space-y-4 shadow-2xl animate-in slide-in-from-top duration-200">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-800 text-[10px] font-mono uppercase text-slate-500 tracking-widest">
+        <div className="md:hidden bg-[var(--hero-bg)]/98 backdrop-blur-xl border-b border-[var(--slate-800)] px-6 py-6 space-y-4 shadow-2xl animate-in slide-in-from-top duration-200">
+          <div className="flex items-center justify-between pb-3 border-b border-[var(--slate-800)] text-[10px] font-mono uppercase text-slate-500 tracking-widest">
             <span>NAV // AMX-MENU</span>
             <span className="text-[#d99a36]">READY</span>
           </div>
-          <nav className="flex flex-col space-y-3 text-xs font-mono font-semibold tracking-widest uppercase text-slate-300">
+          <nav className="flex flex-col space-y-3 text-xs font-mono font-semibold tracking-widest uppercase text-[var(--slate-300)]">
             <Link
               href="/#about"
               onClick={closeMenu}
-              className="py-2 hover:text-[#d99a36] border-b border-slate-800/40"
+              className="py-2 hover:text-[#d99a36] border-b border-[var(--slate-800)]/40"
             >
               01 // About
             </Link>
             <Link
               href="/#services"
               onClick={closeMenu}
-              className="py-2 hover:text-[#d99a36] border-b border-slate-800/40"
+              className="py-2 hover:text-[#d99a36] border-b border-[var(--slate-800)]/40"
             >
               02 // Services
             </Link>
             <Link
               href="/projects"
               onClick={closeMenu}
-              className="py-2 hover:text-[#d99a36] border-b border-slate-800/40"
+              className="py-2 hover:text-[#d99a36] border-b border-[var(--slate-800)]/40"
             >
               03 // Projects
             </Link>
             <Link
               href="/#approach"
               onClick={closeMenu}
-              className="py-2 hover:text-[#d99a36] border-b border-slate-800/40"
+              className="py-2 hover:text-[#d99a36] border-b border-[var(--slate-800)]/40"
             >
               04 // Our Approach
             </Link>
