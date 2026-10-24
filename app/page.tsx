@@ -87,7 +87,7 @@ export default function Home() {
         setHeroSlides(
           res.data
             .filter((s) => s.published)
-            .sort((a, b) => a.sortOrder - b.sortOrder)
+            .sort((a, b) => a.sortOrder - b.sortOrder),
         );
       }
     });
@@ -113,7 +113,7 @@ export default function Home() {
               slug: s.slug,
               title: s.title,
               text: s.overview,
-            }))
+            })),
         );
       }
     });
@@ -184,7 +184,7 @@ export default function Home() {
           />
 
           {/* Ambient Lighting Accents */}
-          <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[680px] h-[480px] bg-[#d99a36]/10 blur-[140px] pointer-events-none rounded-full" />
+          <div className="absolute top-1/4  -translate-x-1/2 -translate-y-1/2 w-[680px] h-[480px] bg-[#d99a36]/10 blur-[140px] pointer-events-none rounded-full" />
           <div className="absolute top-1/3 right-10 w-[420px] h-[340px] bg-blue-500/10 blur-[130px] pointer-events-none rounded-full" />
 
           {/* Full-Height Right-Side Background-Merged Slider Canvas (1/2 width on lg, full section height, seamless blend) */}
@@ -321,130 +321,132 @@ export default function Home() {
 
               {/* Right Column: Floating Industrial CAD Telemetry HUD & Interactive Slider Controls */}
               <div className="w-full lg:col-span-5 relative mt-8 lg:mt-0 min-h-[460px] sm:min-h-[500px] flex flex-col justify-between">
-                {heroSlides.length > 0 && (<>
-                {/* Top Architectural Telemetry Tag (Boundless floating HUD) */}
-                <div className="flex items-center justify-between text-xs gap-3">
-                  <div className="bg-[#131726]/85 backdrop-blur-md px-3.5 py-1.5 rounded-lg border border-slate-700/80 flex items-center gap-2 shadow-xl">
-                    <Activity className="h-3.5 w-3.5 text-[#d99a36] animate-pulse" />
-                    <span className="font-mono text-[10px] uppercase font-bold text-slate-200 tracking-wider">
-                      {heroSlides[activeSlide]?.dwg}
-                    </span>
-                  </div>
-                  <div className="bg-[#d99a36] text-[#131726] font-mono text-[10px] font-bold px-3 py-1.5 rounded-md tracking-wider uppercase shadow-md flex items-center gap-1.5">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#131726] animate-ping" />
-                    <span>{heroSlides[activeSlide]?.badge}</span>
-                  </div>
-                </div>
-
-                {/* Middle Floating Telemetry HUD Cards */}
-                <div className="my-auto py-6 space-y-4">
-                  {/* Floating HUD Pill 1 (Top-Right aligned) */}
-                  <div className="bg-[#131726]/85 backdrop-blur-md border border-slate-700/80 p-3.5 rounded-xl shadow-2xl space-y-1 max-w-[240px] ml-auto transition-all duration-500">
-                    <div className="flex items-center gap-2.5">
-                      <div className="p-2 rounded-lg bg-[#d99a36]/20 text-[#d99a36]">
-                        <Wind className="h-4 w-4" />
+                {heroSlides.length > 0 && (
+                  <>
+                    {/* Top Architectural Telemetry Tag (Boundless floating HUD) */}
+                    <div className="flex items-center justify-between text-xs gap-3">
+                      <div className="bg-[#131726]/85 backdrop-blur-md px-3.5 py-1.5 rounded-lg border border-slate-700/80 flex items-center gap-2 shadow-xl">
+                        <Activity className="h-3.5 w-3.5 text-[#d99a36] animate-pulse" />
+                        <span className="font-mono text-[10px] uppercase font-bold text-slate-200 tracking-wider">
+                          {heroSlides[activeSlide]?.dwg}
+                        </span>
                       </div>
-                      <div>
-                        <div className="text-[10px] font-mono text-slate-400 uppercase tracking-wider">
-                          {heroSlides[activeSlide]?.metric1Label}
+                      <div className="bg-[#d99a36] text-[#131726] font-mono text-[10px] font-bold px-3 py-1.5 rounded-md tracking-wider uppercase shadow-md flex items-center gap-1.5">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#131726] animate-ping" />
+                        <span>{heroSlides[activeSlide]?.badge}</span>
+                      </div>
+                    </div>
+
+                    {/* Middle Floating Telemetry HUD Cards */}
+                    <div className="my-auto py-6 space-y-4">
+                      {/* Floating HUD Pill 1 (Top-Right aligned) */}
+                      <div className="bg-[#131726]/85 backdrop-blur-md border border-slate-700/80 p-3.5 rounded-xl shadow-2xl space-y-1 max-w-[240px] ml-auto transition-all duration-500">
+                        <div className="flex items-center gap-2.5">
+                          <div className="p-2 rounded-lg bg-[#d99a36]/20 text-[#d99a36]">
+                            <Wind className="h-4 w-4" />
+                          </div>
+                          <div>
+                            <div className="text-[10px] font-mono text-slate-400 uppercase tracking-wider">
+                              {heroSlides[activeSlide]?.metric1Label}
+                            </div>
+                            <div className="text-xs font-bold text-white font-mono">
+                              {heroSlides[activeSlide]?.metric1Val}
+                            </div>
+                          </div>
                         </div>
-                        <div className="text-xs font-bold text-white font-mono">
-                          {heroSlides[activeSlide]?.metric1Val}
+                      </div>
+
+                      {/* Floating HUD Pill 2 (Bottom-Left aligned) */}
+                      <div className="bg-[#131726]/85 backdrop-blur-md border border-slate-700/80 p-3.5 rounded-xl shadow-2xl flex items-center gap-3 max-w-[260px] mr-auto transition-all duration-500">
+                        <div className="p-2 rounded-lg bg-blue-500/20 text-blue-400">
+                          <Gauge className="h-4 w-4" />
+                        </div>
+                        <div>
+                          <div className="text-[10px] font-mono text-slate-400 uppercase tracking-wider">
+                            {heroSlides[activeSlide]?.metric2Label}
+                          </div>
+                          <div className="text-xs font-bold text-white font-mono">
+                            {heroSlides[activeSlide]?.metric2Val}
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </div>
 
-                  {/* Floating HUD Pill 2 (Bottom-Left aligned) */}
-                  <div className="bg-[#131726]/85 backdrop-blur-md border border-slate-700/80 p-3.5 rounded-xl shadow-2xl flex items-center gap-3 max-w-[260px] mr-auto transition-all duration-500">
-                    <div className="p-2 rounded-lg bg-blue-500/20 text-blue-400">
-                      <Gauge className="h-4 w-4" />
-                    </div>
-                    <div>
-                      <div className="text-[10px] font-mono text-slate-400 uppercase tracking-wider">
-                        {heroSlides[activeSlide]?.metric2Label}
-                      </div>
-                      <div className="text-xs font-bold text-white font-mono">
-                        {heroSlides[activeSlide]?.metric2Val}
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                    {/* Bottom Blueprint Spec Banner & Slide Controls */}
+                    <div className="bg-[#131726]/90 backdrop-blur-md border border-slate-700/80 rounded-xl p-4 shadow-2xl space-y-3">
+                      <div className="flex items-center justify-between text-xs gap-3">
+                        <Link
+                          href={`/projects/${heroSlides[activeSlide]?.slug}`}
+                          className="flex items-center gap-2.5 group hover:text-[#d99a36] transition-colors min-w-0"
+                        >
+                          <div className="h-2 w-2 rounded-full bg-[#d99a36] group-hover:scale-125 transition-transform shrink-0" />
+                          <div className="truncate">
+                            <div className="font-serif text-white font-medium text-sm sm:text-base truncate group-hover:text-[#d99a36] transition-colors">
+                              {heroSlides[activeSlide]?.title}
+                            </div>
+                            <div className="text-[11px] font-mono text-slate-400 truncate">
+                              {heroSlides[activeSlide]?.type}
+                            </div>
+                          </div>
+                          <ArrowUpRight className="h-3.5 w-3.5 text-[#d99a36] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform shrink-0 ml-1" />
+                        </Link>
 
-                {/* Bottom Blueprint Spec Banner & Slide Controls */}
-                <div className="bg-[#131726]/90 backdrop-blur-md border border-slate-700/80 rounded-xl p-4 shadow-2xl space-y-3">
-                  <div className="flex items-center justify-between text-xs gap-3">
-                    <Link
-                      href={`/projects/${heroSlides[activeSlide]?.slug}`}
-                      className="flex items-center gap-2.5 group hover:text-[#d99a36] transition-colors min-w-0"
-                    >
-                      <div className="h-2 w-2 rounded-full bg-[#d99a36] group-hover:scale-125 transition-transform shrink-0" />
-                      <div className="truncate">
-                        <div className="font-serif text-white font-medium text-sm sm:text-base truncate group-hover:text-[#d99a36] transition-colors">
-                          {heroSlides[activeSlide]?.title}
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <span className="text-[11px] font-mono text-slate-400 mr-1.5">
+                            {heroSlides[activeSlide]?.id} / 0{heroSlides.length}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setActiveSlide(
+                                (prev) =>
+                                  (prev - 1 + heroSlides.length) %
+                                  heroSlides.length,
+                              )
+                            }
+                            aria-label="Previous Project Slide"
+                            className="p-1.5 rounded-lg bg-[#1e253d] hover:bg-[#252f4e] text-slate-300 hover:text-white transition-colors"
+                          >
+                            <ChevronLeft className="h-4 w-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setActiveSlide(
+                                (prev) => (prev + 1) % heroSlides.length,
+                              )
+                            }
+                            aria-label="Next Project Slide"
+                            className="p-1.5 rounded-lg bg-[#1e253d] hover:bg-[#252f4e] text-slate-300 hover:text-white transition-colors"
+                          >
+                            <ChevronRight className="h-4 w-4" />
+                          </button>
                         </div>
-                        <div className="text-[11px] font-mono text-slate-400 truncate">
-                          {heroSlides[activeSlide]?.type}
-                        </div>
                       </div>
-                      <ArrowUpRight className="h-3.5 w-3.5 text-[#d99a36] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform shrink-0 ml-1" />
-                    </Link>
 
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <span className="text-[11px] font-mono text-slate-400 mr-1.5">
-                        {heroSlides[activeSlide]?.id} / 0{heroSlides.length}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setActiveSlide(
-                            (prev) =>
-                              (prev - 1 + heroSlides.length) %
-                              heroSlides.length,
-                          )
-                        }
-                        aria-label="Previous Project Slide"
-                        className="p-1.5 rounded-lg bg-[#1e253d] hover:bg-[#252f4e] text-slate-300 hover:text-white transition-colors"
-                      >
-                        <ChevronLeft className="h-4 w-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setActiveSlide(
-                            (prev) => (prev + 1) % heroSlides.length,
-                          )
-                        }
-                        aria-label="Next Project Slide"
-                        className="p-1.5 rounded-lg bg-[#1e253d] hover:bg-[#252f4e] text-slate-300 hover:text-white transition-colors"
-                      >
-                        <ChevronRight className="h-4 w-4" />
-                      </button>
+                      {/* Progress Bar & Indicators */}
+                      <div className="flex items-center gap-2 pt-1">
+                        {heroSlides.map((slide, idx) => (
+                          <button
+                            key={slide.id}
+                            type="button"
+                            onClick={() => setActiveSlide(idx)}
+                            className="flex-1 group cursor-pointer py-1"
+                            aria-label={`Jump to slide ${slide.id}: ${slide.title}`}
+                          >
+                            <div
+                              className={`h-1 rounded-full transition-all duration-300 ${
+                                idx === activeSlide
+                                  ? "bg-[#d99a36] shadow-sm shadow-[#d99a36]/50"
+                                  : "bg-slate-700/80 group-hover:bg-slate-600"
+                              }`}
+                            />
+                          </button>
+                        ))}
+                      </div>
                     </div>
-                  </div>
-
-                  {/* Progress Bar & Indicators */}
-                  <div className="flex items-center gap-2 pt-1">
-                    {heroSlides.map((slide, idx) => (
-                      <button
-                        key={slide.id}
-                        type="button"
-                        onClick={() => setActiveSlide(idx)}
-                        className="flex-1 group cursor-pointer py-1"
-                        aria-label={`Jump to slide ${slide.id}: ${slide.title}`}
-                      >
-                        <div
-                          className={`h-1 rounded-full transition-all duration-300 ${
-                            idx === activeSlide
-                              ? "bg-[#d99a36] shadow-sm shadow-[#d99a36]/50"
-                              : "bg-slate-700/80 group-hover:bg-slate-600"
-                          }`}
-                        />
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                </>)}
+                  </>
+                )}
               </div>
             </div>
 
@@ -452,7 +454,11 @@ export default function Home() {
             <div className="mt-16 pt-8 border-t border-slate-800/80 grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
               <div className="space-y-1">
                 <div className="flex items-baseline gap-2">
-                  <CountUpStat end={230} suffix="+ HP" className="text-2xl sm:text-3xl font-serif text-[#d99a36]" />
+                  <CountUpStat
+                    end={230}
+                    suffix="+ HP"
+                    className="text-2xl sm:text-3xl font-serif text-[#d99a36]"
+                  />
                 </div>
                 <div className="text-xs font-semibold text-white">
                   Delivered VRF Capacity
@@ -464,7 +470,11 @@ export default function Home() {
 
               <div className="space-y-1">
                 <div className="flex items-baseline gap-2">
-                  <CountUpStat end={450} suffix=" PSI" className="text-2xl sm:text-3xl font-serif text-[#d99a36]" />
+                  <CountUpStat
+                    end={450}
+                    suffix=" PSI"
+                    className="text-2xl sm:text-3xl font-serif text-[#d99a36]"
+                  />
                 </div>
                 <div className="text-xs font-semibold text-white">
                   Nitrogen Pressure Tested
@@ -476,7 +486,11 @@ export default function Home() {
 
               <div className="space-y-1">
                 <div className="flex items-baseline gap-2">
-                  <CountUpStat end={100} suffix="%" className="text-2xl sm:text-3xl font-serif text-[#d99a36]" />
+                  <CountUpStat
+                    end={100}
+                    suffix="%"
+                    className="text-2xl sm:text-3xl font-serif text-[#d99a36]"
+                  />
                 </div>
                 <div className="text-xs font-semibold text-white">
                   On-Time Commissioning
@@ -488,7 +502,13 @@ export default function Home() {
 
               <div className="space-y-1">
                 <div className="flex items-baseline gap-2">
-                  <CountUpStat end={0.5} decimals={1} prefix="<" suffix=" mm" className="text-2xl sm:text-3xl font-serif text-[#d99a36]" />
+                  <CountUpStat
+                    end={0.5}
+                    decimals={1}
+                    prefix="<"
+                    suffix=" mm"
+                    className="text-2xl sm:text-3xl font-serif text-[#d99a36]"
+                  />
                 </div>
                 <div className="text-xs font-semibold text-white">
                   Structural Alignment
@@ -672,7 +692,10 @@ export default function Home() {
                         </div>
                       )}
                     </div>
-                    <Link href={`/projects/${project.slug}`} className="p-6 flex-1 flex flex-col justify-between space-y-4">
+                    <Link
+                      href={`/projects/${project.slug}`}
+                      className="p-6 flex-1 flex flex-col justify-between space-y-4"
+                    >
                       <div>
                         <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[#d99a36]">
                           {project.type}
@@ -698,8 +721,19 @@ export default function Home() {
             {sliderProject && (
               <ProjectImageSliderDialog
                 open={!!sliderProject}
-                onOpenChange={(open) => { if (!open) setSliderProject(null); }}
-                images={sliderProject.images ?? [{ id: "legacy", url: sliderProject.image, order: 0, isPrimary: true }]}
+                onOpenChange={(open) => {
+                  if (!open) setSliderProject(null);
+                }}
+                images={
+                  sliderProject.images ?? [
+                    {
+                      id: "legacy",
+                      url: sliderProject.image,
+                      order: 0,
+                      isPrimary: true,
+                    },
+                  ]
+                }
                 projectTitle={sliderProject.title}
                 projectType={sliderProject.type}
               />
