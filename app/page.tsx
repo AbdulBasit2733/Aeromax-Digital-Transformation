@@ -7,6 +7,9 @@ import { PublicHeader } from "@/components/public-header";
 import { PublicFooter } from "@/components/public-footer";
 import { useFeedback } from "@/context/feedback-context";
 import { submitInquiryAction } from "@/actions/inquiries";
+import { getServicesAction } from "@/actions/services";
+import { getHeroSlidesAction } from "@/actions/hero";
+import { HeroSlideItem } from "@/lib/store";
 import {
   ArrowUpRight,
   Send,
@@ -27,39 +30,9 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { CountUpStat } from "@/hooks/use-count-up";
 
-const services = [
-  {
-    number: "01",
-    slug: "mechanical",
-    title: "Mechanical",
-    text: "Advanced mechanical systems designed for efficiency, durability, and seamless integration across diverse engineering applications.",
-  },
-  {
-    number: "02",
-    slug: "electrical",
-    title: "Electrical",
-    text: "Reliable electrical installations and systems tailored to power modern infrastructure with safety and energy efficiency.",
-  },
-  {
-    number: "03",
-    slug: "plumbing",
-    title: "Plumbing",
-    text: "Comprehensive plumbing solutions for water supply, drainage, and sanitation, ensuring reliability and compliance with industry standards.",
-  },
-  {
-    number: "04",
-    slug: "hvac",
-    title: "HVAC",
-    text: "Cutting-edge HVAC solutions for optimal climate control, energy efficiency, and indoor air quality in residential and commercial spaces.",
-  },
-  {
-    number: "05",
-    slug: "green-environment-solutions",
-    title: "Green Environment Solutions",
-    text: "Eco-friendly solutions promoting sustainability through renewable energy, resource conservation, waste reduction, and energy-efficient technologies.",
-  },
-];
+/* Services are loaded dynamically via getServicesAction in the component */
 
 function getServiceIcon(slug: string) {
   switch (slug) {
@@ -102,54 +75,13 @@ const projects = [
   },
 ];
 
-const heroSlides = [
-  {
-    id: "01",
-    dwg: "DWG // AMX-VRF-88HP",
-    title: "ABS Airtech Facility",
-    slug: "abs-airtech",
-    type: "88 HP Midea VRF System",
-    location: "Chikaltha MIDC, Aurangabad",
-    image: "/aeromax-hero.png",
-    metric1Label: "Thermal COP",
-    metric1Val: "4.8 High-Efficiency",
-    metric2Label: "Hold Pressure",
-    metric2Val: "450 PSI • Nitrogen Held",
-    badge: "LIVE COMMISSIONED SPEC",
-  },
-  {
-    id: "02",
-    dwg: "DWG // AMX-BLU-76HP",
-    title: "Nathfoil Industrial Plant",
-    slug: "nathfoil-project",
-    type: "76 HP Bluestar Heavy VRF System",
-    location: "Shendra DMIC, Auric Smart City",
-    image: "/project-nathfoil.jpg",
-    metric1Label: "Delivered Capacity",
-    metric1Val: "76 HP Multi-Split",
-    metric2Label: "Structural Alignment",
-    metric2Val: "<0.3 mm Leveling",
-    badge: "HEAVY ROOFTOP NETWORK",
-  },
-  {
-    id: "03",
-    dwg: "DWG // AMX-CAR-66HP",
-    title: "Warren Remedies Pharma Facility",
-    slug: "warren-remedies-pvt-ltd",
-    type: "66 HP Carrier VRF Cleanroom Network",
-    location: "Shendra DMIC, Maharashtra",
-    image: "/project-warren.jpg",
-    metric1Label: "Cleanroom Standard",
-    metric1Val: "ISO Class 7 • HEPA AHU",
-    metric2Label: "Thermal Drift",
-    metric2Val: "±0.5°C Continuous PID",
-    badge: "PHARMA HVAC COMMISSIONING",
-  },
-];
-
 export default function Home() {
   const { showSuccess, showError } = useFeedback();
   const [activeSlide, setActiveSlide] = useState(0);
+  const [heroSlides, setHeroSlides] = useState<HeroSlideItem[]>([]);
+  const [services, setServices] = useState<
+    { number: string; slug: string; title: string; text: string }[]
+  >([]);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -160,10 +92,41 @@ export default function Home() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
+    if (heroSlides.length === 0) return;
     const timer = setInterval(() => {
       setActiveSlide((prev) => (prev + 1) % heroSlides.length);
     }, 5000);
     return () => clearInterval(timer);
+  }, [heroSlides.length]);
+
+  useEffect(() => {
+    getHeroSlidesAction().then((res) => {
+      if (res.success && res.data) {
+        setHeroSlides(
+          res.data
+            .filter((s) => s.published)
+            .sort((a, b) => a.sortOrder - b.sortOrder)
+        );
+      }
+    });
+  }, []);
+
+  useEffect(() => {
+    getServicesAction().then((res) => {
+      if (res.success && res.data) {
+        setServices(
+          res.data
+            .filter((s) => s.published)
+            .sort((a, b) => a.sortOrder - b.sortOrder)
+            .map((s, idx) => ({
+              number: String(idx + 1).padStart(2, "0"),
+              slug: s.slug,
+              title: s.title,
+              text: s.overview,
+            }))
+        );
+      }
+    });
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -368,17 +331,18 @@ export default function Home() {
 
               {/* Right Column: Floating Industrial CAD Telemetry HUD & Interactive Slider Controls */}
               <div className="w-full lg:col-span-5 relative mt-8 lg:mt-0 min-h-[460px] sm:min-h-[500px] flex flex-col justify-between">
+                {heroSlides.length > 0 && (<>
                 {/* Top Architectural Telemetry Tag (Boundless floating HUD) */}
                 <div className="flex items-center justify-between text-xs gap-3">
                   <div className="bg-[#131726]/85 backdrop-blur-md px-3.5 py-1.5 rounded-lg border border-slate-700/80 flex items-center gap-2 shadow-xl">
                     <Activity className="h-3.5 w-3.5 text-[#d99a36] animate-pulse" />
                     <span className="font-mono text-[10px] uppercase font-bold text-slate-200 tracking-wider">
-                      {heroSlides[activeSlide].dwg}
+                      {heroSlides[activeSlide]?.dwg}
                     </span>
                   </div>
                   <div className="bg-[#d99a36] text-[#131726] font-mono text-[10px] font-bold px-3 py-1.5 rounded-md tracking-wider uppercase shadow-md flex items-center gap-1.5">
                     <span className="h-1.5 w-1.5 rounded-full bg-[#131726] animate-ping" />
-                    <span>{heroSlides[activeSlide].badge}</span>
+                    <span>{heroSlides[activeSlide]?.badge}</span>
                   </div>
                 </div>
 
@@ -392,10 +356,10 @@ export default function Home() {
                       </div>
                       <div>
                         <div className="text-[10px] font-mono text-slate-400 uppercase tracking-wider">
-                          {heroSlides[activeSlide].metric1Label}
+                          {heroSlides[activeSlide]?.metric1Label}
                         </div>
                         <div className="text-xs font-bold text-white font-mono">
-                          {heroSlides[activeSlide].metric1Val}
+                          {heroSlides[activeSlide]?.metric1Val}
                         </div>
                       </div>
                     </div>
@@ -408,10 +372,10 @@ export default function Home() {
                     </div>
                     <div>
                       <div className="text-[10px] font-mono text-slate-400 uppercase tracking-wider">
-                        {heroSlides[activeSlide].metric2Label}
+                        {heroSlides[activeSlide]?.metric2Label}
                       </div>
                       <div className="text-xs font-bold text-white font-mono">
-                        {heroSlides[activeSlide].metric2Val}
+                        {heroSlides[activeSlide]?.metric2Val}
                       </div>
                     </div>
                   </div>
@@ -421,16 +385,16 @@ export default function Home() {
                 <div className="bg-[#131726]/90 backdrop-blur-md border border-slate-700/80 rounded-xl p-4 shadow-2xl space-y-3">
                   <div className="flex items-center justify-between text-xs gap-3">
                     <Link
-                      href={`/projects/${heroSlides[activeSlide].slug}`}
+                      href={`/projects/${heroSlides[activeSlide]?.slug}`}
                       className="flex items-center gap-2.5 group hover:text-[#d99a36] transition-colors min-w-0"
                     >
                       <div className="h-2 w-2 rounded-full bg-[#d99a36] group-hover:scale-125 transition-transform shrink-0" />
                       <div className="truncate">
                         <div className="font-serif text-white font-medium text-sm sm:text-base truncate group-hover:text-[#d99a36] transition-colors">
-                          {heroSlides[activeSlide].title}
+                          {heroSlides[activeSlide]?.title}
                         </div>
                         <div className="text-[11px] font-mono text-slate-400 truncate">
-                          {heroSlides[activeSlide].type}
+                          {heroSlides[activeSlide]?.type}
                         </div>
                       </div>
                       <ArrowUpRight className="h-3.5 w-3.5 text-[#d99a36] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform shrink-0 ml-1" />
@@ -438,7 +402,7 @@ export default function Home() {
 
                     <div className="flex items-center gap-1.5 shrink-0">
                       <span className="text-[11px] font-mono text-slate-400 mr-1.5">
-                        {heroSlides[activeSlide].id} / 0{heroSlides.length}
+                        {heroSlides[activeSlide]?.id} / 0{heroSlides.length}
                       </span>
                       <button
                         type="button"
@@ -490,6 +454,7 @@ export default function Home() {
                     ))}
                   </div>
                 </div>
+                </>)}
               </div>
             </div>
 
@@ -497,9 +462,7 @@ export default function Home() {
             <div className="mt-16 pt-8 border-t border-slate-800/80 grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
               <div className="space-y-1">
                 <div className="flex items-baseline gap-2">
-                  <span className="text-2xl sm:text-3xl font-serif text-[#d99a36]">
-                    230+ HP
-                  </span>
+                  <CountUpStat end={230} suffix="+ HP" className="text-2xl sm:text-3xl font-serif text-[#d99a36]" />
                 </div>
                 <div className="text-xs font-semibold text-white">
                   Delivered VRF Capacity
@@ -511,9 +474,7 @@ export default function Home() {
 
               <div className="space-y-1">
                 <div className="flex items-baseline gap-2">
-                  <span className="text-2xl sm:text-3xl font-serif text-[#d99a36]">
-                    450 PSI
-                  </span>
+                  <CountUpStat end={450} suffix=" PSI" className="text-2xl sm:text-3xl font-serif text-[#d99a36]" />
                 </div>
                 <div className="text-xs font-semibold text-white">
                   Nitrogen Pressure Tested
@@ -525,9 +486,7 @@ export default function Home() {
 
               <div className="space-y-1">
                 <div className="flex items-baseline gap-2">
-                  <span className="text-2xl sm:text-3xl font-serif text-[#d99a36]">
-                    100%
-                  </span>
+                  <CountUpStat end={100} suffix="%" className="text-2xl sm:text-3xl font-serif text-[#d99a36]" />
                 </div>
                 <div className="text-xs font-semibold text-white">
                   On-Time Commissioning
@@ -539,9 +498,7 @@ export default function Home() {
 
               <div className="space-y-1">
                 <div className="flex items-baseline gap-2">
-                  <span className="text-2xl sm:text-3xl font-serif text-[#d99a36]">
-                    &lt;0.5 mm
-                  </span>
+                  <CountUpStat end={0.5} decimals={1} prefix="<" suffix=" mm" className="text-2xl sm:text-3xl font-serif text-[#d99a36]" />
                 </div>
                 <div className="text-xs font-semibold text-white">
                   Structural Alignment

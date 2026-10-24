@@ -10,6 +10,8 @@ import {
   LayoutDashboard,
   Inbox,
   FolderKanban,
+  Layers,
+  MonitorPlay,
   ShieldAlert,
   LogOut,
   ExternalLink,
@@ -67,6 +69,18 @@ export default function AdminLayout({
       href: "/admin/projects",
       icon: FolderKanban,
       active: pathname.startsWith("/admin/projects"),
+    },
+    {
+      label: "Services",
+      href: "/admin/services",
+      icon: Layers,
+      active: pathname.startsWith("/admin/services"),
+    },
+    {
+      label: "Hero Manager",
+      href: "/admin/hero",
+      icon: MonitorPlay,
+      active: pathname.startsWith("/admin/hero"),
     },
     {
       label: "Security & Audit",

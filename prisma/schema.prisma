@@ -2,7 +2,8 @@
 // Configured for Supabase PostgreSQL with Connection Pooling (PgBouncer)
 
 generator client {
-  provider = "prisma-client-js"
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
 }
 
 datasource db {
@@ -69,6 +70,50 @@ model Project {
   @@index([slug])
   @@index([published])
   @@map("projects")
+}
+
+model Service {
+  id         String   @id @default(uuid())
+  slug       String   @unique
+  title      String
+  category   String
+  overview   String   @db.Text
+  highlights String[]
+  standards  String
+  icon       String   @default("Layers")
+  sortOrder  Int      @default(0) @map("sort_order")
+  published  Boolean  @default(true)
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@index([slug])
+  @@index([sortOrder])
+  @@index([published])
+  @@map("services")
+}
+
+model HeroSlide {
+  id           String   @id @default(uuid())
+  slideNumber  String   @unique @map("slide_number")
+  dwg          String
+  title        String
+  slug         String
+  type         String
+  location     String
+  image        String
+  metric1Label String   @map("metric1_label")
+  metric1Val   String   @map("metric1_val")
+  metric2Label String   @map("metric2_label")
+  metric2Val   String   @map("metric2_val")
+  badge        String
+  sortOrder    Int      @default(0) @map("sort_order")
+  published    Boolean  @default(true)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@index([sortOrder])
+  @@index([published])
+  @@map("hero_slides")
 }
 
 model SecurityLog {

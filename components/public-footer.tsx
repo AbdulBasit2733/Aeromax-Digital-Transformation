@@ -1,10 +1,17 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 
+const emptySubscribe = () => () => {};
+const getClientYear = () => new Date().getFullYear();
+const getServerYear = () => 2025;
+
 export function PublicFooter() {
+  const year = useSyncExternalStore(emptySubscribe, getClientYear, getServerYear);
+
   return (
     <footer className="bg-[#131726] text-white border-t border-slate-800/90 relative overflow-hidden">
       {/* Subtle CAD Grid Background */}
@@ -173,7 +180,7 @@ export function PublicFooter() {
 
         {/* Bottom Bar */}
         <div className="mt-8 pt-8 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
-          <p>© 2025 Aeromax Engineering Solutions. All rights reserved.</p>
+          <p>&copy; {year} Aeromax Engineering Solutions. All rights reserved.</p>
           <div className="flex flex-wrap items-center gap-6 font-mono text-[11px]">
             <span className="text-slate-400">ISO 9001:2015 Standards</span>
             <span>•</span>

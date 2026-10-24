@@ -1,94 +1,14 @@
+import React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PublicHeader } from "@/components/public-header";
 import { PublicFooter } from "@/components/public-footer";
-import { ArrowLeft, ArrowUpRight, CheckCircle2, ShieldCheck, Zap, Cog, Droplets, Wind, Leaf } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, CheckCircle2, ShieldCheck, Zap, Cog, Droplets, Wind, Leaf, Layers } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-
-interface ServiceData {
-  title: string;
-  category: string;
-  overview: string;
-  highlights: string[];
-  standards: string;
-}
-
-const servicesMap: Record<string, ServiceData> = {
-  mechanical: {
-    title: "Mechanical Systems",
-    category: "Heavy Engineering & MEP",
-    overview:
-      "Advanced mechanical design, fabrication, and thermal management systems engineered for maximum efficiency, industrial durability, and seamless integration across industrial and commercial facilities.",
-    highlights: [
-      "Custom ductwork and ventilation airflow optimization",
-      "Vibration isolation and sound attenuation engineering",
-      "Pump and piping pressure distribution calculations",
-      "Full compliance with international mechanical codes",
-    ],
-    standards: "ASHRAE / ISHRAE / NBC Standards",
-  },
-  electrical: {
-    title: "Electrical Infrastructure",
-    category: "Power Distribution & Safety",
-    overview:
-      "High-reliability electrical distribution systems tailored to power modern industrial machinery and commercial facilities with stringent safety, fault tolerance, and power factor efficiency.",
-    highlights: [
-      "HT/LT electrical panel design and load balancing",
-      "Transformer and backup generator synchronization",
-      "Harmonic suppression and power quality audits",
-      "Earthing and lightning protection grid networks",
-    ],
-    standards: "IEC / IEEE / Bureau of Indian Standards",
-  },
-  plumbing: {
-    title: "Plumbing & Sanitation",
-    category: "Fluid Dynamics & Water Treatment",
-    overview:
-      "Comprehensive plumbing and fluid networks for industrial process water supply, treated wastewater, storm drainage, and sanitation, ensuring reliable pressure maintenance and environmental compliance.",
-    highlights: [
-      "Hydro-pneumatic booster pumping systems",
-      "Effluent and sewage treatment plant (STP/ETP) interconnects",
-      "Water recycling and rainwater harvesting networks",
-      "Backflow prevention and precision metering",
-    ],
-    standards: "Uniform Plumbing Code (UPC-I) / NBC",
-  },
-  hvac: {
-    title: "HVAC & VRF Climate Systems",
-    category: "Thermal Comfort & Clean Air",
-    overview:
-      "State-of-the-art Variable Refrigerant Flow (VRF) and centralized chiller systems providing precision zone temperature control, indoor air quality filtration, and lower operating lifecycle costs.",
-    highlights: [
-      "VRF/VRV multi-split inverter technology installation",
-      "HEPA air filtration and positive/negative pressure rooms",
-      "Smart central BMS automation and remote telemetry",
-      "Carrier, Blue Star, and Midea certified installation",
-    ],
-    standards: "ASHRAE Standard 62.1 & 90.1 Compliance",
-  },
-  "green-environment-solutions": {
-    title: "Green Environment Solutions",
-    category: "Sustainability & Renewable Systems",
-    overview:
-      "Eco-centric engineering solutions driving industrial decarbonization through renewable energy retrofits, waste heat recovery, water conservation, and high-efficiency thermal envelopes.",
-    highlights: [
-      "Solar rooftop integration and net metering planning",
-      "Heat recovery ventilation and thermal insulation",
-      "Energy auditing and IGBC / LEED green building compliance",
-      "Zero liquid discharge (ZLD) planning assistance",
-    ],
-    standards: "IGBC / LEED / BEE Star Rating Protocols",
-  },
-};
+import { store } from "@/lib/store";
 
 export async function generateStaticParams() {
-  return [
-    { slug: "mechanical" },
-    { slug: "electrical" },
-    { slug: "plumbing" },
-    { slug: "hvac" },
-    { slug: "green-environment-solutions" },
-  ];
+  return store.getServices().map((s) => ({ slug: s.slug }));
 }
 
 export default async function ServiceDetailPage({
@@ -97,26 +17,31 @@ export default async function ServiceDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const service = servicesMap[slug];
+  const storeService = store.getServiceBySlug(slug);
 
-  if (!service) {
+  if (!storeService) {
     notFound();
   }
 
+  const service = {
+    title: storeService.title,
+    category: storeService.category,
+    overview: storeService.overview,
+    highlights: storeService.highlights,
+    standards: storeService.standards,
+  };
+
+  const iconMap: Record<string, React.ReactNode> = {
+    Cog: <Cog className="h-8 w-8 text-[#d99a36]" />,
+    Zap: <Zap className="h-8 w-8 text-[#d99a36]" />,
+    Droplets: <Droplets className="h-8 w-8 text-[#d99a36]" />,
+    Wind: <Wind className="h-8 w-8 text-[#d99a36]" />,
+    Leaf: <Leaf className="h-8 w-8 text-[#d99a36]" />,
+    Layers: <Layers className="h-8 w-8 text-[#d99a36]" />,
+  };
+
   const getServiceIcon = () => {
-    switch (slug) {
-      case "mechanical":
-        return <Cog className="h-8 w-8 text-[#d99a36]" />;
-      case "electrical":
-        return <Zap className="h-8 w-8 text-[#d99a36]" />;
-      case "plumbing":
-        return <Droplets className="h-8 w-8 text-[#d99a36]" />;
-      case "hvac":
-        return <Wind className="h-8 w-8 text-[#d99a36]" />;
-      case "green-environment-solutions":
-      default:
-        return <Leaf className="h-8 w-8 text-[#d99a36]" />;
-    }
+    return iconMap[storeService.icon] || <Layers className="h-8 w-8 text-[#d99a36]" />;
   };
 
   return (

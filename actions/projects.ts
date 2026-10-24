@@ -107,3 +107,76 @@ export async function toggleProjectPublishedAction(
     };
   }
 }
+
+/**
+ * Server Action: Update an existing engineering project
+ */
+export async function updateProjectAction(
+  slug: string,
+  input: Partial<CreateProjectInput>
+): Promise<ActionResult<ProjectItem>> {
+  try {
+    if (!slug) {
+      return { success: false, error: "Project slug is required." };
+    }
+
+    const existing = store.getProjectBySlug(slug);
+    if (!existing) {
+      return { success: false, error: "Project not found." };
+    }
+
+    const updated = store.updateProject(slug, input);
+    if (!updated) {
+      return { success: false, error: "Failed to update project." };
+    }
+
+    revalidatePath("/");
+    revalidatePath("/projects");
+    revalidatePath(`/projects/${slug}`);
+    revalidatePath("/admin");
+    revalidatePath("/admin/projects");
+
+    return { success: true, data: updated };
+  } catch (err: unknown) {
+    return {
+      success: false,
+      error: err instanceof Error ? err.message : "Failed to update project.",
+    };
+  }
+}
+
+/**
+ * Server Action: Delete an engineering project
+ */
+export async function deleteProjectAction(
+  slug: string
+): Promise<ActionResult<{ slug: string }>> {
+  try {
+    if (!slug) {
+      return { success: false, error: "Project slug is required." };
+    }
+
+    const existing = store.getProjectBySlug(slug);
+    if (!existing) {
+      return { success: false, error: "Project not found." };
+    }
+
+    const deleted = store.deleteProject(slug);
+    if (!deleted) {
+      return { success: false, error: "Failed to delete project." };
+    }
+
+    revalidatePath("/");
+    revalidatePath("/projects");
+    revalidatePath(`/projects/${slug}`);
+    revalidatePath("/admin");
+    revalidatePath("/admin/projects");
+
+    return { success: true, data: { slug } };
+  } catch (err: unknown) {
+    return {
+      success: false,
+      error: err instanceof Error ? err.message : "Failed to delete project.",
+    };
+  }
+}

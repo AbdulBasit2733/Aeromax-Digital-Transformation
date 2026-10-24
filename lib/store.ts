@@ -23,6 +23,35 @@ export interface ProjectItem {
   published: boolean;
 }
 
+export interface ServiceItem {
+  slug: string;
+  title: string;
+  category: string;
+  overview: string;
+  highlights: string[];
+  standards: string;
+  icon: string;
+  sortOrder: number;
+  published: boolean;
+}
+
+export interface HeroSlideItem {
+  id: string;
+  dwg: string;
+  title: string;
+  slug: string;
+  type: string;
+  location: string;
+  image: string;
+  metric1Label: string;
+  metric1Val: string;
+  metric2Label: string;
+  metric2Val: string;
+  badge: string;
+  sortOrder: number;
+  published: boolean;
+}
+
 export interface SecurityLog {
   id: string;
   timestamp: string;
@@ -35,6 +64,8 @@ export interface SecurityLog {
 declare global {
   var __aeromaxInquiries: Inquiry[] | undefined;
   var __aeromaxProjects: ProjectItem[] | undefined;
+  var __aeromaxServices: ServiceItem[] | undefined;
+  var __aeromaxHeroSlides: HeroSlideItem[] | undefined;
   var __aeromaxSecurityLogs: SecurityLog[] | undefined;
 }
 
@@ -74,6 +105,94 @@ const initialProjects: ProjectItem[] = [
   },
 ];
 
+const initialServices: ServiceItem[] = [
+  {
+    slug: "mechanical",
+    title: "Mechanical Systems",
+    category: "Heavy Engineering & MEP",
+    overview:
+      "Advanced mechanical design, fabrication, and thermal management systems engineered for maximum efficiency, industrial durability, and seamless integration across industrial and commercial facilities.",
+    highlights: [
+      "Custom ductwork and ventilation airflow optimization",
+      "Vibration isolation and sound attenuation engineering",
+      "Pump and piping pressure distribution calculations",
+      "Full compliance with international mechanical codes",
+    ],
+    standards: "ASHRAE / ISHRAE / NBC Standards",
+    icon: "Cog",
+    sortOrder: 1,
+    published: true,
+  },
+  {
+    slug: "electrical",
+    title: "Electrical Infrastructure",
+    category: "Power Distribution & Safety",
+    overview:
+      "High-reliability electrical distribution systems tailored to power modern industrial machinery and commercial facilities with stringent safety, fault tolerance, and power factor efficiency.",
+    highlights: [
+      "HT/LT electrical panel design and load balancing",
+      "Transformer and backup generator synchronization",
+      "Harmonic suppression and power quality audits",
+      "Earthing and lightning protection grid networks",
+    ],
+    standards: "IEC / IEEE / Bureau of Indian Standards",
+    icon: "Zap",
+    sortOrder: 2,
+    published: true,
+  },
+  {
+    slug: "plumbing",
+    title: "Plumbing & Sanitation",
+    category: "Fluid Dynamics & Water Treatment",
+    overview:
+      "Comprehensive plumbing and fluid networks for industrial process water supply, treated wastewater, storm drainage, and sanitation, ensuring reliable pressure maintenance and environmental compliance.",
+    highlights: [
+      "Hydro-pneumatic booster pumping systems",
+      "Effluent and sewage treatment plant (STP/ETP) interconnects",
+      "Water recycling and rainwater harvesting networks",
+      "Backflow prevention and precision metering",
+    ],
+    standards: "Uniform Plumbing Code (UPC-I) / NBC",
+    icon: "Droplets",
+    sortOrder: 3,
+    published: true,
+  },
+  {
+    slug: "hvac",
+    title: "HVAC & VRF Climate Systems",
+    category: "Thermal Comfort & Clean Air",
+    overview:
+      "State-of-the-art Variable Refrigerant Flow (VRF) and centralized chiller systems providing precision zone temperature control, indoor air quality filtration, and lower operating lifecycle costs.",
+    highlights: [
+      "VRF/VRV multi-split inverter technology installation",
+      "HEPA air filtration and positive/negative pressure rooms",
+      "Smart central BMS automation and remote telemetry",
+      "Carrier, Blue Star, and Midea certified installation",
+    ],
+    standards: "ASHRAE Standard 62.1 & 90.1 Compliance",
+    icon: "Wind",
+    sortOrder: 4,
+    published: true,
+  },
+  {
+    slug: "green-environment-solutions",
+    title: "Green Environment Solutions",
+    category: "Sustainability & Renewable Systems",
+    overview:
+      "Eco-centric engineering solutions driving industrial decarbonization through renewable energy retrofits, waste heat recovery, water conservation, and high-efficiency thermal envelopes.",
+    highlights: [
+      "Solar rooftop integration and net metering planning",
+      "Heat recovery ventilation and thermal insulation",
+      "Energy auditing and IGBC / LEED green building compliance",
+      "Zero liquid discharge (ZLD) planning assistance",
+    ],
+    standards: "IGBC / LEED / BEE Star Rating Protocols",
+    icon: "Leaf",
+    sortOrder: 5,
+    published: true,
+  },
+];
+
 const initialInquiries: Inquiry[] = [
   {
     id: "inq-101",
@@ -94,6 +213,57 @@ const initialInquiries: Inquiry[] = [
     message: "Seeking complete MEP tender execution for a commercial IT tower in Auric Smart City.",
     status: "reviewed",
     createdAt: new Date(Date.now() - 3600000 * 26).toISOString(),
+  },
+];
+
+const initialHeroSlides: HeroSlideItem[] = [
+  {
+    id: "01",
+    dwg: "DWG // AMX-VRF-88HP",
+    title: "ABS Airtech Facility",
+    slug: "abs-airtech",
+    type: "88 HP Midea VRF System",
+    location: "Chikaltha MIDC, Aurangabad",
+    image: "/aeromax-hero.png",
+    metric1Label: "Thermal COP",
+    metric1Val: "4.8 High-Efficiency",
+    metric2Label: "Hold Pressure",
+    metric2Val: "450 PSI • Nitrogen Held",
+    badge: "LIVE COMMISSIONED SPEC",
+    sortOrder: 0,
+    published: true,
+  },
+  {
+    id: "02",
+    dwg: "DWG // AMX-BLU-76HP",
+    title: "Nathfoil Industrial Plant",
+    slug: "nathfoil-project",
+    type: "76 HP Bluestar Heavy VRF System",
+    location: "Shendra DMIC, Auric Smart City",
+    image: "/project-nathfoil.jpg",
+    metric1Label: "Delivered Capacity",
+    metric1Val: "76 HP Multi-Split",
+    metric2Label: "Structural Alignment",
+    metric2Val: "<0.3 mm Leveling",
+    badge: "HEAVY ROOFTOP NETWORK",
+    sortOrder: 1,
+    published: true,
+  },
+  {
+    id: "03",
+    dwg: "DWG // AMX-CAR-66HP",
+    title: "Warren Remedies Pharma Facility",
+    slug: "warren-remedies-pvt-ltd",
+    type: "66 HP Carrier VRF Cleanroom Network",
+    location: "Shendra DMIC, Maharashtra",
+    image: "/project-warren.jpg",
+    metric1Label: "Cleanroom Standard",
+    metric1Val: "ISO Class 7 • HEPA AHU",
+    metric2Label: "Thermal Drift",
+    metric2Val: "±0.5°C Continuous PID",
+    badge: "PHARMA HVAC COMMISSIONING",
+    sortOrder: 2,
+    published: true,
   },
 ];
 
@@ -218,6 +388,231 @@ export const store = {
     }
 
     return project;
+  },
+
+  updateProject(slug: string, updates: Partial<Omit<ProjectItem, "slug">>): ProjectItem | null {
+    const projects = this.getProjects();
+    const project = projects.find((p) => p.slug === slug);
+    if (!project) return null;
+
+    Object.assign(project, updates);
+
+    if (process.env.DATABASE_URL) {
+      prisma.project
+        .update({
+          where: { slug },
+          data: updates,
+        })
+        .catch((err) => console.warn("Prisma project update sync notice:", err.message));
+    }
+
+    return project;
+  },
+
+  deleteProject(slug: string): boolean {
+    const projects = this.getProjects();
+    const idx = projects.findIndex((p) => p.slug === slug);
+    if (idx < 0) return false;
+
+    projects.splice(idx, 1);
+
+    if (process.env.DATABASE_URL) {
+      prisma.project
+        .delete({
+          where: { slug },
+        })
+        .catch((err) => console.warn("Prisma project delete sync notice:", err.message));
+    }
+
+    return true;
+  },
+
+  getServices(): ServiceItem[] {
+    if (!global.__aeromaxServices) {
+      global.__aeromaxServices = [...initialServices];
+    }
+    return global.__aeromaxServices;
+  },
+
+  getServiceBySlug(slug: string): ServiceItem | undefined {
+    return this.getServices().find((s) => s.slug === slug);
+  },
+
+  addService(service: ServiceItem): ServiceItem {
+    const services = this.getServices();
+    const existingIdx = services.findIndex((s) => s.slug === service.slug);
+    if (existingIdx >= 0) {
+      services[existingIdx] = service;
+    } else {
+      services.push(service);
+    }
+
+    if (process.env.DATABASE_URL) {
+      prisma.service
+        .upsert({
+          where: { slug: service.slug },
+          update: {
+            title: service.title,
+            category: service.category,
+            overview: service.overview,
+            highlights: service.highlights,
+            standards: service.standards,
+            icon: service.icon,
+            sortOrder: service.sortOrder,
+            published: service.published,
+          },
+          create: {
+            slug: service.slug,
+            title: service.title,
+            category: service.category,
+            overview: service.overview,
+            highlights: service.highlights,
+            standards: service.standards,
+            icon: service.icon,
+            sortOrder: service.sortOrder,
+            published: service.published,
+          },
+        })
+        .catch((err: unknown) => console.warn("Prisma service sync notice:", err instanceof Error ? err.message : String(err)));
+    }
+
+    return service;
+  },
+
+  updateService(slug: string, updates: Partial<Omit<ServiceItem, "slug">>): ServiceItem | null {
+    const services = this.getServices();
+    const service = services.find((s) => s.slug === slug);
+    if (!service) return null;
+
+    Object.assign(service, updates);
+
+    if (process.env.DATABASE_URL) {
+      prisma.service
+        .update({
+          where: { slug },
+          data: updates,
+        })
+        .catch((err: unknown) => console.warn("Prisma service update sync notice:", err instanceof Error ? err.message : String(err)));
+    }
+
+    return service;
+  },
+
+  deleteService(slug: string): boolean {
+    const services = this.getServices();
+    const idx = services.findIndex((s) => s.slug === slug);
+    if (idx < 0) return false;
+
+    services.splice(idx, 1);
+
+    if (process.env.DATABASE_URL) {
+      prisma.service
+        .delete({
+          where: { slug },
+        })
+        .catch((err: unknown) => console.warn("Prisma service delete sync notice:", err instanceof Error ? err.message : String(err)));
+    }
+
+    return true;
+  },
+
+  getHeroSlides(): HeroSlideItem[] {
+    if (!global.__aeromaxHeroSlides) {
+      global.__aeromaxHeroSlides = [...initialHeroSlides];
+    }
+    return global.__aeromaxHeroSlides;
+  },
+
+  getHeroSlideById(id: string): HeroSlideItem | undefined {
+    return this.getHeroSlides().find((s) => s.id === id);
+  },
+
+  addHeroSlide(slide: HeroSlideItem): HeroSlideItem {
+    const slides = this.getHeroSlides();
+    const existingIdx = slides.findIndex((s) => s.id === slide.id);
+    if (existingIdx >= 0) {
+      slides[existingIdx] = slide;
+    } else {
+      slides.push(slide);
+    }
+
+    if (process.env.DATABASE_URL) {
+      prisma.heroSlide
+        .upsert({
+          where: { slideNumber: slide.id },
+          update: {
+            dwg: slide.dwg,
+            title: slide.title,
+            slug: slide.slug,
+            type: slide.type,
+            location: slide.location,
+            image: slide.image,
+            metric1Label: slide.metric1Label,
+            metric1Val: slide.metric1Val,
+            metric2Label: slide.metric2Label,
+            metric2Val: slide.metric2Val,
+            badge: slide.badge,
+            sortOrder: slide.sortOrder,
+            published: slide.published,
+          },
+          create: {
+            slideNumber: slide.id,
+            dwg: slide.dwg,
+            title: slide.title,
+            slug: slide.slug,
+            type: slide.type,
+            location: slide.location,
+            image: slide.image,
+            metric1Label: slide.metric1Label,
+            metric1Val: slide.metric1Val,
+            metric2Label: slide.metric2Label,
+            metric2Val: slide.metric2Val,
+            badge: slide.badge,
+            sortOrder: slide.sortOrder,
+            published: slide.published,
+          },
+        })
+        .catch((err: unknown) => console.warn("Prisma hero slide sync notice:", err instanceof Error ? err.message : String(err)));
+    }
+
+    return slide;
+  },
+
+  updateHeroSlide(id: string, updates: Partial<Omit<HeroSlideItem, "id">>): HeroSlideItem | null {
+    const slides = this.getHeroSlides();
+    const slide = slides.find((s) => s.id === id);
+    if (!slide) return null;
+
+    Object.assign(slide, updates);
+
+    if (process.env.DATABASE_URL) {
+      prisma.heroSlide
+        .update({
+          where: { slideNumber: id },
+          data: updates,
+        })
+        .catch((err: unknown) => console.warn("Prisma hero slide update sync notice:", err instanceof Error ? err.message : String(err)));
+    }
+
+    return slide;
+  },
+
+  deleteHeroSlide(id: string): boolean {
+    const slides = this.getHeroSlides();
+    const idx = slides.findIndex((s) => s.id === id);
+    if (idx < 0) return false;
+
+    slides.splice(idx, 1);
+
+    if (process.env.DATABASE_URL) {
+      prisma.heroSlide
+        .delete({
+          where: { slideNumber: id },
+        })
+        .catch((err: unknown) => console.warn("Prisma hero slide delete sync notice:", err instanceof Error ? err.message : String(err)));
+    }
+
+    return true;
   },
 
   getSecurityLogs(): SecurityLog[] {
