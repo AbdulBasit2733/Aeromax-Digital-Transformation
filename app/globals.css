@@ -49,10 +49,10 @@
   --slate-200: #e2e8f0;
   --slate-100: #f1f5f9;
 
-  /* Public page semantic colors */
-  --hero-bg: #131726;
-  --section-dark: #1d2339;
-  --page-bg: #f8fafc;
+  /* Public page semantic colors (light mode) */
+  --hero-bg: #f8fafc;
+  --section-dark: #f1f5f9;
+  --page-bg: #ffffff;
 }
 
 /* Dark Mode Theme */
