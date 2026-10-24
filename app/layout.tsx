@@ -47,7 +47,7 @@ export default function RootLayout({
           {children}
           <GlobalFeedbackDialog />
           {/* Floating Action Button */}
-          <div className="fixed bottom-6 right-6 z-50">
+          <div className="fixed bottom-20 right-4 sm:right-6 lg:bottom-6 lg:right-6 z-50">
             <WhatsAppButton />
           </div>
         </FeedbackProvider>

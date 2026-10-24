@@ -3,6 +3,10 @@ import React from "react";
 import { render, screen, act } from "@testing-library/react";
 import { PublicFooter } from "@/components/public-footer";
 
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/",
+}));
+
 vi.mock("next/image", () => ({
   default: (props: Record<string, unknown>) =>
     React.createElement("img", props),

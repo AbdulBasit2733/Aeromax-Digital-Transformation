@@ -1036,14 +1036,14 @@ export default function Home() {
                     type="submit"
                     disabled={isSubmitting}
                     variant="default"
-                    className="w-full h-12 bg-[#1d2339] text-white hover:bg-[#252f49] text-xs font-mono font-bold tracking-widest uppercase flex items-center justify-center gap-2 rounded-lg cursor-pointer transition-colors shadow-md group"
+                    className="w-full h-12  bg-[#1d2339] text-white hover:bg-[#252f49] text-xs font-mono font-bold tracking-widest uppercase flex items-center justify-center gap-2 rounded-lg cursor-pointer transition-colors shadow-md group"
                   >
                     {isSubmitting ? (
                       "Transmitting Specification..."
                     ) : (
                       <>
-                        <Send className="h-4 w-4 text-[#d99a36] group-hover:translate-x-0.5 transition-transform" />
-                        <span>Send Inquiry to Engineering Desk</span>
+                        <Send className="sm:h-4 sm:w-4 h-8 w-8 text-[#d99a36] group-hover:translate-x-0.5 transition-transform" />
+                        <span className=" text-wrap">Send Inquiry to Engineering Desk</span>
                       </>
                     )}
                   </Button>
