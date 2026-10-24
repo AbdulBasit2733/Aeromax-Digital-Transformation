@@ -91,10 +91,10 @@ export default function AdminLayout({
   ];
 
   return (
-    <div className="min-h-screen bg-slate-900 text-slate-100 flex flex-col md:flex-row">
+    <div className="min-h-screen bg-[var(--admin-bg)] text-[var(--slate-100)] flex flex-col md:flex-row">
       {/* Sidebar for Desktop */}
-      <aside className="hidden md:flex flex-col w-64 bg-[#131726] border-r border-slate-800 flex-shrink-0">
-        <div className="p-6 border-b border-slate-800 flex items-center justify-between">
+      <aside className="hidden md:flex flex-col w-64 bg-[var(--admin-sidebar)] border-r border-[var(--slate-800)] flex-shrink-0">
+        <div className="p-6 border-b border-[var(--slate-800)] flex items-center justify-between">
           <Link href="/admin" className="brand text-white flex items-center gap-3">
             <div className="relative flex items-center justify-center h-8 w-8 rounded bg-[#d99a36]/10 border border-[#d99a36]/40 p-1 shadow-sm">
               <Image
@@ -113,7 +113,7 @@ export default function AdminLayout({
 
         {/* Navigation Links */}
         <div className="flex-1 py-6 px-4 space-y-1">
-          <p className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-2">
+          <p className="px-3 text-[10px] font-bold uppercase tracking-wider text-[var(--slate-500)] mb-2">
             Operations
           </p>
           {navItems.map((item) => {
@@ -125,7 +125,7 @@ export default function AdminLayout({
                 className={`flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all ${
                   item.active
                     ? "bg-[#d99a36] text-[#1d2339] font-bold shadow-md"
-                    : "text-slate-400 hover:text-white hover:bg-slate-800/60"
+                    : "text-[var(--slate-400)] hover:text-white hover:bg-[var(--slate-800)]/60"
                 }`}
               >
                 <Icon className="h-4 w-4" />
@@ -136,14 +136,14 @@ export default function AdminLayout({
         </div>
 
         {/* User Card & Logout */}
-        <div className="p-4 border-t border-slate-800 bg-[#171c2e]">
+        <div className="p-4 border-t border-[var(--slate-800)] bg-[var(--admin-sidebar)]">
           <div className="flex items-center gap-3 mb-3">
             <div className="h-9 w-9 rounded-full bg-[#d99a36]/20 border border-[#d99a36]/40 flex items-center justify-center text-[#d99a36]">
               <UserCheck className="h-4 w-4" />
             </div>
             <div className="overflow-hidden">
               <p className="text-xs font-bold text-white truncate">Administrator</p>
-              <p className="text-[10px] text-slate-400 truncate">
+              <p className="text-[10px] text-[var(--slate-400)] truncate">
                 admin@aeromaxengineering.com
               </p>
             </div>
@@ -152,7 +152,7 @@ export default function AdminLayout({
             <Link
               href="/"
               target="_blank"
-              className="flex-1 text-center py-2 px-2 bg-slate-800 hover:bg-slate-700 rounded text-[10px] font-semibold tracking-wider text-slate-300 flex items-center justify-center gap-1 transition-colors"
+              className="flex-1 text-center py-2 px-2 bg-[var(--slate-800)] hover:bg-[var(--slate-700)] rounded text-[10px] font-semibold tracking-wider text-[var(--slate-300)] flex items-center justify-center gap-1 transition-colors"
             >
               Live Site <ExternalLink className="h-3 w-3" />
             </Link>
@@ -170,7 +170,7 @@ export default function AdminLayout({
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Mobile Header */}
-        <header className="md:hidden bg-[#131726] border-b border-slate-800 p-4 flex items-center justify-between sticky top-0 z-30">
+        <header className="md:hidden bg-[var(--admin-sidebar)] border-b border-[var(--slate-800)] p-4 flex items-center justify-between sticky top-0 z-30">
           <Link href="/admin" className="brand text-white flex items-center gap-2.5">
             <div className="relative flex items-center justify-center h-7 w-7 rounded bg-[#d99a36]/10 border border-[#d99a36]/40 p-1 shadow-sm">
               <Image
@@ -185,7 +185,7 @@ export default function AdminLayout({
           </Link>
           <button
             onClick={() => setMobileNavOpen(!mobileNavOpen)}
-            className="p-2 text-slate-300 hover:text-white"
+            className="p-2 text-[var(--slate-300)] hover:text-white"
           >
             {mobileNavOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </button>
@@ -193,21 +193,21 @@ export default function AdminLayout({
 
         {/* Mobile Drawer */}
         {mobileNavOpen && (
-          <div className="md:hidden bg-[#131726] border-b border-slate-800 p-4 space-y-2">
+          <div className="md:hidden bg-[var(--admin-sidebar)] border-b border-[var(--slate-800)] p-4 space-y-2">
             {navItems.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileNavOpen(false)}
                 className={`flex items-center gap-3 px-3 py-2 rounded text-xs uppercase font-semibold ${
-                  item.active ? "bg-[#d99a36] text-[#1d2339]" : "text-slate-300"
+                  item.active ? "bg-[#d99a36] text-[#1d2339]" : "text-[var(--slate-300)]"
                 }`}
               >
                 <item.icon className="h-4 w-4" />
                 {item.label}
               </Link>
             ))}
-            <div className="pt-4 border-t border-slate-800 flex justify-between items-center">
+            <div className="pt-4 border-t border-[var(--slate-800)] flex justify-between items-center">
               <Link href="/" className="text-xs text-[#d99a36] flex items-center gap-1">
                 View Site <ExternalLink className="h-3 w-3" />
               </Link>
@@ -219,7 +219,7 @@ export default function AdminLayout({
         )}
 
         {/* Children pages */}
-        <div className="flex-1 p-4 sm:p-8 bg-[#161a29] overflow-auto">
+        <div className="flex-1 p-4 sm:p-8 bg-[var(--admin-bg)] overflow-auto">
           {children}
         </div>
       </div>
