@@ -8,12 +8,10 @@
 - [ ] **TODO:** Run `npx prisma migrate dev --name add_project_images` when database is connected
 - [ ] **TODO:** Run `npx tsx scripts/migrate-project-images.ts` to migrate existing images
 
-### 2. Theme System ✓
-- [x] Theme context with system preference detection (`context/theme-context.tsx`)
-- [x] Theme toggle button (`components/theme-toggle-button.tsx`)
-- [x] Dark mode CSS variables in `app/globals.css`
-- [x] ThemeProvider integrated in `app/layout.tsx`
-- [x] Prevent FOUC with inline script
+### 2. Theme System (Decommissioned)
+- [x] Light/Dark theme switching removed per design specification (Unified industrial aesthetic restored)
+- [x] Removed `context/theme-context.tsx`, `components/theme-toggle-button.tsx`, `components/theme-toggle.tsx`
+- [x] Cleaned `app/globals.css` and `app/layout.tsx`
 
 ### 3. Floating Action Buttons ✓
 - [x] WhatsApp button (`components/whatsapp-button.tsx`) - Links to +91 9545832507

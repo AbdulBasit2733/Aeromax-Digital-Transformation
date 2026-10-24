@@ -31,83 +31,6 @@
   --input: #cbd5e1;
   --ring: #d99a36;
   --radius: 0.5rem;
-
-  /* Admin-specific colors (light mode) */
-  --admin-bg: #f8fafc;
-  --admin-sidebar: #1d2339;      /* Dark sidebar even in light mode */
-  --admin-card: #ffffff;
-  --admin-border: #e2e8f0;
-
-  /* Slate palette (standardized) */
-  --slate-900: #0f172a;
-  --slate-800: #1e293b;
-  --slate-700: #334155;
-  --slate-600: #475569;
-  --slate-500: #64748b;
-  --slate-400: #94a3b8;
-  --slate-300: #cbd5e1;
-  --slate-200: #e2e8f0;
-  --slate-100: #f1f5f9;
-
-  /* Public page semantic colors */
-  --hero-bg: #131726;
-  --section-dark: #1d2339;
-  --page-bg: #f8fafc;
-}
-
-/* Dark Mode Theme */
-[data-theme="dark"] {
-  --navy: #1e293b;
-  --deep: #0f172a;
-  --amber: #fbbf24;
-  --amber-hover: #f59e0b;
-  --mist: #1e293b;
-  --off: #0f172a;
-  --graphite: #e2e8f0;
-  --muted: #94a3b8;
-
-  /* Shadcn UI compatibility - dark mode */
-  --background: #0f172a;
-  --foreground: #f1f5f9;
-  --card: #1e293b;
-  --card-foreground: #f1f5f9;
-  --popover: #1e293b;
-  --popover-foreground: #f1f5f9;
-  --primary: #3b82f6;
-  --primary-foreground: #f1f5f9;
-  --secondary: #1e293b;
-  --secondary-foreground: #f1f5f9;
-  --muted-bg: #1e293b;
-  --muted-foreground: #94a3b8;
-  --accent: #fbbf24;
-  --accent-foreground: #0f172a;
-  --destructive: #ef4444;
-  --destructive-foreground: #f1f5f9;
-  --border: #334155;
-  --input: #475569;
-  --ring: #fbbf24;
-
-  /* Admin dark mode */
-  --admin-bg: #0f172a;
-  --admin-sidebar: #131726;
-  --admin-card: #1e2438;
-  --admin-border: #334155;
-
-  /* Inverted slate for dark mode */
-  --slate-900: #f8fafc;
-  --slate-800: #f1f5f9;
-  --slate-700: #e2e8f0;
-  --slate-600: #cbd5e1;
-  --slate-500: #94a3b8;
-  --slate-400: #64748b;
-  --slate-300: #475569;
-  --slate-200: #334155;
-  --slate-100: #1e293b;
-
-  /* Public dark adjustments */
-  --hero-bg: #0f172a;
-  --section-dark: #1e293b;
-  --page-bg: #0f172a;
 }
 
 @theme inline {
@@ -120,28 +43,6 @@
   --color-off: var(--off);
   --color-graphite: var(--graphite);
   --color-muted: var(--muted);
-
-  /* Admin colors */
-  --color-admin-bg: var(--admin-bg);
-  --color-admin-card: var(--admin-card);
-  --color-admin-sidebar: var(--admin-sidebar);
-  --color-admin-border: var(--admin-border);
-
-  /* Slate palette */
-  --color-slate-900: var(--slate-900);
-  --color-slate-800: var(--slate-800);
-  --color-slate-700: var(--slate-700);
-  --color-slate-600: var(--slate-600);
-  --color-slate-500: var(--slate-500);
-  --color-slate-400: var(--slate-400);
-  --color-slate-300: var(--slate-300);
-  --color-slate-200: var(--slate-200);
-  --color-slate-100: var(--slate-100);
-
-  /* Public page colors */
-  --color-hero-bg: var(--hero-bg);
-  --color-section-dark: var(--section-dark);
-  --color-page-bg: var(--page-bg);
 }
 
 * {
@@ -398,10 +299,6 @@ h1, h2, h3, .font-serif {
   animation: shimmer 2s infinite;
 }
 
-/* Smooth Transitions for Theme Toggle */
-body, .section-dark, .section-light, .section-mist {
-  transition: background-color 0.3s ease, color 0.3s ease;
-}
 
 @media (prefers-reduced-motion: reduce) {
   html {

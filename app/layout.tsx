@@ -3,8 +3,6 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { FeedbackProvider } from "@/context/feedback-context";
 import { GlobalFeedbackDialog } from "@/components/global-feedback-dialog";
-import { ThemeProvider } from "@/context/theme-context";
-import { ThemeToggleButton } from "@/components/theme-toggle-button";
 import { WhatsAppButton } from "@/components/whatsapp-button";
 
 const geistSans = Geist({
@@ -43,33 +41,16 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-      suppressHydrationWarning
     >
-      <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              try {
-                const theme = localStorage.getItem('aeromax-theme') ||
-                  (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-                document.documentElement.setAttribute('data-theme', theme);
-              } catch (e) {}
-            `,
-          }}
-        />
-      </head>
-      <body className="min-h-full flex flex-col bg-[var(--off)] text-[var(--graphite)]">
-        <ThemeProvider>
-          <FeedbackProvider>
-            {children}
-            <GlobalFeedbackDialog />
-            {/* Floating Action Buttons */}
-            <div className="fixed bottom-6 right-6 z-50 flex flex-col gap-3">
-              <ThemeToggleButton />
-              <WhatsAppButton />
-            </div>
-          </FeedbackProvider>
-        </ThemeProvider>
+      <body className="min-h-full flex flex-col bg-[#f8fafc] text-[#1e293b]">
+        <FeedbackProvider>
+          {children}
+          <GlobalFeedbackDialog />
+          {/* Floating Action Button */}
+          <div className="fixed bottom-6 right-6 z-50">
+            <WhatsAppButton />
+          </div>
+        </FeedbackProvider>
       </body>
     </html>
   );
