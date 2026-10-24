@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect } from "react";
 import { useFeedback } from "@/context/feedback-context";
+import { usePaginatedSearch } from "@/hooks/use-paginated-search";
+import { SearchPagination } from "@/components/admin/search-pagination";
 import {
   ShieldAlert,
   Lock,
@@ -17,6 +19,19 @@ export default function AdminSecurityPage() {
   const { showError } = useFeedback();
   const [data, setData] = useState<SecurityTelemetry | null>(null);
   const [loading, setLoading] = useState(false);
+
+  const {
+    searchQuery,
+    setSearchQuery,
+    currentPage,
+    setCurrentPage,
+    paginatedItems: paginatedLogs,
+    totalPages,
+    totalFiltered,
+  } = usePaginatedSearch(data?.logs || [], {
+    searchableFields: ["event", "ip", "detail"],
+    pageSize: 10,
+  });
 
   const fetchSecurityData = async () => {
     try {
@@ -185,6 +200,19 @@ export default function AdminSecurityPage() {
           </div>
         </div>
 
+        <div className="p-6 border-b border-slate-800">
+          <SearchPagination
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={setCurrentPage}
+            totalItems={totalFiltered}
+            pageSize={10}
+            searchPlaceholder="Search by event type, IP, or details..."
+          />
+        </div>
+
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-[#131726] text-slate-400 uppercase tracking-wider border-b border-slate-800">
@@ -196,7 +224,7 @@ export default function AdminSecurityPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/60 text-slate-300 font-mono">
-              {data?.logs.map((log) => (
+              {paginatedLogs.map((log) => (
                 <tr key={log.id} className="hover:bg-slate-800/30">
                   <td className="py-3.5 px-6 text-slate-400 whitespace-nowrap">
                     {new Date(log.timestamp).toLocaleTimeString()} • {new Date(log.timestamp).toLocaleDateString()}
@@ -212,16 +240,34 @@ export default function AdminSecurityPage() {
                   </td>
                 </tr>
               ))}
-              {(!data?.logs || data.logs.length === 0) && (
+              {paginatedLogs.length === 0 && (
                 <tr>
                   <td colSpan={4} className="py-8 text-center text-slate-500 font-sans">
-                    No security events recorded.
+                    {(!data?.logs || data.logs.length === 0)
+                      ? "No security events recorded."
+                      : "No logs match your search criteria."}
                   </td>
                 </tr>
               )}
             </tbody>
           </table>
         </div>
+
+        {/* Bottom Pagination */}
+        {totalPages > 1 && (
+          <div className="p-6 border-t border-slate-800">
+            <SearchPagination
+              searchQuery={searchQuery}
+              onSearchChange={setSearchQuery}
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={setCurrentPage}
+              totalItems={totalFiltered}
+              pageSize={10}
+              searchPlaceholder="Search by event type, IP, or details..."
+            />
+          </div>
+        )}
       </div>
     </div>
   );

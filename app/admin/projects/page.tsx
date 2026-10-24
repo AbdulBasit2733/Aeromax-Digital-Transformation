@@ -7,6 +7,8 @@ import { store, ProjectItem } from "@/lib/store";
 import { useFeedback } from "@/context/feedback-context";
 import { getProjectsAction, createProjectAction, updateProjectAction, deleteProjectAction, toggleProjectPublishedAction } from "@/actions/projects";
 import { uploadProjectMediaAction } from "@/actions/upload";
+import { usePaginatedSearch } from "@/hooks/use-paginated-search";
+import { SearchPagination } from "@/components/admin/search-pagination";
 import {
   Plus,
   MapPin,
@@ -43,6 +45,19 @@ export default function AdminProjectsPage() {
     image: "/aeromax-hero.png",
   });
   const [uploadingImage, setUploadingImage] = useState(false);
+
+  const {
+    searchQuery,
+    setSearchQuery,
+    currentPage,
+    setCurrentPage,
+    paginatedItems: paginatedProjects,
+    totalPages,
+    totalFiltered,
+  } = usePaginatedSearch(projects, {
+    searchableFields: ["title", "type", "location", "scope"],
+    pageSize: 9,
+  });
 
   const fetchProjects = async () => {
     try {
@@ -262,9 +277,21 @@ export default function AdminProjectsPage() {
         </Button>
       </div>
 
+      {/* Search & Pagination */}
+      <SearchPagination
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        currentPage={currentPage}
+        totalPages={totalPages}
+        onPageChange={setCurrentPage}
+        totalItems={totalFiltered}
+        pageSize={9}
+        searchPlaceholder="Search projects by title, type, location..."
+      />
+
       {/* Projects Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {projects.map((project) => (
+        {paginatedProjects.map((project) => (
           <div
             key={project.slug}
             className="bg-[#1e2438] border border-slate-800 rounded-xl overflow-hidden shadow-xl flex flex-col justify-between"
@@ -339,6 +366,20 @@ export default function AdminProjectsPage() {
           </div>
         ))}
       </div>
+
+      {/* Bottom Pagination */}
+      {totalPages > 1 && (
+        <SearchPagination
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPageChange={setCurrentPage}
+          totalItems={totalFiltered}
+          pageSize={9}
+          searchPlaceholder="Search projects by title, type, location..."
+        />
+      )}
 
       {/* Add Project Dialog */}
       <Dialog open={dialogMode !== null} onOpenChange={(open) => { if (!open) { setDialogMode(null); setEditingSlug(null); } }}>

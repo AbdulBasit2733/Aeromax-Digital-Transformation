@@ -21,6 +21,8 @@ vi.mock("next/link", () => ({
 vi.mock("lucide-react", () => ({
   ArrowUpRight: (props: Record<string, unknown>) =>
     React.createElement("svg", { ...props, "data-testid": "arrow-up-right" }),
+  Phone: (props: Record<string, unknown>) =>
+    React.createElement("svg", { ...props, "data-testid": "phone" }),
 }));
 
 describe("PublicFooter", () => {

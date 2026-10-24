@@ -11,6 +11,8 @@ import {
   toggleServicePublishedAction,
 } from "@/actions/services";
 import { ServiceItem } from "@/lib/store";
+import { usePaginatedSearch } from "@/hooks/use-paginated-search";
+import { SearchPagination } from "@/components/admin/search-pagination";
 import {
   Plus,
   ExternalLink,
@@ -60,6 +62,21 @@ export default function AdminServicesPage() {
     standards: "",
     icon: "Layers",
     sortOrder: 0,
+  });
+
+  const sortedServices = [...services].sort((a, b) => a.sortOrder - b.sortOrder);
+
+  const {
+    searchQuery,
+    setSearchQuery,
+    currentPage,
+    setCurrentPage,
+    paginatedItems: paginatedServices,
+    totalPages,
+    totalFiltered,
+  } = usePaginatedSearch(sortedServices, {
+    searchableFields: ["title", "category", "overview"],
+    pageSize: 9,
   });
 
   const fetchServices = async () => {
@@ -271,11 +288,21 @@ export default function AdminServicesPage() {
         </Button>
       </div>
 
+      {/* Search & Pagination */}
+      <SearchPagination
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        currentPage={currentPage}
+        totalPages={totalPages}
+        onPageChange={setCurrentPage}
+        totalItems={totalFiltered}
+        pageSize={9}
+        searchPlaceholder="Search services by title, category, overview..."
+      />
+
       {/* Services Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {services
-          .sort((a, b) => a.sortOrder - b.sortOrder)
-          .map((service) => (
+        {paginatedServices.map((service) => (
             <div
               key={service.slug}
               className="bg-[#1e2438] border border-slate-800 rounded-xl overflow-hidden shadow-xl flex flex-col justify-between"
@@ -364,6 +391,20 @@ export default function AdminServicesPage() {
             </div>
           ))}
       </div>
+
+      {/* Bottom Pagination */}
+      {totalPages > 1 && (
+        <SearchPagination
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPageChange={setCurrentPage}
+          totalItems={totalFiltered}
+          pageSize={9}
+          searchPlaceholder="Search services by title, category, overview..."
+        />
+      )}
 
       {/* Create / Edit Dialog */}
       <Dialog

@@ -10,11 +10,13 @@ import { submitInquiryAction } from "@/actions/inquiries";
 import { getServicesAction } from "@/actions/services";
 import { getHeroSlidesAction } from "@/actions/hero";
 import { HeroSlideItem } from "@/lib/store";
+import { SITE_CONFIG } from "@/lib/site-config";
 import {
   ArrowUpRight,
   Send,
   MapPin,
   Mail,
+  Phone,
   Clock,
   Wind,
   Activity,
@@ -826,7 +828,7 @@ export default function Home() {
                   </div>
 
                   <a
-                    href="mailto:hello@aeromaxengineering.com"
+                    href={`mailto:${SITE_CONFIG.email}`}
                     className="flex items-start gap-3.5 p-4 rounded-xl bg-[#1d2339]/90 border border-slate-700/80 hover:border-[#d99a36] transition-colors group block"
                   >
                     <div className="p-2.5 rounded-lg bg-[#252d49] text-[#d99a36] shrink-0 mt-0.5 group-hover:scale-105 transition-transform">
@@ -837,7 +839,25 @@ export default function Home() {
                         Engineering Inquiries
                       </div>
                       <div className="text-sm font-semibold text-white group-hover:text-[#d99a36] truncate mt-0.5 flex items-center gap-1.5 font-sans">
-                        <span>hello@aeromaxengineering.com</span>
+                        <span>{SITE_CONFIG.email}</span>
+                        <ArrowUpRight className="h-3.5 w-3.5 text-[#d99a36] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                      </div>
+                    </div>
+                  </a>
+
+                  <a
+                    href={`tel:${SITE_CONFIG.phone}`}
+                    className="flex items-start gap-3.5 p-4 rounded-xl bg-[#1d2339]/90 border border-slate-700/80 hover:border-[#d99a36] transition-colors group block"
+                  >
+                    <div className="p-2.5 rounded-lg bg-[#252d49] text-[#d99a36] shrink-0 mt-0.5 group-hover:scale-105 transition-transform">
+                      <Phone className="h-4 w-4" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[10px] font-mono uppercase font-bold tracking-wider text-slate-400">
+                        Direct Consultation Line
+                      </div>
+                      <div className="text-sm font-semibold text-white group-hover:text-[#d99a36] mt-0.5 flex items-center gap-1.5 font-sans">
+                        <span>{SITE_CONFIG.phone}</span>
                         <ArrowUpRight className="h-3.5 w-3.5 text-[#d99a36] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                       </div>
                     </div>

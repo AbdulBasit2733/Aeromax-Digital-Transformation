@@ -4,6 +4,8 @@ import React, { useState, useEffect } from "react";
 import { store, Inquiry } from "@/lib/store";
 import { useFeedback } from "@/context/feedback-context";
 import { getInquiriesAction, updateInquiryStatusAction } from "@/actions/inquiries";
+import { usePaginatedSearch } from "@/hooks/use-paginated-search";
+import { SearchPagination } from "@/components/admin/search-pagination";
 import { Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -81,6 +83,19 @@ export default function AdminInquiriesPage() {
     return item.status === filter;
   });
 
+  const {
+    searchQuery,
+    setSearchQuery,
+    currentPage,
+    setCurrentPage,
+    paginatedItems: paginatedInquiries,
+    totalPages,
+    totalFiltered,
+  } = usePaginatedSearch(filteredInquiries, {
+    searchableFields: ["name", "email", "service", "message"],
+    pageSize: 10,
+  });
+
   return (
     <div className="space-y-8 max-w-7xl mx-auto">
       {/* Header */}
@@ -112,6 +127,18 @@ export default function AdminInquiriesPage() {
         </div>
       </div>
 
+      {/* Search & Pagination */}
+      <SearchPagination
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        currentPage={currentPage}
+        totalPages={totalPages}
+        onPageChange={setCurrentPage}
+        totalItems={totalFiltered}
+        pageSize={10}
+        searchPlaceholder="Search by name, email, service, message..."
+      />
+
       {/* Inquiries Table */}
       <div className="bg-[#1e2438] border border-slate-800 rounded-xl overflow-hidden shadow-xl">
         <div className="overflow-x-auto">
@@ -127,7 +154,7 @@ export default function AdminInquiriesPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/60 text-slate-300">
-              {filteredInquiries.map((inquiry) => (
+              {paginatedInquiries.map((inquiry) => (
                 <tr key={inquiry.id} className="hover:bg-slate-800/30 transition-colors">
                   <td className="py-4 px-6">
                     <div className="font-semibold text-white text-sm">{inquiry.name}</div>
@@ -188,10 +215,12 @@ export default function AdminInquiriesPage() {
                   </td>
                 </tr>
               ))}
-              {filteredInquiries.length === 0 && (
+              {paginatedInquiries.length === 0 && (
                 <tr>
                   <td colSpan={6} className="py-12 text-center text-slate-500">
-                    No inquiries match the selected filter category ({filter}).
+                    {filteredInquiries.length === 0
+                      ? `No inquiries match the selected filter category (${filter}).`
+                      : "No inquiries match your search criteria."}
                   </td>
                 </tr>
               )}
@@ -199,6 +228,20 @@ export default function AdminInquiriesPage() {
           </table>
         </div>
       </div>
+
+      {/* Bottom Pagination */}
+      {totalPages > 1 && (
+        <SearchPagination
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPageChange={setCurrentPage}
+          totalItems={totalFiltered}
+          pageSize={10}
+          searchPlaceholder="Search by name, email, service, message..."
+        />
+      )}
 
       {/* Inquiry Detail Modal */}
       {selectedInquiry && (

@@ -12,6 +12,8 @@ import {
   toggleHeroSlidePublishedAction,
 } from "@/actions/hero";
 import { uploadProjectMediaAction } from "@/actions/upload";
+import { usePaginatedSearch } from "@/hooks/use-paginated-search";
+import { SearchPagination } from "@/components/admin/search-pagination";
 import {
   Plus,
   Pencil,
@@ -52,6 +54,21 @@ export default function AdminHeroPage() {
     metric2Val: "",
     badge: "",
     sortOrder: 0,
+  });
+
+  const sortedSlides = [...slides].sort((a, b) => a.sortOrder - b.sortOrder);
+
+  const {
+    searchQuery,
+    setSearchQuery,
+    currentPage,
+    setCurrentPage,
+    paginatedItems: paginatedSlides,
+    totalPages,
+    totalFiltered,
+  } = usePaginatedSearch(sortedSlides, {
+    searchableFields: ["title", "type", "location", "badge"],
+    pageSize: 6,
   });
 
   const fetchSlides = async () => {
@@ -286,8 +303,20 @@ export default function AdminHeroPage() {
         </Button>
       </div>
 
+      {/* Search & Pagination */}
+      <SearchPagination
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        currentPage={currentPage}
+        totalPages={totalPages}
+        onPageChange={setCurrentPage}
+        totalItems={totalFiltered}
+        pageSize={6}
+        searchPlaceholder="Search slides by title, type, location, badge..."
+      />
+
       <div className="space-y-4">
-        {slides.map((slide) => (
+        {paginatedSlides.map((slide) => (
           <div
             key={slide.id}
             className="bg-[#1e2438] border border-slate-800 rounded-xl overflow-hidden shadow-xl flex flex-col sm:flex-row"
@@ -371,12 +400,26 @@ export default function AdminHeroPage() {
           </div>
         ))}
 
-        {slides.length === 0 && (
+        {paginatedSlides.length === 0 && (
           <div className="text-center py-16 text-slate-500 text-sm">
-            No hero slides configured. Add one to get started.
+            {slides.length === 0 ? "No hero slides configured. Add one to get started." : "No slides match your search."}
           </div>
         )}
       </div>
+
+      {/* Bottom Pagination */}
+      {totalPages > 1 && (
+        <SearchPagination
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPageChange={setCurrentPage}
+          totalItems={totalFiltered}
+          pageSize={6}
+          searchPlaceholder="Search slides by title, type, location, badge..."
+        />
+      )}
 
       <Dialog open={dialogMode !== null} onOpenChange={(open) => { if (!open) { setDialogMode(null); setEditingId(null); } }}>
         <DialogContent className="sm:max-w-2xl bg-[#1e2438] text-white border-slate-700 max-h-[90vh] overflow-y-auto">

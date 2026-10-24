@@ -3,7 +3,8 @@
 import { useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Phone } from "lucide-react";
+import { SITE_CONFIG } from "@/lib/site-config";
 
 const emptySubscribe = () => () => {};
 const getClientYear = () => new Date().getFullYear();
@@ -163,13 +164,20 @@ export function PublicFooter() {
               Consult with our senior MEP engineering team regarding technical
               site specifications.
             </p>
-            <div className="pt-1">
+            <div className="pt-1 space-y-2">
               <a
-                href="mailto:hello@aeromaxengineering.com"
+                href={`mailto:${SITE_CONFIG.email}`}
                 className="inline-flex items-center gap-1.5 text-xs text-[#d99a36] hover:text-[#f4d180] uppercase tracking-wider font-mono font-semibold"
               >
-                <span>hello@aeromaxengineering.com</span>
+                <span>{SITE_CONFIG.email}</span>
                 <ArrowUpRight className="h-3.5 w-3.5" />
+              </a>
+              <a
+                href={`tel:${SITE_CONFIG.phone}`}
+                className="inline-flex items-center gap-1.5 text-xs text-slate-300 hover:text-[#d99a36] font-mono font-semibold block"
+              >
+                <Phone className="h-3.5 w-3.5" />
+                <span>{SITE_CONFIG.phone}</span>
               </a>
             </div>
             <div className="text-[10px] font-mono text-slate-500 pt-2">

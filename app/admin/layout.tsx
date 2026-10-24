@@ -144,7 +144,7 @@ export default function AdminLayout({
             <div className="overflow-hidden">
               <p className="text-xs font-bold text-white truncate">Administrator</p>
               <p className="text-[10px] text-slate-400 truncate">
-                admin@aeromax.com
+                admin@aeromaxengineering.com
               </p>
             </div>
           </div>
