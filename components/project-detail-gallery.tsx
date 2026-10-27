@@ -42,6 +42,7 @@ export function ProjectDetailGallery({ images, projectTitle, projectType }: Proj
             src={heroImage?.url || "/aeromax-hero.png"}
             alt={projectTitle}
             fill
+            sizes="(max-width: 1024px) 100vw, 66vw"
             className="object-cover group-hover:scale-[1.02] transition-transform duration-500"
             priority
           />
@@ -80,6 +81,7 @@ export function ProjectDetailGallery({ images, projectTitle, projectType }: Proj
                   src={img.url}
                   alt={`${projectTitle} - Image ${idx + 1}`}
                   fill
+                  sizes="64px"
                   className="object-cover"
                 />
               </button>

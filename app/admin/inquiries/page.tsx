@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { store, Inquiry } from "@/lib/store";
+import type { Inquiry } from "@/lib/store";
 import { useFeedback } from "@/context/feedback-context";
 import { getInquiriesAction, updateInquiryStatusAction } from "@/actions/inquiries";
 import { usePaginatedSearch } from "@/hooks/use-paginated-search";
@@ -30,8 +30,8 @@ export default function AdminInquiriesPage() {
       if (res.success && res.data) {
         setInquiries(res.data);
       }
-    } catch {
-      setInquiries(store.getInquiries());
+    } catch (err) {
+      console.error("Failed to fetch inquiries:", err);
     }
   };
 
@@ -139,8 +139,84 @@ export default function AdminInquiriesPage() {
         searchPlaceholder="Search by name, email, service, message..."
       />
 
-      {/* Inquiries Table */}
-      <div className="bg-[#1e2438] border border-slate-800 rounded-xl overflow-hidden shadow-xl">
+      {/* Mobile Inquiries Cards (< 1024px) */}
+      <div className="block lg:hidden space-y-3">
+        {paginatedInquiries.map((inquiry) => (
+          <div
+            key={inquiry.id}
+            className="bg-[#1e2438] border border-slate-800 rounded-xl p-4 space-y-3 shadow-md"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <h3 className="font-semibold text-white text-sm">{inquiry.name}</h3>
+                <p className="text-xs text-slate-400 font-mono">{inquiry.email}</p>
+                {inquiry.phone && (
+                  <p className="text-[11px] text-slate-500 font-mono">{inquiry.phone}</p>
+                )}
+              </div>
+              <Badge
+                variant={
+                  inquiry.status === "new"
+                    ? "amber"
+                    : inquiry.status === "responded"
+                    ? "success"
+                    : inquiry.status === "reviewed"
+                    ? "secondary"
+                    : "outline"
+                }
+              >
+                {inquiry.status.toUpperCase()}
+              </Badge>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span className="bg-slate-800 text-slate-300 px-2.5 py-0.5 rounded border border-slate-700">
+                {inquiry.service}
+              </span>
+              <span className="text-[11px] text-slate-500 font-mono">
+                {new Date(inquiry.createdAt).toLocaleDateString()}
+              </span>
+            </div>
+
+            <p className="text-xs text-slate-300 line-clamp-2 bg-slate-900/60 p-2.5 rounded-lg border border-slate-800/80">
+              {inquiry.message}
+            </p>
+
+            <div className="flex items-center justify-end gap-2 pt-1 border-t border-slate-800/60">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setSelectedInquiry(inquiry)}
+                className="border-slate-700 text-xs text-slate-300 hover:bg-slate-800 cursor-pointer"
+              >
+                <Eye className="h-3.5 w-3.5 mr-1" /> View Details
+              </Button>
+              {inquiry.status === "new" && (
+                <Button
+                  variant="amber"
+                  size="sm"
+                  disabled={loading}
+                  onClick={() => handleUpdateStatus(inquiry.id, "reviewed")}
+                  className="text-xs cursor-pointer"
+                >
+                  Mark Reviewed
+                </Button>
+              )}
+            </div>
+          </div>
+        ))}
+
+        {paginatedInquiries.length === 0 && (
+          <div className="bg-[#1e2438] border border-slate-800 rounded-xl p-8 text-center text-slate-500 text-xs">
+            {filteredInquiries.length === 0
+              ? `No inquiries match the selected filter category (${filter}).`
+              : "No inquiries match your search criteria."}
+          </div>
+        )}
+      </div>
+
+      {/* Desktop Inquiries Table (>= 1024px) */}
+      <div className="hidden lg:block bg-[#1e2438] border border-slate-800 rounded-xl overflow-hidden shadow-xl">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-[#131726] text-slate-400 uppercase tracking-wider border-b border-slate-800">
@@ -246,7 +322,7 @@ export default function AdminInquiriesPage() {
       {/* Inquiry Detail Modal */}
       {selectedInquiry && (
         <Dialog open={Boolean(selectedInquiry)} onOpenChange={() => setSelectedInquiry(null)}>
-          <DialogContent className="sm:max-w-xl bg-[#1e2438] text-white border-slate-700">
+          <DialogContent className="w-[95vw] sm:max-w-xl bg-[#1e2438] text-white border-slate-700 p-4 sm:p-6">
             <DialogHeader>
               <div className="flex items-center justify-between pr-4">
                 <Badge variant="amber">{selectedInquiry.service}</Badge>

@@ -90,7 +90,7 @@ export function SearchPagination({
       </div>
 
       {/* Results Info & Pagination */}
-      <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center justify-between sm:justify-end gap-3 w-full sm:w-auto">
         {/* Results Count */}
         <span className="text-xs text-slate-400 whitespace-nowrap">
           {totalItems > 0 ? (
@@ -104,7 +104,7 @@ export function SearchPagination({
 
         {/* Pagination Controls */}
         {totalPages > 1 && (
-          <div className="flex items-center gap-1">
+          <div className="flex flex-wrap items-center gap-1">
             <Button
               variant="outline"
               size="sm"

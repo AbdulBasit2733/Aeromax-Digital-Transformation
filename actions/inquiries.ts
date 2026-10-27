@@ -59,7 +59,7 @@ export async function submitInquiryAction(
     }
 
     // 3. Store inquiry in Prisma / PostgreSQL / store
-    const saved = store.addInquiry({
+    const saved = await store.addInquiry({
       name: name.trim(),
       email: email.trim().toLowerCase(),
       phone: phone ? String(phone).trim() : undefined,
@@ -76,7 +76,7 @@ export async function submitInquiryAction(
       data: {
         inquiryId: saved.id,
         message:
-          "Your inquiry has been received. An Aeromax engineering specialist will review your specifications.",
+          "Your inquiry has been received. Our team will review your requirement and get back to you shortly.",
       },
     };
   } catch (err: unknown) {
@@ -92,7 +92,7 @@ export async function submitInquiryAction(
  */
 export async function getInquiriesAction(): Promise<ActionResult<Inquiry[]>> {
   try {
-    const inquiries = store.getInquiries();
+    const inquiries = await store.getInquiries();
     return { success: true, data: inquiries };
   } catch (err: unknown) {
     return {
@@ -114,7 +114,7 @@ export async function updateInquiryStatusAction(
       return { success: false, error: "Missing inquiry ID or status value." };
     }
 
-    const updated = store.updateInquiryStatus(id, status);
+    const updated = await store.updateInquiryStatus(id, status);
     if (!updated) {
       return { success: false, error: "Inquiry not found." };
     }

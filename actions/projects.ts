@@ -18,12 +18,32 @@ export interface CreateProjectInput {
 
 export async function getProjectsAction(): Promise<ActionResult<ProjectItem[]>> {
   try {
-    const projects = store.getProjects();
+    const projects = await store.getProjects();
     return { success: true, data: projects };
   } catch (err: unknown) {
     return {
       success: false,
       error: err instanceof Error ? err.message : "Failed to load projects.",
+    };
+  }
+}
+
+export async function getProjectBySlugAction(
+  slug: string
+): Promise<ActionResult<ProjectItem>> {
+  try {
+    if (!slug) {
+      return { success: false, error: "Project slug is required." };
+    }
+    const project = await store.getProjectBySlug(slug);
+    if (!project) {
+      return { success: false, error: "Project not found." };
+    }
+    return { success: true, data: project };
+  } catch (err: unknown) {
+    return {
+      success: false,
+      error: err instanceof Error ? err.message : "Failed to load project details.",
     };
   }
 }
@@ -49,7 +69,11 @@ export async function createProjectAction(
     const primaryImage = image || "/aeromax-hero.png";
     const projectImages: ProjectImage[] =
       images && images.length > 0
-        ? images
+        ? images.map((img, idx) => ({
+            ...img,
+            order: idx,
+            isPrimary: img.isPrimary ?? (idx === 0),
+          }))
         : [{ id: `img-${Date.now()}`, url: primaryImage, order: 0, isPrimary: true }];
 
     const coverUrl = projectImages.find((i) => i.isPrimary)?.url ?? projectImages[0]?.url ?? primaryImage;
@@ -67,7 +91,7 @@ export async function createProjectAction(
       published: true,
     };
 
-    store.addProject(newProject);
+    const saved = await store.addProject(newProject);
 
     revalidatePath("/");
     revalidatePath("/projects");
@@ -75,7 +99,7 @@ export async function createProjectAction(
     revalidatePath("/admin");
     revalidatePath("/admin/projects");
 
-    return { success: true, data: newProject };
+    return { success: true, data: saved };
   } catch (err: unknown) {
     return {
       success: false,
@@ -89,16 +113,17 @@ export async function toggleProjectPublishedAction(
   published: boolean
 ): Promise<ActionResult<{ slug: string; published: boolean }>> {
   try {
-    const project = store.getProjectBySlug(slug);
+    const project = await store.getProjectBySlug(slug);
     if (!project) {
       return { success: false, error: "Project not found." };
     }
 
-    project.published = published;
+    await store.updateProject(slug, { published });
 
     revalidatePath("/");
     revalidatePath("/projects");
     revalidatePath(`/projects/${slug}`);
+    revalidatePath("/admin");
     revalidatePath("/admin/projects");
 
     return { success: true, data: { slug, published } };
@@ -119,7 +144,7 @@ export async function updateProjectAction(
       return { success: false, error: "Project slug is required." };
     }
 
-    const existing = store.getProjectBySlug(slug);
+    const existing = await store.getProjectBySlug(slug);
     if (!existing) {
       return { success: false, error: "Project not found." };
     }
@@ -127,9 +152,16 @@ export async function updateProjectAction(
     if (input.images) {
       const existingUrls = new Set((existing.images ?? []).map((i) => i.url));
       const newUrls = new Set(input.images.map((i) => i.url));
-      const removedUrls = [...existingUrls].filter((u) => !newUrls.has(u));
+      const removedUrls = [...existingUrls].filter(
+        (u) => !newUrls.has(u) && (u.includes("supabase") || u.includes("storage/v1"))
+      );
+
       if (removedUrls.length > 0) {
-        await deleteMultipleFromSupabaseStorage(removedUrls);
+        try {
+          await deleteMultipleFromSupabaseStorage(removedUrls);
+        } catch (err) {
+          console.warn("Storage deletion warning:", err);
+        }
       }
 
       const primary = input.images.find((i) => i.isPrimary) ?? input.images[0];
@@ -138,7 +170,7 @@ export async function updateProjectAction(
       }
     }
 
-    const updated = store.updateProject(slug, input);
+    const updated = await store.updateProject(slug, input);
     if (!updated) {
       return { success: false, error: "Failed to update project." };
     }
@@ -166,7 +198,7 @@ export async function deleteProjectAction(
       return { success: false, error: "Project slug is required." };
     }
 
-    const existing = store.getProjectBySlug(slug);
+    const existing = await store.getProjectBySlug(slug);
     if (!existing) {
       return { success: false, error: "Project not found." };
     }
@@ -178,11 +210,16 @@ export async function deleteProjectAction(
     if (existing.image && !allUrls.includes(existing.image)) {
       allUrls.push(existing.image);
     }
-    if (allUrls.length > 0) {
-      await deleteMultipleFromSupabaseStorage(allUrls);
+    const storageUrls = allUrls.filter((u) => u.includes("supabase") || u.includes("storage/v1"));
+    if (storageUrls.length > 0) {
+      try {
+        await deleteMultipleFromSupabaseStorage(storageUrls);
+      } catch (err) {
+        console.warn("Storage deletion warning:", err);
+      }
     }
 
-    const deleted = store.deleteProject(slug);
+    const deleted = await store.deleteProject(slug);
     if (!deleted) {
       return { success: false, error: "Failed to delete project." };
     }

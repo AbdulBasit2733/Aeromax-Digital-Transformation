@@ -210,8 +210,8 @@ export function PublicFooter() {
                 <span>{SITE_CONFIG.phone}</span>
               </a>
             </div>
-            <div className="text-[10px] font-mono text-slate-500 pt-2">
-              RESPONSE: &lt; 24 BUSINESS HOURS
+            <div className="text-[11px] font-mono text-slate-400 pt-2">
+              We reply within 24 hours
             </div>
           </div>
         </div>
@@ -222,9 +222,9 @@ export function PublicFooter() {
             &copy; {year} Aeromax Engineering Solutions. All rights reserved.
           </p>
           <div className="order-1 md:order-2 flex flex-wrap items-center justify-center md:justify-end gap-x-4 gap-y-2 font-mono text-[10px] sm:text-[11px]">
-            <span className="text-slate-400">ISO 9001:2015 Standards</span>
+            <span className="text-slate-400">Government &amp; NBC Compliant</span>
             <span className="text-slate-600 hidden sm:inline">•</span>
-            <span className="text-slate-400">450 PSI Nitrogen Verified</span>
+            <span className="text-slate-400">Quality Tested &amp; Inspected</span>
             <span className="text-slate-600 hidden sm:inline">•</span>
             <span className="text-[#d99a36]">Built to endure.</span>
           </div>

@@ -70,6 +70,7 @@ model Project {
 
   @@index([slug])
   @@index([published])
+  @@index([createdAt])
   @@map("projects")
 }
 
@@ -85,6 +86,7 @@ model ProjectImage {
 
   @@index([projectId])
   @@index([projectId, isPrimary])
+  @@index([projectId, order])
   @@map("project_images")
 }
 

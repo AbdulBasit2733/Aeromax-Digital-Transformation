@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import { Upload, Trash2, Star, Loader2 } from "lucide-react";
 import { useFeedback } from "@/context/feedback-context";
+import { compressImageFile } from "@/lib/image-compressor";
 import {
   uploadProjectImageAction,
   deleteProjectImageAction,
@@ -47,8 +48,9 @@ export function ProjectImageGallery({
     setUploading(true);
 
     try {
+      const optimizedFile = await compressImageFile(file);
       const formData = new FormData();
-      formData.append("file", file);
+      formData.append("file", optimizedFile);
 
       const result = await uploadProjectImageAction(projectSlug, formData);
 
@@ -159,54 +161,63 @@ export function ProjectImageGallery({
       </div>
 
       {/* Gallery Grid */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
         {images.map((image) => (
           <div
             key={image.id}
-            className="relative group bg-[var(--card)] rounded-lg overflow-hidden border border-[var(--border)]"
+            className="relative bg-[var(--card)] rounded-xl overflow-hidden border border-[var(--border)] flex flex-col shadow-md"
           >
             {/* Image */}
-            <div className="relative aspect-[4/3]">
+            <div className="relative aspect-[4/3] bg-slate-950">
               <Image
                 src={image.url}
                 alt="Project image"
                 fill
+                unoptimized
                 className="object-cover"
                 sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 20vw"
               />
               {image.isPrimary && (
-                <div className="absolute top-2 left-2 bg-[var(--amber)] text-[var(--navy)] px-2 py-1 rounded text-xs font-bold flex items-center gap-1">
+                <div className="absolute top-2 left-2 z-10 bg-[var(--amber)] text-[var(--navy)] px-2 py-0.5 rounded text-[10px] font-bold flex items-center gap-1 shadow">
                   <Star className="h-3 w-3 fill-current" />
                   Primary
                 </div>
               )}
-            </div>
-
-            {/* Action Buttons */}
-            <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-60 transition-all duration-200 flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100">
-              {!image.isPrimary && (
-                <button
-                  onClick={() => handleSetPrimary(image.id)}
-                  className="p-2 bg-[var(--amber)] text-[var(--navy)] rounded-full hover:scale-110 transition-transform"
-                  title="Set as primary"
-                  aria-label="Set as primary image"
-                >
-                  <Star className="h-4 w-4" />
-                </button>
-              )}
+              {/* Delete button on top-right of image */}
               <button
+                type="button"
                 onClick={() => handleDelete(image.id)}
                 disabled={deletingId === image.id}
-                className="p-2 bg-red-500 text-white rounded-full hover:scale-110 transition-transform disabled:opacity-50"
+                className="absolute top-2 right-2 z-10 h-7 w-7 rounded-full bg-red-600/90 hover:bg-red-600 text-white flex items-center justify-center shadow-md active:scale-90 transition-all disabled:opacity-50 cursor-pointer"
                 title="Delete image"
                 aria-label="Delete image"
               >
                 {deletingId === image.id ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 ) : (
-                  <Trash2 className="h-4 w-4" />
+                  <Trash2 className="h-3.5 w-3.5" />
                 )}
               </button>
+            </div>
+
+            {/* Action Toolbar */}
+            <div className="p-2 bg-slate-900/90 border-t border-[var(--border)] flex items-center justify-between gap-1">
+              {!image.isPrimary ? (
+                <button
+                  type="button"
+                  onClick={() => handleSetPrimary(image.id)}
+                  className="px-2.5 py-1 bg-[var(--amber)] text-[var(--navy)] rounded text-xs font-semibold hover:opacity-90 transition-opacity flex items-center gap-1 cursor-pointer"
+                  title="Set as primary"
+                  aria-label="Set as primary image"
+                >
+                  <Star className="h-3 w-3" />
+                  <span>Set as Main</span>
+                </button>
+              ) : (
+                <span className="text-xs text-[var(--amber)] font-mono font-semibold px-1">
+                  Active Cover
+                </span>
+              )}
             </div>
           </div>
         ))}

@@ -56,8 +56,7 @@ test.describe('Aeromax Engineering Landing Page', () => {
   test('should render bottom engineering performance telemetry strip', async ({ page }) => {
     await expect(page.getByText('230+ HP')).toBeVisible();
     await expect(page.getByText('Delivered VRF Capacity')).toBeVisible();
-    await expect(page.locator('#home').getByText('450 PSI', { exact: true })).toBeVisible();
-    await expect(page.getByText('Nitrogen Pressure Tested')).toBeVisible();
+    await expect(page.getByText('Quality Tested & Inspected')).toBeVisible();
   });
 
   test('INVIOLABLE CONSTRAINT: no admin or login links present on public landing page', async ({ page }) => {
@@ -81,6 +80,6 @@ test.describe('Aeromax Engineering Landing Page', () => {
     await expect(footer).toBeVisible();
     await expect(footer.getByText('AEROMAX ENGINEERING').first()).toBeVisible();
     await expect(footer.getByText('hello@aeromaxengineering.com')).toBeVisible();
-    await expect(footer.getByText('ISO 9001:2015')).toBeVisible();
+    await expect(footer.getByText('Government & NBC Compliant')).toBeVisible();
   });
 });

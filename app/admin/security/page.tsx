@@ -200,7 +200,7 @@ export default function AdminSecurityPage() {
           </div>
         </div>
 
-        <div className="p-6 border-b border-slate-800">
+        <div className="p-4 sm:p-6 border-b border-slate-800">
           <SearchPagination
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}

@@ -33,9 +33,7 @@ test.describe("Landing Page Stats Animation & Telemetry Strip", () => {
 
     // Verify final animated values are displayed
     await expect(page.getByText("230+ HP")).toBeVisible();
-    await expect(
-      page.locator("#home").getByText("450 PSI", { exact: true })
-    ).toBeVisible();
+    await expect(page.getByText("Quality Tested & Inspected")).toBeVisible();
     await expect(page.getByText("100%")).toBeVisible();
     await expect(page.getByText("<0.5 mm")).toBeVisible();
   });
@@ -49,7 +47,7 @@ test.describe("Landing Page Stats Animation & Telemetry Strip", () => {
     ).toBeVisible();
     await expect(
       page.getByText(
-        "Zero-leak assurance across commercial refrigerant piping"
+        "Complete pressure testing & zero-leak assurance on all pipelines"
       )
     ).toBeVisible();
     await expect(

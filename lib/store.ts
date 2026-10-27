@@ -4,7 +4,7 @@ export interface Inquiry {
   id: string;
   name: string;
   email: string;
-  phone?: string;
+  phone?: string | null;
   service: string;
   message: string;
   status: "new" | "reviewed" | "responded" | "archived";
@@ -26,7 +26,7 @@ export interface ProjectItem {
   duration: string;
   scope: string;
   outcome: string;
-  image: string; // Legacy field - kept for backward compatibility
+  image: string; // Legacy field / Cover photo URL
   images?: ProjectImage[]; // Multi-image gallery support
   published: boolean;
 }
@@ -84,8 +84,8 @@ const initialProjects: ProjectItem[] = [
     type: "88 HP Midea VRF System",
     location: "Chikaltha MIDC, Aurangabad",
     duration: "1 week",
-    scope: "Installation and commissioning of an advanced VRF HVAC system to ensure efficient climate control for the facility.",
-    outcome: "The project was completed within the stipulated time frame, ensuring seamless operation and optimal performance of the system.",
+    scope: "Supply, installation, and complete commissioning of an 88 HP central VRF air conditioning system for the industrial plant.",
+    outcome: "Delivered on schedule with smooth, reliable cooling across all plant floors.",
     image: "/aeromax-hero.png",
     images: [
       { id: "img-abs-1", url: "/aeromax-hero.png", order: 0, isPrimary: true },
@@ -94,12 +94,12 @@ const initialProjects: ProjectItem[] = [
   },
   {
     slug: "nathfoil-project",
-    title: "Nathfoil Project",
+    title: "Nathfoil Industrial Plant",
     type: "76 HP Bluestar VRF System",
     location: "Shendra DMIC, Auric City, Aurangabad",
     duration: "3 weeks",
-    scope: "Supply, installation, and testing commissioning of an advanced VRF HVAC system to ensure efficient climate control for the facility.",
-    outcome: "The project was completed within the stipulated time frame, ensuring seamless operation and optimal performance of the system.",
+    scope: "Ducting fabrication, refrigerant piping, electrical panel setup, and testing commissioning for heavy manufacturing zones.",
+    outcome: "Handed over on time with optimal energy efficiency and leak-proof certified piping.",
     image: "/project-nathfoil.jpg",
     images: [
       { id: "img-nath-1", url: "/project-nathfoil.jpg", order: 0, isPrimary: true },
@@ -112,8 +112,8 @@ const initialProjects: ProjectItem[] = [
     type: "66 HP Carrier VRF System",
     location: "Shendra DMIC, Auric City, Aurangabad",
     duration: "2 weeks",
-    scope: "Execution, testing, and commissioning of an advanced VRF HVAC system to ensure efficient climate control for the facility.",
-    outcome: "The project was completed within the stipulated time frame, ensuring seamless operation and optimal performance of the system.",
+    scope: "Cleanroom HVAC air handling unit (AHU) connection, temperature calibration, and high-efficiency VRF installation.",
+    outcome: "Achieved strict cleanroom temperature and humidity standards with zero operational downtime.",
     image: "/project-warren.jpg",
     images: [
       { id: "img-war-1", url: "/project-warren.jpg", order: 0, isPrimary: true },
@@ -128,14 +128,14 @@ const initialServices: ServiceItem[] = [
     title: "Mechanical Systems",
     category: "Heavy Engineering & MEP",
     overview:
-      "Advanced mechanical design, fabrication, and thermal management systems engineered for maximum efficiency, industrial durability, and seamless integration across industrial and commercial facilities.",
+      "Complete mechanical design, fabrication, and piping systems engineered for maximum durability, energy efficiency, and smooth operation across industrial and commercial facilities in Maharashtra.",
     highlights: [
-      "Custom ductwork and ventilation airflow optimization",
-      "Vibration isolation and sound attenuation engineering",
-      "Pump and piping pressure distribution calculations",
-      "Full compliance with international mechanical codes",
+      "Custom ductwork fabrication and airflow optimization",
+      "Equipment vibration control and noise reduction",
+      "Industrial pump and piping pressure calculations",
+      "Full compliance with National Building Code and safety standards",
     ],
-    standards: "ASHRAE / ISHRAE / NBC Standards",
+    standards: "NBC & Industry Engineering Standards",
     icon: "Cog",
     sortOrder: 1,
     published: true,
@@ -145,65 +145,65 @@ const initialServices: ServiceItem[] = [
     title: "Electrical Infrastructure",
     category: "Power Distribution & Safety",
     overview:
-      "High-reliability electrical distribution systems tailored to power modern industrial machinery and commercial facilities with stringent safety, fault tolerance, and power factor efficiency.",
+      "Reliable electrical panels, power wiring, and distribution systems built to run factory machines and commercial spaces safely with minimal power loss.",
     highlights: [
       "HT/LT electrical panel design and load balancing",
-      "Transformer and backup generator synchronization",
-      "Harmonic suppression and power quality audits",
-      "Earthing and lightning protection grid networks",
+      "Diesel generator and transformer integration",
+      "Power quality checks and harmonic suppression",
+      "Earthing pits and lightning protection grid networks",
     ],
-    standards: "IEC / IEEE / Bureau of Indian Standards",
+    standards: "IS / Bureau of Indian Standards & NBC",
     icon: "Zap",
     sortOrder: 2,
     published: true,
   },
   {
     slug: "plumbing",
-    title: "Plumbing & Sanitation",
-    category: "Fluid Dynamics & Water Treatment",
+    title: "Plumbing & Water Systems",
+    category: "Water Management & Drainage",
     overview:
-      "Comprehensive plumbing and fluid networks for industrial process water supply, treated wastewater, storm drainage, and sanitation, ensuring reliable pressure maintenance and environmental compliance.",
+      "Complete water supply, drainage, and treatment piping for industrial plants and commercial buildings, ensuring smooth water pressure and zero leakage.",
     highlights: [
       "Hydro-pneumatic booster pumping systems",
-      "Effluent and sewage treatment plant (STP/ETP) interconnects",
-      "Water recycling and rainwater harvesting networks",
-      "Backflow prevention and precision metering",
+      "Water treatment (STP/ETP) pipeline connections",
+      "Rainwater harvesting and storage systems",
+      "Heavy-duty backflow preventers and flow meters",
     ],
-    standards: "Uniform Plumbing Code (UPC-I) / NBC",
+    standards: "Uniform Plumbing Code (UPC-I) & NBC",
     icon: "Droplets",
     sortOrder: 3,
     published: true,
   },
   {
     slug: "hvac",
-    title: "HVAC & VRF Climate Systems",
-    category: "Thermal Comfort & Clean Air",
+    title: "HVAC & VRF Air Conditioning",
+    category: "Commercial Cooling & Ventilation",
     overview:
-      "State-of-the-art Variable Refrigerant Flow (VRF) and centralized chiller systems providing precision zone temperature control, indoor air quality filtration, and lower operating lifecycle costs.",
+      "Energy-saving VRF/VRV central air conditioning systems that keep indoor areas comfortably cool while lowering monthly electricity bills.",
     highlights: [
-      "VRF/VRV multi-split inverter technology installation",
-      "HEPA air filtration and positive/negative pressure rooms",
-      "Smart central BMS automation and remote telemetry",
-      "Carrier, Blue Star, and Midea certified installation",
+      "VRF/VRV multi-split inverter system installation",
+      "Cleanroom air filtration and ventilation ducting",
+      "Central thermostat and BMS automation controls",
+      "Certified installation for Carrier, Blue Star, Daikin, and Midea",
     ],
-    standards: "ASHRAE Standard 62.1 & 90.1 Compliance",
+    standards: "ISHRAE & ASHRAE Guidelines",
     icon: "Wind",
     sortOrder: 4,
     published: true,
   },
   {
     slug: "green-environment-solutions",
-    title: "Green Environment Solutions",
-    category: "Sustainability & Renewable Systems",
+    title: "Green Energy Solutions",
+    category: "Renewable Power & Energy Saving",
     overview:
-      "Eco-centric engineering solutions driving industrial decarbonization through renewable energy retrofits, waste heat recovery, water conservation, and high-efficiency thermal envelopes.",
+      "Eco-friendly engineering to help factories cut electricity consumption and reduce carbon footprint through solar power and heat recovery.",
     highlights: [
-      "Solar rooftop integration and net metering planning",
-      "Heat recovery ventilation and thermal insulation",
-      "Energy auditing and IGBC / LEED green building compliance",
-      "Zero liquid discharge (ZLD) planning assistance",
+      "Rooftop solar panel setup and net-metering support",
+      "Heat recovery ventilation and roof insulation",
+      "Energy saving audits and IGBC green building assistance",
+      "Water saving and recycling system planning",
     ],
-    standards: "IGBC / LEED / BEE Star Rating Protocols",
+    standards: "BEE Star Rating & IGBC Guidelines",
     icon: "Leaf",
     sortOrder: 5,
     published: true,
@@ -236,49 +236,49 @@ const initialInquiries: Inquiry[] = [
 const initialHeroSlides: HeroSlideItem[] = [
   {
     id: "01",
-    dwg: "DWG // AMX-VRF-88HP",
+    dwg: "Project #1",
     title: "ABS Airtech Facility",
     slug: "abs-airtech",
     type: "88 HP Midea VRF System",
     location: "Chikaltha MIDC, Aurangabad",
     image: "/aeromax-hero.png",
-    metric1Label: "Thermal COP",
-    metric1Val: "4.8 High-Efficiency",
-    metric2Label: "Hold Pressure",
-    metric2Val: "450 PSI • Nitrogen Held",
-    badge: "LIVE COMMISSIONED SPEC",
+    metric1Label: "Cooling Efficiency",
+    metric1Val: "High Energy Savings",
+    metric2Label: "Testing Verification",
+    metric2Val: "Leak-Proof Tested",
+    badge: "Running Successfully",
     sortOrder: 0,
     published: true,
   },
   {
     id: "02",
-    dwg: "DWG // AMX-BLU-76HP",
+    dwg: "Project #2",
     title: "Nathfoil Industrial Plant",
     slug: "nathfoil-project",
     type: "76 HP Bluestar Heavy VRF System",
-    location: "Shendra DMIC, Auric Smart City",
+    location: "Shendra DMIC, Auric City",
     image: "/project-nathfoil.jpg",
     metric1Label: "Delivered Capacity",
-    metric1Val: "76 HP Multi-Split",
-    metric2Label: "Structural Alignment",
-    metric2Val: "<0.3 mm Leveling",
-    badge: "HEAVY ROOFTOP NETWORK",
+    metric1Val: "76 HP Heavy Duty",
+    metric2Label: "Mounting Precision",
+    metric2Val: "Vibration Controlled",
+    badge: "Heavy Rooftop Setup",
     sortOrder: 1,
     published: true,
   },
   {
     id: "03",
-    dwg: "DWG // AMX-CAR-66HP",
+    dwg: "Project #3",
     title: "Warren Remedies Pharma Facility",
     slug: "warren-remedies-pvt-ltd",
     type: "66 HP Carrier VRF Cleanroom Network",
     location: "Shendra DMIC, Maharashtra",
     image: "/project-warren.jpg",
-    metric1Label: "Cleanroom Standard",
-    metric1Val: "ISO Class 7 • HEPA AHU",
-    metric2Label: "Thermal Drift",
-    metric2Val: "±0.5°C Continuous PID",
-    badge: "PHARMA HVAC COMMISSIONING",
+    metric1Label: "Air Quality Setup",
+    metric1Val: "Pharma Cleanroom AHU",
+    metric2Label: "Temperature Control",
+    metric2Val: "±0.5°C Precision Control",
+    badge: "Pharma Cleanroom Setup",
     sortOrder: 2,
     published: true,
   },
@@ -295,28 +295,78 @@ const initialLogs: SecurityLog[] = [
 ];
 
 export const store = {
-  getInquiries(): Inquiry[] {
+  // In-memory accessor helpers
+  getInMemoryInquiries(): Inquiry[] {
     if (!global.__aeromaxInquiries) {
       global.__aeromaxInquiries = [...initialInquiries];
     }
     return global.__aeromaxInquiries;
   },
 
-  addInquiry(data: Omit<Inquiry, "id" | "status" | "createdAt">): Inquiry {
-    const inquiries = this.getInquiries();
+  getInMemoryProjects(): ProjectItem[] {
+    if (!global.__aeromaxProjects) {
+      global.__aeromaxProjects = [...initialProjects];
+    }
+    return global.__aeromaxProjects;
+  },
+
+  getInMemoryServices(): ServiceItem[] {
+    if (!global.__aeromaxServices) {
+      global.__aeromaxServices = [...initialServices];
+    }
+    return global.__aeromaxServices;
+  },
+
+  getInMemoryHeroSlides(): HeroSlideItem[] {
+    if (!global.__aeromaxHeroSlides) {
+      global.__aeromaxHeroSlides = [...initialHeroSlides];
+    }
+    return global.__aeromaxHeroSlides;
+  },
+
+  // --------------------------------------------------------------------------
+  // Inquiries
+  // --------------------------------------------------------------------------
+  async getInquiries(): Promise<Inquiry[]> {
+    if (process.env.DATABASE_URL) {
+      try {
+        const dbItems = await prisma.inquiry.findMany({
+          orderBy: { createdAt: "desc" },
+        });
+        if (dbItems.length > 0) {
+          return dbItems.map((i) => ({
+            id: i.id,
+            name: i.name,
+            email: i.email,
+            phone: i.phone,
+            service: i.service,
+            message: i.message,
+            status: i.status.toLowerCase() as Inquiry["status"],
+            createdAt: i.createdAt.toISOString(),
+          }));
+        }
+      } catch (err) {
+        console.warn("DB getInquiries fallback notice:", err instanceof Error ? err.message : String(err));
+      }
+    }
+    return this.getInMemoryInquiries();
+  },
+
+  async addInquiry(data: Omit<Inquiry, "id" | "status" | "createdAt">): Promise<Inquiry> {
     const newInquiry: Inquiry = {
+      id: `inq-${Date.now()}`,
       ...data,
-      id: `inq-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
       status: "new",
       createdAt: new Date().toISOString(),
     };
-    inquiries.unshift(newInquiry);
-    this.addSecurityLog("inquiry_received", "127.0.0.1", `New inquiry from ${data.email} (${data.service})`);
 
-    // Async sync to Supabase PostgreSQL via Prisma if DATABASE_URL is connected
+    const inMem = this.getInMemoryInquiries();
+    inMem.unshift(newInquiry);
+    await this.addSecurityLog("inquiry_received", "127.0.0.1", `New inquiry from ${data.email} (${data.service})`);
+
     if (process.env.DATABASE_URL) {
-      prisma.inquiry
-        .create({
+      try {
+        await prisma.inquiry.create({
           data: {
             id: newInquiry.id,
             name: newInquiry.name,
@@ -326,73 +376,131 @@ export const store = {
             message: newInquiry.message,
             status: "NEW",
           },
-        })
-        .catch((err) => console.warn("Prisma background sync notice:", err.message));
+        });
+      } catch (err) {
+        console.warn("DB addInquiry fallback notice:", err instanceof Error ? err.message : String(err));
+      }
     }
 
     return newInquiry;
   },
 
-  updateInquiryStatus(id: string, status: Inquiry["status"]): boolean {
-    const inquiries = this.getInquiries();
-    const item = inquiries.find((i) => i.id === id);
+  async updateInquiryStatus(id: string, status: Inquiry["status"]): Promise<boolean> {
+    const inMem = this.getInMemoryInquiries();
+    const item = inMem.find((i) => i.id === id);
     if (item) {
       item.status = status;
-      this.addSecurityLog("status_updated", "127.0.0.1", `Inquiry ${id} status changed to ${status}`);
+    }
+    await this.addSecurityLog("status_updated", "127.0.0.1", `Inquiry ${id} status changed to ${status}`);
 
-      if (process.env.DATABASE_URL) {
+    if (process.env.DATABASE_URL) {
+      try {
         const prismaStatus = status.toUpperCase() as "NEW" | "REVIEWED" | "RESPONDED" | "ARCHIVED";
-        prisma.inquiry
-          .update({
-            where: { id },
-            data: { status: prismaStatus },
-          })
-          .catch((err) => console.warn("Prisma status update sync notice:", err.message));
+        await prisma.inquiry.update({
+          where: { id },
+          data: { status: prismaStatus },
+        });
+        return true;
+      } catch (err) {
+        console.warn("DB updateInquiryStatus notice:", err instanceof Error ? err.message : String(err));
       }
-
-      return true;
     }
-    return false;
+
+    return item !== undefined;
   },
 
-  getProjects(): ProjectItem[] {
-    if (!global.__aeromaxProjects) {
-      global.__aeromaxProjects = [...initialProjects];
+  // --------------------------------------------------------------------------
+  // Projects
+  // --------------------------------------------------------------------------
+  async getProjects(): Promise<ProjectItem[]> {
+    if (process.env.DATABASE_URL) {
+      try {
+        const dbProjects = await prisma.project.findMany({
+          include: { images: { orderBy: { order: "asc" } } },
+          orderBy: { createdAt: "desc" },
+        });
+
+        if (dbProjects.length > 0) {
+          return dbProjects.map((p) => {
+            const primaryImg = p.images.find((img) => img.isPrimary) || p.images[0];
+            const cover = primaryImg?.url || p.image || "/aeromax-hero.png";
+            return {
+              slug: p.slug,
+              title: p.title,
+              type: p.type,
+              location: p.location,
+              duration: p.duration,
+              scope: p.scope,
+              outcome: p.outcome,
+              image: cover,
+              images: p.images.map((img) => ({
+                id: img.id,
+                url: img.url,
+                order: img.order,
+                isPrimary: img.isPrimary,
+              })),
+              published: p.published,
+            };
+          });
+        }
+      } catch (err) {
+        console.warn("DB getProjects fallback notice:", err instanceof Error ? err.message : String(err));
+      }
     }
-    return global.__aeromaxProjects;
+    return this.getInMemoryProjects();
   },
 
-  getProjectBySlug(slug: string): ProjectItem | undefined {
-    return this.getProjects().find((p) => p.slug === slug);
+  async getProjectBySlug(slug: string): Promise<ProjectItem | undefined> {
+    if (process.env.DATABASE_URL) {
+      try {
+        const p = await prisma.project.findUnique({
+          where: { slug },
+          include: { images: { orderBy: { order: "asc" } } },
+        });
+        if (p) {
+          const primaryImg = p.images.find((img) => img.isPrimary) || p.images[0];
+          const cover = primaryImg?.url || p.image || "/aeromax-hero.png";
+          return {
+            slug: p.slug,
+            title: p.title,
+            type: p.type,
+            location: p.location,
+            duration: p.duration,
+            scope: p.scope,
+            outcome: p.outcome,
+            image: cover,
+            images: p.images.map((img) => ({
+              id: img.id,
+              url: img.url,
+              order: img.order,
+              isPrimary: img.isPrimary,
+            })),
+            published: p.published,
+          };
+        }
+      } catch (err) {
+        console.warn("DB getProjectBySlug fallback notice:", err instanceof Error ? err.message : String(err));
+      }
+    }
+    return this.getInMemoryProjects().find((p) => p.slug === slug);
   },
 
-  addProject(project: ProjectItem): ProjectItem {
-    const projects = this.getProjects();
-    const existingIdx = projects.findIndex((p) => p.slug === project.slug);
+  async addProject(project: ProjectItem): Promise<ProjectItem> {
+    const inMem = this.getInMemoryProjects();
+    const existingIdx = inMem.findIndex((p) => p.slug === project.slug);
     if (existingIdx >= 0) {
-      projects[existingIdx] = project;
+      inMem[existingIdx] = project;
     } else {
-      projects.push(project);
+      inMem.unshift(project);
     }
 
     if (process.env.DATABASE_URL) {
-      const imagesCreate = project.images?.length
-        ? { images: { create: project.images.map((img) => ({ url: img.url, order: img.order, isPrimary: img.isPrimary })) } }
-        : {};
-      prisma.project
-        .upsert({
-          where: { slug: project.slug },
-          update: {
-            title: project.title,
-            type: project.type,
-            location: project.location,
-            duration: project.duration,
-            scope: project.scope,
-            outcome: project.outcome,
-            image: project.image,
-            published: project.published,
-          },
-          create: {
+      try {
+        const primaryImg = project.images?.find((i) => i.isPrimary) || project.images?.[0];
+        const cover = primaryImg?.url || project.image || "/aeromax-hero.png";
+
+        const created = await prisma.project.create({
+          data: {
             slug: project.slug,
             title: project.title,
             type: project.type,
@@ -400,106 +508,216 @@ export const store = {
             duration: project.duration,
             scope: project.scope,
             outcome: project.outcome,
-            image: project.image,
+            image: cover,
             published: project.published,
-            ...imagesCreate,
+            images: project.images && project.images.length > 0
+              ? {
+                  create: project.images.map((img, idx) => ({
+                    url: img.url,
+                    order: idx,
+                    isPrimary: primaryImg ? img.url === primaryImg.url : idx === 0,
+                  })),
+                }
+              : undefined,
           },
-        })
-        .catch((err: unknown) => console.warn("Prisma project sync notice:", err instanceof Error ? err.message : String(err)));
+          include: { images: { orderBy: { order: "asc" } } },
+        });
+
+        return {
+          slug: created.slug,
+          title: created.title,
+          type: created.type,
+          location: created.location,
+          duration: created.duration,
+          scope: created.scope,
+          outcome: created.outcome,
+          image: created.image,
+          images: created.images.map((img) => ({
+            id: img.id,
+            url: img.url,
+            order: img.order,
+            isPrimary: img.isPrimary,
+          })),
+          published: created.published,
+        };
+      } catch (err) {
+        console.warn("DB addProject sync notice:", err instanceof Error ? err.message : String(err));
+      }
     }
 
     return project;
   },
 
-  updateProject(slug: string, updates: Partial<Omit<ProjectItem, "slug">>): ProjectItem | null {
-    const projects = this.getProjects();
-    const project = projects.find((p) => p.slug === slug);
-    if (!project) return null;
-
-    Object.assign(project, updates);
+  async updateProject(slug: string, updates: Partial<Omit<ProjectItem, "slug">>): Promise<ProjectItem | null> {
+    const inMem = this.getInMemoryProjects();
+    const project = inMem.find((p) => p.slug === slug);
+    if (project) {
+      Object.assign(project, updates);
+    }
 
     if (process.env.DATABASE_URL) {
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const { images: _rel, ...scalarUpdates } = updates;
-      prisma.project
-        .update({
+      try {
+        const { images: updatedImages, ...scalarUpdates } = updates;
+
+        // Perform transactional update for scalars and image relations
+        const dbProject = await prisma.project.findUnique({
           where: { slug },
-          data: scalarUpdates,
-        })
-        .then(async (dbProject) => {
-          if (updates.images) {
-            await prisma.projectImage.deleteMany({ where: { projectId: dbProject.id } });
-            if (updates.images.length > 0) {
-              await prisma.projectImage.createMany({
-                data: updates.images.map((img) => ({
+          include: { images: true },
+        });
+
+        if (!dbProject) return project || null;
+
+        await prisma.$transaction(async (tx) => {
+          if (Object.keys(scalarUpdates).length > 0) {
+            await tx.project.update({
+              where: { slug },
+              data: scalarUpdates,
+            });
+          }
+
+          if (updatedImages !== undefined) {
+            await tx.projectImage.deleteMany({ where: { projectId: dbProject.id } });
+            if (updatedImages.length > 0) {
+              const primaryImg = updatedImages.find((i) => i.isPrimary) || updatedImages[0];
+              await tx.projectImage.createMany({
+                data: updatedImages.map((img, idx) => ({
                   projectId: dbProject.id,
                   url: img.url,
-                  order: img.order,
-                  isPrimary: img.isPrimary,
+                  order: idx,
+                  isPrimary: primaryImg ? img.url === primaryImg.url : idx === 0,
                 })),
+              });
+              await tx.project.update({
+                where: { id: dbProject.id },
+                data: { image: primaryImg.url },
               });
             }
           }
-        })
-        .catch((err: unknown) => console.warn("Prisma project update sync notice:", err instanceof Error ? err.message : String(err)));
-    }
+        });
 
-    return project;
-  },
-
-  deleteProject(slug: string): boolean {
-    const projects = this.getProjects();
-    const idx = projects.findIndex((p) => p.slug === slug);
-    if (idx < 0) return false;
-
-    projects.splice(idx, 1);
-
-    if (process.env.DATABASE_URL) {
-      prisma.project
-        .delete({
+        const refreshed = await prisma.project.findUnique({
           where: { slug },
-        })
-        .catch((err) => console.warn("Prisma project delete sync notice:", err.message));
+          include: { images: { orderBy: { order: "asc" } } },
+        });
+
+        if (refreshed) {
+          const res: ProjectItem = {
+            slug: refreshed.slug,
+            title: refreshed.title,
+            type: refreshed.type,
+            location: refreshed.location,
+            duration: refreshed.duration,
+            scope: refreshed.scope,
+            outcome: refreshed.outcome,
+            image: refreshed.image,
+            images: refreshed.images.map((img) => ({
+              id: img.id,
+              url: img.url,
+              order: img.order,
+              isPrimary: img.isPrimary,
+            })),
+            published: refreshed.published,
+          };
+          if (project) Object.assign(project, res);
+          return res;
+        }
+      } catch (err) {
+        console.warn("DB updateProject sync notice:", err instanceof Error ? err.message : String(err));
+      }
     }
 
-    return true;
+    return project || null;
   },
 
-  getServices(): ServiceItem[] {
-    if (!global.__aeromaxServices) {
-      global.__aeromaxServices = [...initialServices];
-    }
-    return global.__aeromaxServices;
-  },
-
-  getServiceBySlug(slug: string): ServiceItem | undefined {
-    return this.getServices().find((s) => s.slug === slug);
-  },
-
-  addService(service: ServiceItem): ServiceItem {
-    const services = this.getServices();
-    const existingIdx = services.findIndex((s) => s.slug === service.slug);
-    if (existingIdx >= 0) {
-      services[existingIdx] = service;
-    } else {
-      services.push(service);
+  async deleteProject(slug: string): Promise<boolean> {
+    const inMem = this.getInMemoryProjects();
+    const idx = inMem.findIndex((p) => p.slug === slug);
+    if (idx >= 0) {
+      inMem.splice(idx, 1);
     }
 
     if (process.env.DATABASE_URL) {
-      prisma.service
-        .upsert({
-          where: { slug: service.slug },
-          update: {
-            title: service.title,
-            category: service.category,
-            overview: service.overview,
-            highlights: service.highlights,
-            standards: service.standards,
-            icon: service.icon,
-            sortOrder: service.sortOrder,
-            published: service.published,
-          },
-          create: {
+      try {
+        await prisma.project.delete({
+          where: { slug },
+        });
+        return true;
+      } catch (err) {
+        console.warn("DB deleteProject notice:", err instanceof Error ? err.message : String(err));
+      }
+    }
+
+    return idx >= 0;
+  },
+
+  // --------------------------------------------------------------------------
+  // Services
+  // --------------------------------------------------------------------------
+  async getServices(): Promise<ServiceItem[]> {
+    if (process.env.DATABASE_URL) {
+      try {
+        const dbServices = await prisma.service.findMany({
+          orderBy: { sortOrder: "asc" },
+        });
+        if (dbServices.length > 0) {
+          return dbServices.map((s) => ({
+            slug: s.slug,
+            title: s.title,
+            category: s.category,
+            overview: s.overview,
+            highlights: s.highlights,
+            standards: s.standards,
+            icon: s.icon,
+            sortOrder: s.sortOrder,
+            published: s.published,
+          }));
+        }
+      } catch (err) {
+        console.warn("DB getServices fallback notice:", err instanceof Error ? err.message : String(err));
+      }
+    }
+    return this.getInMemoryServices();
+  },
+
+  async getServiceBySlug(slug: string): Promise<ServiceItem | undefined> {
+    if (process.env.DATABASE_URL) {
+      try {
+        const s = await prisma.service.findUnique({
+          where: { slug },
+        });
+        if (s) {
+          return {
+            slug: s.slug,
+            title: s.title,
+            category: s.category,
+            overview: s.overview,
+            highlights: s.highlights,
+            standards: s.standards,
+            icon: s.icon,
+            sortOrder: s.sortOrder,
+            published: s.published,
+          };
+        }
+      } catch (err) {
+        console.warn("DB getServiceBySlug fallback notice:", err instanceof Error ? err.message : String(err));
+      }
+    }
+    return this.getInMemoryServices().find((s) => s.slug === slug);
+  },
+
+  async addService(service: ServiceItem): Promise<ServiceItem> {
+    const inMem = this.getInMemoryServices();
+    const existingIdx = inMem.findIndex((s) => s.slug === service.slug);
+    if (existingIdx >= 0) {
+      inMem[existingIdx] = service;
+    } else {
+      inMem.push(service);
+    }
+
+    if (process.env.DATABASE_URL) {
+      try {
+        await prisma.service.create({
+          data: {
             slug: service.slug,
             title: service.title,
             category: service.category,
@@ -510,90 +728,146 @@ export const store = {
             sortOrder: service.sortOrder,
             published: service.published,
           },
-        })
-        .catch((err: unknown) => console.warn("Prisma service sync notice:", err instanceof Error ? err.message : String(err)));
+        });
+      } catch (err) {
+        console.warn("DB addService notice:", err instanceof Error ? err.message : String(err));
+      }
     }
 
     return service;
   },
 
-  updateService(slug: string, updates: Partial<Omit<ServiceItem, "slug">>): ServiceItem | null {
-    const services = this.getServices();
-    const service = services.find((s) => s.slug === slug);
-    if (!service) return null;
-
-    Object.assign(service, updates);
+  async updateService(slug: string, updates: Partial<Omit<ServiceItem, "slug">>): Promise<ServiceItem | null> {
+    const inMem = this.getInMemoryServices();
+    const service = inMem.find((s) => s.slug === slug);
+    if (service) {
+      Object.assign(service, updates);
+    }
 
     if (process.env.DATABASE_URL) {
-      prisma.service
-        .update({
+      try {
+        const updated = await prisma.service.update({
           where: { slug },
           data: updates,
-        })
-        .catch((err: unknown) => console.warn("Prisma service update sync notice:", err instanceof Error ? err.message : String(err)));
+        });
+        return {
+          slug: updated.slug,
+          title: updated.title,
+          category: updated.category,
+          overview: updated.overview,
+          highlights: updated.highlights,
+          standards: updated.standards,
+          icon: updated.icon,
+          sortOrder: updated.sortOrder,
+          published: updated.published,
+        };
+      } catch (err) {
+        console.warn("DB updateService notice:", err instanceof Error ? err.message : String(err));
+      }
     }
 
-    return service;
+    return service || null;
   },
 
-  deleteService(slug: string): boolean {
-    const services = this.getServices();
-    const idx = services.findIndex((s) => s.slug === slug);
-    if (idx < 0) return false;
-
-    services.splice(idx, 1);
+  async deleteService(slug: string): Promise<boolean> {
+    const inMem = this.getInMemoryServices();
+    const idx = inMem.findIndex((s) => s.slug === slug);
+    if (idx >= 0) {
+      inMem.splice(idx, 1);
+    }
 
     if (process.env.DATABASE_URL) {
-      prisma.service
-        .delete({
+      try {
+        await prisma.service.delete({
           where: { slug },
-        })
-        .catch((err: unknown) => console.warn("Prisma service delete sync notice:", err instanceof Error ? err.message : String(err)));
+        });
+        return true;
+      } catch (err) {
+        console.warn("DB deleteService notice:", err instanceof Error ? err.message : String(err));
+      }
     }
 
-    return true;
+    return idx >= 0;
   },
 
-  getHeroSlides(): HeroSlideItem[] {
-    if (!global.__aeromaxHeroSlides) {
-      global.__aeromaxHeroSlides = [...initialHeroSlides];
+  // --------------------------------------------------------------------------
+  // Hero Slides
+  // --------------------------------------------------------------------------
+  async getHeroSlides(): Promise<HeroSlideItem[]> {
+    if (process.env.DATABASE_URL) {
+      try {
+        const dbSlides = await prisma.heroSlide.findMany({
+          orderBy: { sortOrder: "asc" },
+        });
+        if (dbSlides.length > 0) {
+          return dbSlides.map((s) => ({
+            id: s.slideNumber,
+            dwg: s.dwg,
+            title: s.title,
+            slug: s.slug,
+            type: s.type,
+            location: s.location,
+            image: s.image,
+            metric1Label: s.metric1Label,
+            metric1Val: s.metric1Val,
+            metric2Label: s.metric2Label,
+            metric2Val: s.metric2Val,
+            badge: s.badge,
+            sortOrder: s.sortOrder,
+            published: s.published,
+          }));
+        }
+      } catch (err) {
+        console.warn("DB getHeroSlides fallback notice:", err instanceof Error ? err.message : String(err));
+      }
     }
-    return global.__aeromaxHeroSlides;
+    return this.getInMemoryHeroSlides();
   },
 
-  getHeroSlideById(id: string): HeroSlideItem | undefined {
-    return this.getHeroSlides().find((s) => s.id === id);
+  async getHeroSlideById(id: string): Promise<HeroSlideItem | undefined> {
+    if (process.env.DATABASE_URL) {
+      try {
+        const s = await prisma.heroSlide.findUnique({
+          where: { slideNumber: id },
+        });
+        if (s) {
+          return {
+            id: s.slideNumber,
+            dwg: s.dwg,
+            title: s.title,
+            slug: s.slug,
+            type: s.type,
+            location: s.location,
+            image: s.image,
+            metric1Label: s.metric1Label,
+            metric1Val: s.metric1Val,
+            metric2Label: s.metric2Label,
+            metric2Val: s.metric2Val,
+            badge: s.badge,
+            sortOrder: s.sortOrder,
+            published: s.published,
+          };
+        }
+      } catch (err) {
+        console.warn("DB getHeroSlideById fallback notice:", err instanceof Error ? err.message : String(err));
+      }
+    }
+    return this.getInMemoryHeroSlides().find((s) => s.id === id);
   },
 
-  addHeroSlide(slide: HeroSlideItem): HeroSlideItem {
-    const slides = this.getHeroSlides();
-    const existingIdx = slides.findIndex((s) => s.id === slide.id);
+  async addHeroSlide(slide: HeroSlideItem): Promise<HeroSlideItem> {
+    const inMem = this.getInMemoryHeroSlides();
+    const existingIdx = inMem.findIndex((s) => s.id === slide.id);
     if (existingIdx >= 0) {
-      slides[existingIdx] = slide;
+      inMem[existingIdx] = slide;
     } else {
-      slides.push(slide);
+      inMem.push(slide);
     }
 
     if (process.env.DATABASE_URL) {
-      prisma.heroSlide
-        .upsert({
-          where: { slideNumber: slide.id },
-          update: {
-            dwg: slide.dwg,
-            title: slide.title,
-            slug: slide.slug,
-            type: slide.type,
-            location: slide.location,
-            image: slide.image,
-            metric1Label: slide.metric1Label,
-            metric1Val: slide.metric1Val,
-            metric2Label: slide.metric2Label,
-            metric2Val: slide.metric2Val,
-            badge: slide.badge,
-            sortOrder: slide.sortOrder,
-            published: slide.published,
-          },
-          create: {
+      try {
+        await prisma.heroSlide.create({
+          data: {
             slideNumber: slide.id,
             dwg: slide.dwg,
             title: slide.title,
@@ -609,59 +883,106 @@ export const store = {
             sortOrder: slide.sortOrder,
             published: slide.published,
           },
-        })
-        .catch((err: unknown) => console.warn("Prisma hero slide sync notice:", err instanceof Error ? err.message : String(err)));
+        });
+      } catch (err) {
+        console.warn("DB addHeroSlide notice:", err instanceof Error ? err.message : String(err));
+      }
     }
 
     return slide;
   },
 
-  updateHeroSlide(id: string, updates: Partial<Omit<HeroSlideItem, "id">>): HeroSlideItem | null {
-    const slides = this.getHeroSlides();
-    const slide = slides.find((s) => s.id === id);
-    if (!slide) return null;
-
-    Object.assign(slide, updates);
+  async updateHeroSlide(id: string, updates: Partial<Omit<HeroSlideItem, "id">>): Promise<HeroSlideItem | null> {
+    const inMem = this.getInMemoryHeroSlides();
+    const slide = inMem.find((s) => s.id === id);
+    if (slide) {
+      Object.assign(slide, updates);
+    }
 
     if (process.env.DATABASE_URL) {
-      prisma.heroSlide
-        .update({
+      try {
+        const updated = await prisma.heroSlide.update({
           where: { slideNumber: id },
           data: updates,
-        })
-        .catch((err: unknown) => console.warn("Prisma hero slide update sync notice:", err instanceof Error ? err.message : String(err)));
+        });
+        return {
+          id: updated.slideNumber,
+          dwg: updated.dwg,
+          title: updated.title,
+          slug: updated.slug,
+          type: updated.type,
+          location: updated.location,
+          image: updated.image,
+          metric1Label: updated.metric1Label,
+          metric1Val: updated.metric1Val,
+          metric2Label: updated.metric2Label,
+          metric2Val: updated.metric2Val,
+          badge: updated.badge,
+          sortOrder: updated.sortOrder,
+          published: updated.published,
+        };
+      } catch (err) {
+        console.warn("DB updateHeroSlide notice:", err instanceof Error ? err.message : String(err));
+      }
     }
 
-    return slide;
+    return slide || null;
   },
 
-  deleteHeroSlide(id: string): boolean {
-    const slides = this.getHeroSlides();
-    const idx = slides.findIndex((s) => s.id === id);
-    if (idx < 0) return false;
-
-    slides.splice(idx, 1);
+  async deleteHeroSlide(id: string): Promise<boolean> {
+    const inMem = this.getInMemoryHeroSlides();
+    const idx = inMem.findIndex((s) => s.id === id);
+    if (idx >= 0) {
+      inMem.splice(idx, 1);
+    }
 
     if (process.env.DATABASE_URL) {
-      prisma.heroSlide
-        .delete({
+      try {
+        await prisma.heroSlide.delete({
           where: { slideNumber: id },
-        })
-        .catch((err: unknown) => console.warn("Prisma hero slide delete sync notice:", err instanceof Error ? err.message : String(err)));
+        });
+        return true;
+      } catch (err) {
+        console.warn("DB deleteHeroSlide notice:", err instanceof Error ? err.message : String(err));
+      }
     }
 
-    return true;
+    return idx >= 0;
   },
 
-  getSecurityLogs(): SecurityLog[] {
+  // --------------------------------------------------------------------------
+  // Security Logs
+  // --------------------------------------------------------------------------
+  async getSecurityLogs(): Promise<SecurityLog[]> {
+    if (process.env.DATABASE_URL) {
+      try {
+        const dbLogs = await prisma.securityLog.findMany({
+          orderBy: { timestamp: "desc" },
+          take: 100,
+        });
+        if (dbLogs.length > 0) {
+          return dbLogs.map((l) => ({
+            id: l.id,
+            timestamp: l.timestamp.toISOString(),
+            event: l.event as SecurityLog["event"],
+            ip: l.ip,
+            detail: l.detail,
+          }));
+        }
+      } catch (err) {
+        console.warn("DB getSecurityLogs fallback notice:", err instanceof Error ? err.message : String(err));
+      }
+    }
     if (!global.__aeromaxSecurityLogs) {
       global.__aeromaxSecurityLogs = [...initialLogs];
     }
     return global.__aeromaxSecurityLogs;
   },
 
-  addSecurityLog(event: SecurityLog["event"], ip: string, detail: string) {
-    const logs = this.getSecurityLogs();
+  async addSecurityLog(event: SecurityLog["event"], ip: string, detail: string) {
+    if (!global.__aeromaxSecurityLogs) {
+      global.__aeromaxSecurityLogs = [...initialLogs];
+    }
     const newLog: SecurityLog = {
       id: `log-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
       timestamp: new Date().toISOString(),
@@ -669,22 +990,24 @@ export const store = {
       ip,
       detail,
     };
-    logs.unshift(newLog);
-    if (logs.length > 100) {
-      logs.length = 100;
+    global.__aeromaxSecurityLogs.unshift(newLog);
+    if (global.__aeromaxSecurityLogs.length > 100) {
+      global.__aeromaxSecurityLogs.length = 100;
     }
 
     if (process.env.DATABASE_URL) {
-      prisma.securityLog
-        .create({
+      try {
+        await prisma.securityLog.create({
           data: {
             id: newLog.id,
             event: newLog.event,
             ip: newLog.ip,
             detail: newLog.detail,
           },
-        })
-        .catch((err) => console.warn("Prisma security log sync notice:", err.message));
+        });
+      } catch (err) {
+        console.warn("DB addSecurityLog notice:", err instanceof Error ? err.message : String(err));
+      }
     }
   },
 };

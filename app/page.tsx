@@ -208,6 +208,7 @@ export default function Home() {
                   alt={slide.title}
                   fill
                   priority={idx === 0}
+                  sizes="100vw"
                   className="object-cover object-center filter contrast-105 brightness-95"
                 />
                 {/* Blueprint CAD Grid Blend on Imagery */}
@@ -273,8 +274,7 @@ export default function Home() {
                 <p className="text-base sm:text-lg text-slate-300 max-w-xl leading-relaxed">
                   Aeromax Engineering executes end-to-end commercial VRF climate
                   systems, heavy mechanical pipe routing, and industrial
-                  electrical installations engineered with zero-leak nitrogen
-                  pressure testing and thermal modeling.
+                  electrical installations with thorough leak-testing and energy-saving designs.
                 </p>
 
                 {/* Primary Action Controls */}
@@ -306,15 +306,15 @@ export default function Home() {
                 <div className="pt-6 border-t border-slate-800/80 flex flex-wrap items-center gap-y-2 gap-x-6 text-[11px] font-mono text-slate-400">
                   <div className="flex items-center gap-1.5">
                     <CheckCircle2 className="h-3.5 w-3.5 text-[#d99a36]" />
-                    <span>ISO 9001:2015 Standards</span>
+                    <span>Government &amp; NBC Compliant</span>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <Gauge className="h-3.5 w-3.5 text-blue-400" />
-                    <span>450 PSI Nitrogen Verified</span>
+                    <span>Quality Tested &amp; Inspected</span>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <Zap className="h-3.5 w-3.5 text-amber-400" />
-                    <span>High-COP Inverter Tech</span>
+                    <span>Energy Saving Inverter Tech</span>
                   </div>
                 </div>
               </div>
@@ -471,16 +471,16 @@ export default function Home() {
               <div className="space-y-1">
                 <div className="flex items-baseline gap-2">
                   <CountUpStat
-                    end={450}
-                    suffix=" PSI"
+                    end={100}
+                    suffix="%"
                     className="text-2xl sm:text-3xl font-serif text-[#d99a36]"
                   />
                 </div>
                 <div className="text-xs font-semibold text-white">
-                  Nitrogen Pressure Tested
+                  Quality Tested &amp; Inspected
                 </div>
                 <p className="text-[11px] text-slate-400 leading-normal">
-                  Zero-leak assurance across commercial refrigerant piping
+                  Complete pressure testing &amp; zero-leak assurance on all pipelines
                 </p>
               </div>
 
@@ -528,7 +528,7 @@ export default function Home() {
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="section-label text-[#d99a36] mb-4">
-              01 // Who We Are
+              About Aeromax
             </div>
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
               <div className="lg:col-span-5 space-y-4">
@@ -538,7 +538,7 @@ export default function Home() {
                 </h2>
                 <div className="pt-2 text-xs font-mono text-slate-500 uppercase tracking-wider flex items-center gap-2">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#d99a36]" />
-                  <span>ISO 9001:2015 &amp; NBC Compliant Standards</span>
+                  <span>Built to National Building Code (NBC) &amp; Industry Standards</span>
                 </div>
               </div>
               <div className="lg:col-span-7 space-y-6 text-slate-600 leading-relaxed text-base sm:text-lg">
@@ -560,13 +560,13 @@ export default function Home() {
                   <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200/80 flex items-start gap-2.5">
                     <span className="text-[#d99a36] font-bold">[01]</span>
                     <span>
-                      Precision load modeling &amp; psychrometric analysis
+                      Accurate cooling load calculation &amp; airflow design
                     </span>
                   </div>
                   <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200/80 flex items-start gap-2.5">
                     <span className="text-[#d99a36] font-bold">[02]</span>
                     <span>
-                      Zero-leak 450 PSI nitrogen pressure certification
+                      Thorough leak-proof testing &amp; quality sign-off
                     </span>
                   </div>
                 </div>
@@ -594,7 +594,7 @@ export default function Home() {
             <div className="flex flex-col md:flex-row md:items-end justify-between mb-12">
               <div>
                 <div className="section-label text-[#d99a36] mb-2">
-                  02 // Capabilities
+                  Our Services
                 </div>
                 <h2 className="text-3xl sm:text-5xl font-serif font-normal text-[#1d2339]">
                   Expertise that <br />
@@ -618,7 +618,7 @@ export default function Home() {
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-mono font-bold text-[#d99a36] tracking-widest">
-                        CAP // {service.number}
+                        Service {service.number}
                       </span>
                       <div className="p-2.5 rounded-lg bg-amber-500/10 text-[#d99a36] group-hover:bg-[#d99a36] group-hover:text-[#131726] transition-colors">
                         {getServiceIcon(service.slug)}
@@ -632,7 +632,7 @@ export default function Home() {
                     </p>
                   </div>
                   <div className="pt-6 border-t border-slate-100 flex items-center justify-between text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-400 group-hover:text-[#1d2339] transition-colors">
-                    <span>Explore Capability</span>
+                    <span>View Service Details</span>
                     <ArrowUpRight className="h-4 w-4 text-[#d99a36] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                   </div>
                 </Link>
@@ -650,7 +650,7 @@ export default function Home() {
             <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-12">
               <div>
                 <div className="section-label text-[#d99a36] mb-2">
-                  03 // Selected Portfolio
+                  Our Projects
                 </div>
                 <h2 className="text-3xl sm:text-5xl font-serif font-normal">
                   Made to matter.
@@ -681,10 +681,11 @@ export default function Home() {
                         src={project.image}
                         alt={project.title}
                         fill
+                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                         className="object-cover group-hover:scale-105 transition-transform duration-500"
                       />
                       <div className="absolute top-4 left-4 bg-[#131726]/85 backdrop-blur-sm border border-slate-700/80 px-2.5 py-1 rounded text-[10px] font-mono uppercase tracking-wider text-[#d99a36]">
-                        DWG // AMX-PRJ-0{idx + 1}
+                        Project #{idx + 1}
                       </div>
                       {hasMultipleImages && (
                         <div className="absolute bottom-3 right-3 bg-[#131726]/85 backdrop-blur-sm border border-slate-700/80 px-2 py-1 rounded-full text-[10px] font-mono text-[#d99a36] flex items-center gap-1">
@@ -709,7 +710,7 @@ export default function Home() {
                         </div>
                       </div>
                       <div className="pt-4 border-t border-slate-700/60 flex items-center justify-between text-[11px] font-mono text-slate-300">
-                        <span>View Specifications</span>
+                        <span>View Project Details</span>
                         <ArrowUpRight className="h-4 w-4 text-[#d99a36] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                       </div>
                     </Link>
@@ -745,7 +746,7 @@ export default function Home() {
         <section id="approach" className="section-light section-pad bg-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="section-label text-[#d99a36] mb-4">
-              04 // Execution Methodology
+              How We Work
             </div>
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start mb-12">
               <div className="lg:col-span-5">
@@ -767,7 +768,7 @@ export default function Home() {
               <div className="p-6 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3 relative group hover:border-[#d99a36] transition-colors">
                 <div className="flex items-center justify-between pb-3 border-b border-slate-200">
                   <span className="text-xs font-mono font-bold text-[#d99a36] tracking-widest">
-                    PHASE 01 // AUDIT
+                    STEP 01 // SITE VISIT &amp; AUDIT
                   </span>
                   <div className="h-2 w-2 rounded-full bg-[#d99a36]" />
                 </div>
@@ -784,7 +785,7 @@ export default function Home() {
               <div className="p-6 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3 relative group hover:border-[#d99a36] transition-colors">
                 <div className="flex items-center justify-between pb-3 border-b border-slate-200">
                   <span className="text-xs font-mono font-bold text-[#d99a36] tracking-widest">
-                    PHASE 02 // SPECIFY
+                    STEP 02 // DESIGN &amp; PLANNING
                   </span>
                   <div className="h-2 w-2 rounded-full bg-[#d99a36]" />
                 </div>
@@ -792,16 +793,16 @@ export default function Home() {
                   Calculate &amp; Route
                 </h3>
                 <p className="text-sm text-slate-600 leading-relaxed font-sans">
-                  We turn complexity into compliant BIM schematics, refrigerant
-                  piping maps, and structural vibration isolation details before
-                  touching a single tool on site.
+                  We prepare detailed layout plans, refrigerant piping routes,
+                  and equipment mounting designs before starting work on site.
+
                 </p>
               </div>
 
               <div className="p-6 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3 relative group hover:border-[#d99a36] transition-colors">
                 <div className="flex items-center justify-between pb-3 border-b border-slate-200">
                   <span className="text-xs font-mono font-bold text-[#d99a36] tracking-widest">
-                    PHASE 03 // VERIFY
+                    STEP 03 // INSTALLATION &amp; TESTING
                   </span>
                   <div className="h-2 w-2 rounded-full bg-[#d99a36]" />
                 </div>
@@ -809,9 +810,9 @@ export default function Home() {
                   Commission &amp; Sign-off
                 </h3>
                 <p className="text-sm text-slate-600 leading-relaxed font-sans">
-                  We verify each zone with 450 PSI nitrogen hold testing,
-                  acoustic decibel checks, and formal OEM manufacturer
-                  commissioning sign-offs.
+                  We test all pipelines and units thoroughly, check noise and
+                  cooling levels, and complete final handover with official
+                  manufacturer warranty.
                 </p>
               </div>
             </div>
@@ -838,7 +839,7 @@ export default function Home() {
               {/* Left Column: Heading & Contact Meta */}
               <div className="w-full lg:col-span-5 space-y-6">
                 <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#1e253d] border border-slate-700/80 text-[11px] font-mono uppercase tracking-widest font-bold text-[#d99a36]">
-                  05 // Start a Project
+                  Get In Touch
                 </div>
                 <h2 className="text-4xl sm:text-5xl lg:text-6xl font-serif font-normal text-white leading-tight">
                   Let&apos;s build <br />
@@ -914,8 +915,8 @@ export default function Home() {
                         Guaranteed Turnaround
                       </div>
                       <div className="text-sm font-semibold text-white leading-snug mt-0.5 font-sans">
-                        Technical review &amp; initial consultation within 24
-                        business hours
+                        Quick reply &amp; consultation within 24 hours
+
                       </div>
                     </div>
                   </div>
@@ -930,12 +931,12 @@ export default function Home() {
                       Engineering Consultation
                     </h3>
                     <p className="text-xs text-slate-500 mt-1">
-                      Protected with sliding-window rate limiting and secure
-                      submission handling.
+                      Fill out the form below and our team will get in touch shortly.
+
                     </p>
                   </div>
                   <div className="hidden sm:block text-[10px] font-mono text-[#d99a36] border border-[#d99a36]/40 px-2 py-1 rounded">
-                    FORM // SECURE-SSL
+                    100% Secure &amp; Confidential
                   </div>
                 </div>
 

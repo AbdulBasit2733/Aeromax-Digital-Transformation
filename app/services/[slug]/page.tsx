@@ -3,12 +3,33 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PublicHeader } from "@/components/public-header";
 import { PublicFooter } from "@/components/public-footer";
-import { ArrowLeft, ArrowUpRight, CheckCircle2, ShieldCheck, Zap, Cog, Droplets, Wind, Leaf, Layers } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  CheckCircle2,
+  ShieldCheck,
+  Zap,
+  Cog,
+  Droplets,
+  Wind,
+  Leaf,
+  Layers,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { store } from "@/lib/store";
+import { getServicesAction, getServiceBySlugAction } from "@/actions/services";
+
+export const instant = false;
 
 export async function generateStaticParams() {
-  return store.getServices().map((s) => ({ slug: s.slug }));
+  try {
+    const res = await getServicesAction();
+    if (res.success && res.data) {
+      return res.data.map((s) => ({ slug: s.slug }));
+    }
+  } catch (err) {
+    console.error("Error in generateStaticParams for services:", err);
+  }
+  return [];
 }
 
 export default async function ServiceDetailPage({
@@ -17,19 +38,13 @@ export default async function ServiceDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const storeService = store.getServiceBySlug(slug);
+  const res = await getServiceBySlugAction(slug);
 
-  if (!storeService) {
+  if (!res.success || !res.data) {
     notFound();
   }
 
-  const service = {
-    title: storeService.title,
-    category: storeService.category,
-    overview: storeService.overview,
-    highlights: storeService.highlights,
-    standards: storeService.standards,
-  };
+  const service = res.data;
 
   const iconMap: Record<string, React.ReactNode> = {
     Cog: <Cog className="h-8 w-8 text-[#d99a36]" />,
@@ -41,12 +56,12 @@ export default async function ServiceDetailPage({
   };
 
   const getServiceIcon = () => {
-    return iconMap[storeService.icon] || <Layers className="h-8 w-8 text-[#d99a36]" />;
+    return iconMap[service.icon] || <Layers className="h-8 w-8 text-[#d99a36]" />;
   };
 
   return (
     <div className="flex flex-col min-h-screen bg-[#131726] text-white relative">
-      {/* Blueprint CAD Grid Overlay */}
+      {/* Background Pattern */}
       <div
         className="absolute inset-0 opacity-[0.08] pointer-events-none"
         style={{
@@ -60,18 +75,18 @@ export default async function ServiceDetailPage({
 
       <main className="flex-1 pt-32 pb-24 px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="max-w-4xl mx-auto space-y-8">
-          {/* Breadcrumb Navigation & Top Telemetry */}
-          <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-800 text-[10px] font-mono tracking-widest text-slate-400 uppercase">
+          {/* Breadcrumb Navigation */}
+          <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-800 text-[11px] font-mono tracking-widest text-slate-400 uppercase">
             <div className="flex items-center gap-2">
               <Link href="/#services" className="hover:text-[#d99a36] flex items-center gap-1.5 transition-colors">
-                <ArrowLeft className="h-3.5 w-3.5" /> Back to Capabilities
+                <ArrowLeft className="h-3.5 w-3.5" /> Back to Services
               </Link>
               <span className="text-slate-600">/</span>
               <span className="text-[#d99a36]">{service.title}</span>
             </div>
-            <div className="hidden sm:flex items-center gap-2 text-slate-500">
-              <span className="text-[#d99a36] font-bold">+</span>
-              <span>SYS_CAPABILITY // {slug.toUpperCase()}</span>
+            <div className="hidden sm:flex items-center gap-2 text-slate-400">
+              <span className="text-[#d99a36] font-bold">•</span>
+              <span>Engineering Service</span>
             </div>
           </div>
 
@@ -101,7 +116,7 @@ export default async function ServiceDetailPage({
               <div className="flex items-center gap-2">
                 <span className="h-2 w-2 rounded-full bg-[#d99a36]" />
                 <h2 className="text-lg font-serif text-[#1d2339]">
-                  Key Engineering Deliverables &amp; Capabilities
+                  Key Features &amp; Capabilities
                 </h2>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -121,7 +136,7 @@ export default async function ServiceDetailPage({
             <div className="flex items-center gap-3 p-4 bg-amber-500/10 border border-[#d99a36]/30 rounded-xl text-xs text-[#1d2339] font-mono">
               <ShieldCheck className="h-5 w-5 text-[#d99a36] flex-shrink-0" />
               <span>
-                Standard Compliance: <strong className="font-semibold">{service.standards}</strong>
+                Engineering Standards: <strong className="font-semibold">{service.standards}</strong>
               </span>
             </div>
 
@@ -129,17 +144,17 @@ export default async function ServiceDetailPage({
             <div className="pt-6 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 bg-slate-50 p-6 rounded-xl border border-slate-200/80">
               <div>
                 <p className="text-sm font-semibold text-[#1d2339]">
-                  Have an upcoming tender or engineering requirement?
+                  Need assistance with this service for your facility?
                 </p>
                 <p className="text-xs text-slate-500 font-sans mt-0.5">
-                  Our specialists provide comprehensive design sizing and quote estimates.
+                  Our team can visit your site, assess requirements, and provide a clear quotation.
                 </p>
               </div>
               <Link
                 href="/#contact"
                 className="button button-amber flex items-center gap-2 whitespace-nowrap shadow-md group"
               >
-                <span>Consult Engineering Desk</span>
+                <span>Request a Quote</span>
                 <ArrowUpRight className="h-4 w-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
               </Link>
             </div>

@@ -26,7 +26,7 @@ export interface SecurityTelemetry {
  */
 export async function getSecurityDataAction(): Promise<ActionResult<SecurityTelemetry>> {
   try {
-    const logs = store.getSecurityLogs();
+    const logs = await store.getSecurityLogs();
     const authBuckets = authRateLimiter.getStoreSummary();
     const contactBuckets = contactRateLimiter.getStoreSummary();
 

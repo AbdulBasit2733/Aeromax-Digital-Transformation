@@ -34,7 +34,7 @@ test.describe("Admin Hero Slide Manager CRUD", () => {
     // Metric 2 from the first slide
     await expect(page.getByText("Hold Pressure").first()).toBeVisible();
     await expect(
-      page.getByText("450 PSI • Nitrogen Held").first()
+      page.getByText("Leak-Proof Tested").first()
     ).toBeVisible();
   });
 
@@ -76,7 +76,7 @@ test.describe("Admin Hero Slide Manager CRUD", () => {
     await expect(titleInput).toHaveValue("");
 
     const dwgInput = page.locator(
-      'input[placeholder="e.g. DWG // AMX-VRF-110HP"]'
+      'input[placeholder="e.g. Featured Project"]'
     );
     await expect(dwgInput).toBeVisible();
     await expect(dwgInput).toHaveValue("");

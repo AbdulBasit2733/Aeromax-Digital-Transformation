@@ -185,7 +185,8 @@ export default function AdminLayout({
           </Link>
           <button
             onClick={() => setMobileNavOpen(!mobileNavOpen)}
-            className="p-2 text-slate-300 hover:text-white"
+            className="p-2 text-slate-300 hover:text-white cursor-pointer"
+            aria-label="Toggle mobile navigation"
           >
             {mobileNavOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </button>
@@ -219,7 +220,7 @@ export default function AdminLayout({
         )}
 
         {/* Children pages */}
-        <div className="flex-1 p-4 sm:p-8 bg-[#161a29] overflow-auto">
+        <div className="flex-1 p-3.5 sm:p-6 lg:p-8 bg-[#161a29] overflow-auto">
           {children}
         </div>
       </div>

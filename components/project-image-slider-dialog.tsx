@@ -128,7 +128,7 @@ function ProjectImageSliderDialogInner({
           <div className="flex items-center justify-between px-4 sm:px-6 py-3 bg-[#131726]/95 backdrop-blur-md border-b border-slate-800 shrink-0">
             <div className="flex items-center gap-3 min-w-0">
               <span className="text-[10px] font-mono font-bold tracking-wider text-[#d99a36] uppercase hidden sm:inline-block">
-                DWG // AMX-PRJ
+                Project Gallery
               </span>
               <span className="hidden sm:inline-block text-slate-600">|</span>
               <span className="text-sm font-serif text-white truncate">{projectTitle}</span>

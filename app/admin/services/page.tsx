@@ -85,8 +85,8 @@ export default function AdminServicesPage() {
       if (res.success && res.data) {
         setServices(res.data);
       }
-    } catch {
-      /* fallback already handled by store */
+    } catch (err) {
+      console.error("Failed to fetch services:", err);
     }
   };
 
@@ -157,13 +157,13 @@ export default function AdminServicesPage() {
 
         if (!res.success || !res.data) {
           showError({
-            title: "Failed to Update Service",
+            title: "Update Failed",
             message: res.error || "Could not update the service entry.",
           });
         } else {
           showSuccess({
             title: "Service Updated",
-            message: `"${res.data.title}" has been successfully updated.`,
+            message: `"${res.data.title}" has been updated successfully.`,
           });
           setDialogMode(null);
           setEditingSlug(null);
@@ -180,8 +180,8 @@ export default function AdminServicesPage() {
           });
         } else {
           showSuccess({
-            title: "Service Cataloged",
-            message: `"${res.data.title}" has been successfully added to the catalog.`,
+            title: "Service Added",
+            message: `"${res.data.title}" has been added to the services catalog.`,
           });
           setDialogMode(null);
           resetFormData();
@@ -190,11 +190,11 @@ export default function AdminServicesPage() {
       }
     } catch (err: unknown) {
       showError({
-        title: "Action Exception",
+        title: "Action Error",
         message:
           dialogMode === "edit"
-            ? "Failed to execute update service action."
-            : "Failed to execute create service action.",
+            ? "Failed to update service. Please try again."
+            : "Failed to create service. Please try again.",
         details: String(err),
       });
     } finally {
@@ -205,7 +205,9 @@ export default function AdminServicesPage() {
   const handleDeleteService = (service: ServiceItem) => {
     showConfirm({
       title: "Delete Service",
-      message: `Are you sure you want to delete "${service.title}"? This action cannot be undone.`,
+      message: `Are you sure you want to delete "${service.title}"? This cannot be undone.`,
+      confirmLabel: "Delete Service",
+      cancelLabel: "Cancel",
       onConfirm: async () => {
         try {
           const res = await deleteServiceAction(service.slug);
@@ -213,7 +215,7 @@ export default function AdminServicesPage() {
           if (res.success) {
             showSuccess({
               title: "Service Deleted",
-              message: `"${service.title}" has been removed from the catalog.`,
+              message: `"${service.title}" has been removed from the website.`,
             });
             await fetchServices();
           } else {
@@ -242,28 +244,25 @@ export default function AdminServicesPage() {
 
       if (res.success) {
         showSuccess({
-          title: "Visibility Updated",
-          message: `Service visibility changed to ${!currentPublished ? "Published" : "Draft"}.`,
+          title: "Status Updated",
+          message: `Service is now ${
+            !currentPublished ? "Published (Visible on Website)" : "Draft (Hidden)"
+          }.`,
         });
         await fetchServices();
       } else {
         showError({
           title: "Update Failed",
-          message: res.error || "Failed to update service visibility.",
+          message: res.error || "Failed to change service visibility.",
         });
       }
     } catch (err: unknown) {
       showError({
-        title: "Toggle Error",
+        title: "Status Error",
         message: "Failed to update service visibility.",
         details: String(err),
       });
     }
-  };
-
-  const renderIcon = (iconName: string, className?: string) => {
-    const IconComponent = iconMap[iconName] || Layers;
-    return <IconComponent className={className || "h-5 w-5"} />;
   };
 
   return (
@@ -272,10 +271,10 @@ export default function AdminServicesPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-800">
         <div>
           <span className="text-xs uppercase font-mono tracking-widest text-[#d99a36] font-semibold">
-            Capabilities Management
+            Service Management
           </span>
           <h1 className="text-3xl font-serif text-white mt-1">
-            Service Capabilities Catalog
+            Services List
           </h1>
         </div>
 
@@ -284,7 +283,7 @@ export default function AdminServicesPage() {
           onClick={handleOpenCreate}
           className="flex items-center gap-2"
         >
-          <Plus className="h-4 w-4" /> Add Service
+          <Plus className="h-4 w-4" /> Add New Service
         </Button>
       </div>
 
@@ -297,44 +296,47 @@ export default function AdminServicesPage() {
         onPageChange={setCurrentPage}
         totalItems={totalFiltered}
         pageSize={9}
-        searchPlaceholder="Search services by title, category, overview..."
+        searchPlaceholder="Search services by name, category, description..."
       />
 
       {/* Services Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {paginatedServices.map((service) => (
+        {paginatedServices.map((service) => {
+          const IconComp = iconMap[service.icon] || Layers;
+          return (
             <div
               key={service.slug}
               className="bg-[#1e2438] border border-slate-800 rounded-xl overflow-hidden shadow-xl flex flex-col justify-between"
             >
-              <div className="p-5 space-y-3">
+              <div className="p-6 space-y-4">
                 <div className="flex items-center justify-between">
-                  <div className="p-2.5 rounded-lg bg-[#d99a36]/10 text-[#d99a36]">
-                    {renderIcon(service.icon)}
+                  <div className="p-3 rounded-lg bg-[#d99a36]/10 text-[#d99a36] border border-[#d99a36]/20">
+                    <IconComp className="h-6 w-6" />
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-mono text-slate-500">
-                      #{service.sortOrder}
+                    <span className="text-xs font-mono text-slate-500">
+                      Order: {service.sortOrder}
                     </span>
-                    <Badge
-                      variant={service.published ? "success" : "secondary"}
-                    >
+                    <Badge variant={service.published ? "success" : "secondary"}>
                       {service.published ? "Published" : "Draft"}
                     </Badge>
                   </div>
                 </div>
 
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#d99a36] block">
-                  {service.category}
-                </span>
-                <h3 className="text-xl font-serif text-white font-normal">
-                  {service.title}
-                </h3>
+                <div>
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#d99a36] block">
+                    {service.category}
+                  </span>
+                  <h3 className="text-xl font-serif text-white font-normal mt-1">
+                    {service.title}
+                  </h3>
+                </div>
+
                 <p className="text-xs text-slate-300 line-clamp-3 leading-relaxed">
                   {service.overview}
                 </p>
 
-                <div className="flex flex-wrap gap-1 pt-1">
+                <div className="flex flex-wrap gap-1.5 pt-2">
                   {service.highlights.slice(0, 2).map((h, idx) => (
                     <span
                       key={idx}
@@ -357,7 +359,7 @@ export default function AdminServicesPage() {
                   target="_blank"
                   className="text-xs text-slate-400 hover:text-white flex items-center gap-1"
                 >
-                  View Live <ExternalLink className="h-3 w-3" />
+                  View on Website <ExternalLink className="h-3 w-3" />
                 </Link>
                 <div className="flex items-center gap-2">
                   <Button
@@ -365,6 +367,7 @@ export default function AdminServicesPage() {
                     size="sm"
                     onClick={() => handleOpenEdit(service)}
                     className="border-slate-700 text-xs"
+                    title="Edit Service"
                   >
                     <Pencil className="h-3.5 w-3.5" />
                   </Button>
@@ -373,6 +376,7 @@ export default function AdminServicesPage() {
                     size="sm"
                     onClick={() => handleDeleteService(service)}
                     className="border-slate-700 text-xs text-red-400 hover:text-red-300 hover:border-red-700"
+                    title="Delete Service"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </Button>
@@ -384,12 +388,13 @@ export default function AdminServicesPage() {
                     }
                     className="border-slate-700 text-xs"
                   >
-                    {service.published ? "Set Draft" : "Publish"}
+                    {service.published ? "Set to Draft" : "Publish"}
                   </Button>
                 </div>
               </div>
             </div>
-          ))}
+          );
+        })}
       </div>
 
       {/* Bottom Pagination */}
@@ -402,7 +407,7 @@ export default function AdminServicesPage() {
           onPageChange={setCurrentPage}
           totalItems={totalFiltered}
           pageSize={9}
-          searchPlaceholder="Search services by title, category, overview..."
+          searchPlaceholder="Search services by name, category, description..."
         />
       )}
 
@@ -416,17 +421,15 @@ export default function AdminServicesPage() {
           }
         }}
       >
-        <DialogContent className="sm:max-w-xl bg-[#1e2438] text-white border-slate-700">
+        <DialogContent className="w-[95vw] sm:max-w-xl bg-[#1e2438] text-white border-slate-700 max-h-[90vh] overflow-y-auto p-4 sm:p-6">
           <DialogHeader>
             <DialogTitle className="text-2xl font-serif text-white">
-              {dialogMode === "edit"
-                ? "Edit Service Capability"
-                : "Add New Service Capability"}
+              {dialogMode === "edit" ? "Edit Service" : "Add New Service"}
             </DialogTitle>
             <DialogDescription className="text-slate-400">
               {dialogMode === "edit"
                 ? "Update the service details below."
-                : "Provide service details to add to the capabilities catalog."}
+                : "Fill out the service details to show on the website."}
             </DialogDescription>
           </DialogHeader>
 
@@ -434,7 +437,7 @@ export default function AdminServicesPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1">
                 <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-                  Service Title *
+                  Service Name *
                 </label>
                 <input
                   type="text"
@@ -467,7 +470,7 @@ export default function AdminServicesPage() {
 
             <div className="space-y-1">
               <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-                Overview *
+                Service Description *
               </label>
               <textarea
                 required
@@ -476,14 +479,14 @@ export default function AdminServicesPage() {
                 onChange={(e) =>
                   setFormData({ ...formData, overview: e.target.value })
                 }
-                placeholder="Describe the service capabilities..."
+                placeholder="Describe what is included in this service..."
                 className="w-full p-3 text-sm bg-slate-900 border border-slate-700 rounded text-white focus:outline-none focus:ring-2 focus:ring-[#d99a36]"
               />
             </div>
 
             <div className="space-y-1">
               <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-                Highlights (one per line)
+                Key Features (one item per line)
               </label>
               <textarea
                 rows={4}
@@ -491,7 +494,9 @@ export default function AdminServicesPage() {
                 onChange={(e) =>
                   setFormData({ ...formData, highlights: e.target.value })
                 }
-                placeholder={"Custom ductwork optimization\nVibration isolation engineering\nPressure distribution calculations"}
+                placeholder={
+                  "Ductwork fabrication and airflow design\nVibration control and noise reduction\nPipeline pressure testing and handover"
+                }
                 className="w-full p-3 text-sm bg-slate-900 border border-slate-700 rounded text-white focus:outline-none focus:ring-2 focus:ring-[#d99a36]"
               />
             </div>
@@ -499,7 +504,7 @@ export default function AdminServicesPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1">
                 <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-                  Standards
+                  Engineering Standards
                 </label>
                 <input
                   type="text"
@@ -507,14 +512,14 @@ export default function AdminServicesPage() {
                   onChange={(e) =>
                     setFormData({ ...formData, standards: e.target.value })
                   }
-                  placeholder="e.g. ASHRAE / ISHRAE / NBC"
+                  placeholder="e.g. NBC & Industry Standards"
                   className="w-full h-10 px-3 text-sm bg-slate-900 border border-slate-700 rounded text-white focus:outline-none focus:ring-2 focus:ring-[#d99a36]"
                 />
               </div>
 
               <div className="space-y-1">
                 <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-                  Sort Order
+                  Display Order
                 </label>
                 <input
                   type="number"
@@ -522,10 +527,9 @@ export default function AdminServicesPage() {
                   onChange={(e) =>
                     setFormData({
                       ...formData,
-                      sortOrder: parseInt(e.target.value, 10) || 0,
+                      sortOrder: parseInt(e.target.value) || 0,
                     })
                   }
-                  placeholder="0"
                   className="w-full h-10 px-3 text-sm bg-slate-900 border border-slate-700 rounded text-white focus:outline-none focus:ring-2 focus:ring-[#d99a36]"
                 />
               </div>
@@ -533,11 +537,11 @@ export default function AdminServicesPage() {
 
             <div className="space-y-1">
               <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-                Icon
+                Display Icon
               </label>
-              <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+              <div className="grid grid-cols-6 gap-2">
                 {iconOptions.map((iconName) => {
-                  const IconComp = iconMap[iconName];
+                  const Icon = iconMap[iconName] || Layers;
                   return (
                     <button
                       key={iconName}
@@ -545,14 +549,14 @@ export default function AdminServicesPage() {
                       onClick={() =>
                         setFormData({ ...formData, icon: iconName })
                       }
-                      className={`flex flex-col items-center gap-1.5 p-3 rounded-lg border text-xs transition-all ${
+                      className={`p-3 rounded-lg border flex flex-col items-center justify-center gap-1 transition-colors ${
                         formData.icon === iconName
                           ? "border-[#d99a36] bg-[#d99a36]/10 text-[#d99a36]"
-                          : "border-slate-700 text-slate-400 hover:border-slate-600 hover:text-slate-300"
+                          : "border-slate-700 hover:border-slate-500 text-slate-400"
                       }`}
                     >
-                      <IconComp className="h-5 w-5" />
-                      <span className="text-[10px] font-mono">{iconName}</span>
+                      <Icon className="h-5 w-5" />
+                      <span className="text-[10px]">{iconName}</span>
                     </button>
                   );
                 })}
@@ -571,14 +575,14 @@ export default function AdminServicesPage() {
               >
                 Cancel
               </Button>
-              <Button type="submit" disabled={isSubmitting} variant="amber">
+              <Button
+                type="submit"
+                disabled={isSubmitting}
+                variant="amber"
+              >
                 {isSubmitting
-                  ? dialogMode === "edit"
-                    ? "Updating..."
-                    : "Creating..."
-                  : dialogMode === "edit"
-                    ? "Update Service"
-                    : "Save Service"}
+                  ? (dialogMode === "edit" ? "Updating..." : "Saving...")
+                  : (dialogMode === "edit" ? "Update Service" : "Save Service")}
               </Button>
             </DialogFooter>
           </form>

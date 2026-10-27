@@ -19,12 +19,35 @@ export interface CreateServiceInput {
  */
 export async function getServicesAction(): Promise<ActionResult<ServiceItem[]>> {
   try {
-    const services = store.getServices();
+    const services = await store.getServices();
     return { success: true, data: services };
   } catch (err: unknown) {
     return {
       success: false,
       error: err instanceof Error ? err.message : "Failed to load services.",
+    };
+  }
+}
+
+/**
+ * Server Action: Fetch single service by slug
+ */
+export async function getServiceBySlugAction(
+  slug: string
+): Promise<ActionResult<ServiceItem>> {
+  try {
+    if (!slug) {
+      return { success: false, error: "Service slug is required." };
+    }
+    const service = await store.getServiceBySlug(slug);
+    if (!service) {
+      return { success: false, error: "Service not found." };
+    }
+    return { success: true, data: service };
+  } catch (err: unknown) {
+    return {
+      success: false,
+      error: err instanceof Error ? err.message : "Failed to load service details.",
     };
   }
 }
@@ -62,7 +85,7 @@ export async function createServiceAction(
       published: true,
     };
 
-    store.addService(newService);
+    const created = await store.addService(newService);
 
     revalidatePath("/");
     revalidatePath("/services");
@@ -70,7 +93,7 @@ export async function createServiceAction(
     revalidatePath("/admin");
     revalidatePath("/admin/services");
 
-    return { success: true, data: newService };
+    return { success: true, data: created };
   } catch (err: unknown) {
     return {
       success: false,
@@ -91,7 +114,7 @@ export async function updateServiceAction(
       return { success: false, error: "Service slug is required." };
     }
 
-    const existing = store.getServiceBySlug(slug);
+    const existing = await store.getServiceBySlug(slug);
     if (!existing) {
       return { success: false, error: "Service not found." };
     }
@@ -105,7 +128,7 @@ export async function updateServiceAction(
     if (input.icon !== undefined) updates.icon = input.icon;
     if (input.sortOrder !== undefined) updates.sortOrder = input.sortOrder;
 
-    const updated = store.updateService(slug, updates);
+    const updated = await store.updateService(slug, updates);
     if (!updated) {
       return { success: false, error: "Failed to update service." };
     }
@@ -136,12 +159,12 @@ export async function deleteServiceAction(
       return { success: false, error: "Service slug is required." };
     }
 
-    const existing = store.getServiceBySlug(slug);
+    const existing = await store.getServiceBySlug(slug);
     if (!existing) {
       return { success: false, error: "Service not found." };
     }
 
-    const deleted = store.deleteService(slug);
+    const deleted = await store.deleteService(slug);
     if (!deleted) {
       return { success: false, error: "Failed to delete service." };
     }
@@ -169,12 +192,12 @@ export async function toggleServicePublishedAction(
   published: boolean
 ): Promise<ActionResult<{ slug: string; published: boolean }>> {
   try {
-    const service = store.getServiceBySlug(slug);
+    const service = await store.getServiceBySlug(slug);
     if (!service) {
       return { success: false, error: "Service not found." };
     }
 
-    store.updateService(slug, { published });
+    await store.updateService(slug, { published });
 
     revalidatePath("/");
     revalidatePath("/services");

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { store, HeroSlideItem } from "@/lib/store";
+import { deleteFromSupabaseStorage } from "@/lib/supabase";
 import { ActionResult } from "@/actions/inquiries";
 
 export interface CreateHeroSlideInput {
@@ -22,7 +23,7 @@ export interface CreateHeroSlideInput {
 
 export async function getHeroSlidesAction(): Promise<ActionResult<HeroSlideItem[]>> {
   try {
-    const slides = store.getHeroSlides();
+    const slides = await store.getHeroSlides();
     return { success: true, data: slides };
   } catch (err: unknown) {
     return {
@@ -48,7 +49,7 @@ export async function createHeroSlideAction(
     if (!dwg || !metric1Label || !metric1Val || !metric2Label || !metric2Val || !badge) {
       return {
         success: false,
-        error: "DWG reference, metrics, and badge are required.",
+        error: "Project reference, metrics, and badge are required.",
       };
     }
 
@@ -69,13 +70,13 @@ export async function createHeroSlideAction(
       published: true,
     };
 
-    store.addHeroSlide(newSlide);
+    const saved = await store.addHeroSlide(newSlide);
 
     revalidatePath("/");
     revalidatePath("/admin");
     revalidatePath("/admin/hero");
 
-    return { success: true, data: newSlide };
+    return { success: true, data: saved };
   } catch (err: unknown) {
     return {
       success: false,
@@ -93,12 +94,24 @@ export async function updateHeroSlideAction(
       return { success: false, error: "Slide ID is required." };
     }
 
-    const existing = store.getHeroSlideById(id);
+    const existing = await store.getHeroSlideById(id);
     if (!existing) {
       return { success: false, error: "Hero slide not found." };
     }
 
-    const updated = store.updateHeroSlide(id, input);
+    if (
+      input.image &&
+      input.image !== existing.image &&
+      (existing.image.includes("supabase") || existing.image.includes("storage/v1"))
+    ) {
+      try {
+        await deleteFromSupabaseStorage(existing.image);
+      } catch (err) {
+        console.warn("Storage deletion error for replaced slide image:", err);
+      }
+    }
+
+    const updated = await store.updateHeroSlide(id, input);
     if (!updated) {
       return { success: false, error: "Failed to update hero slide." };
     }
@@ -124,12 +137,23 @@ export async function deleteHeroSlideAction(
       return { success: false, error: "Slide ID is required." };
     }
 
-    const existing = store.getHeroSlideById(id);
+    const existing = await store.getHeroSlideById(id);
     if (!existing) {
       return { success: false, error: "Hero slide not found." };
     }
 
-    const deleted = store.deleteHeroSlide(id);
+    if (
+      existing.image &&
+      (existing.image.includes("supabase") || existing.image.includes("storage/v1"))
+    ) {
+      try {
+        await deleteFromSupabaseStorage(existing.image);
+      } catch (err) {
+        console.warn("Storage deletion error for deleted slide image:", err);
+      }
+    }
+
+    const deleted = await store.deleteHeroSlide(id);
     if (!deleted) {
       return { success: false, error: "Failed to delete hero slide." };
     }
@@ -152,12 +176,12 @@ export async function toggleHeroSlidePublishedAction(
   published: boolean
 ): Promise<ActionResult<{ id: string; published: boolean }>> {
   try {
-    const slide = store.getHeroSlideById(id);
+    const slide = await store.getHeroSlideById(id);
     if (!slide) {
       return { success: false, error: "Hero slide not found." };
     }
 
-    store.updateHeroSlide(id, { published });
+    await store.updateHeroSlide(id, { published });
 
     revalidatePath("/");
     revalidatePath("/admin");

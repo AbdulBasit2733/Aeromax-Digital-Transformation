@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { HeroSlideItem } from "@/lib/store";
 import { useFeedback } from "@/context/feedback-context";
+import { compressImageFile } from "@/lib/image-compressor";
 import {
   getHeroSlidesAction,
   createHeroSlideAction,
@@ -144,8 +145,9 @@ export default function AdminHeroPage() {
 
     try {
       setUploadingImage(true);
+      const optimizedFile = await compressImageFile(file);
       const fd = new FormData();
-      fd.append("file", file);
+      fd.append("file", optimizedFile);
       const res = await uploadProjectMediaAction(fd);
 
       if (!res.success || !res.data) {
@@ -326,6 +328,8 @@ export default function AdminHeroPage() {
                 src={slide.image || "/aeromax-hero.png"}
                 alt={slide.title}
                 fill
+                unoptimized
+                sizes="(max-width: 640px) 100vw, 256px"
                 className="object-cover"
               />
               <div className="absolute top-3 left-3">
@@ -388,7 +392,7 @@ export default function AdminHeroPage() {
                   <p className="text-xs text-[#d99a36] font-semibold">{slide.metric2Val}</p>
                 </div>
                 <div className="space-y-0.5">
-                  <span className="text-[10px] font-mono text-slate-500 uppercase">DWG Ref</span>
+                  <span className="text-[10px] font-mono text-slate-500 uppercase">Project Tag</span>
                   <p className="text-xs text-slate-300 font-mono">{slide.dwg}</p>
                 </div>
                 <div className="space-y-0.5">
@@ -422,7 +426,7 @@ export default function AdminHeroPage() {
       )}
 
       <Dialog open={dialogMode !== null} onOpenChange={(open) => { if (!open) { setDialogMode(null); setEditingId(null); } }}>
-        <DialogContent className="sm:max-w-2xl bg-[#1e2438] text-white border-slate-700 max-h-[90vh] overflow-y-auto">
+        <DialogContent className="w-[95vw] sm:max-w-2xl bg-[#1e2438] text-white border-slate-700 max-h-[90vh] overflow-y-auto p-4 sm:p-6">
           <DialogHeader>
             <DialogTitle className="text-2xl font-serif text-white">
               {dialogMode === "edit" ? "Edit Hero Slide" : "Add New Hero Slide"}
@@ -453,14 +457,14 @@ export default function AdminHeroPage() {
 
               <div className="space-y-1">
                 <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-                  DWG Reference *
+                  Project Reference / Tag *
                 </label>
                 <input
                   type="text"
                   required
                   value={formData.dwg}
                   onChange={(e) => setFormData({ ...formData, dwg: e.target.value })}
-                  placeholder="e.g. DWG // AMX-VRF-110HP"
+                  placeholder="e.g. Featured Project"
                   className="w-full h-10 px-3 text-sm bg-slate-900 border border-slate-700 rounded text-white focus:outline-none focus:ring-2 focus:ring-[#d99a36]"
                 />
               </div>
@@ -590,7 +594,7 @@ export default function AdminHeroPage() {
                   required
                   value={formData.metric2Val}
                   onChange={(e) => setFormData({ ...formData, metric2Val: e.target.value })}
-                  placeholder="e.g. 450 PSI • Nitrogen Held"
+                  placeholder="e.g. Leak-Proof Tested"
                   className="w-full h-10 px-3 text-sm bg-slate-900 border border-slate-700 rounded text-white focus:outline-none focus:ring-2 focus:ring-[#d99a36]"
                 />
               </div>
@@ -610,26 +614,60 @@ export default function AdminHeroPage() {
               />
             </div>
 
-            <div className="space-y-1">
+            <div className="space-y-2">
               <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-                Slide Image (Supabase Storage)
+                Slide Image
               </label>
-              <div className="flex items-center gap-3">
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp,image/svg+xml"
-                  onChange={handleFileUpload}
-                  disabled={uploadingImage}
-                  className="text-xs text-slate-400 file:mr-3 file:py-2 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-slate-800 file:text-[#d99a36] hover:file:bg-slate-700 cursor-pointer"
-                />
-                {uploadingImage && (
-                  <span className="text-xs text-[#d99a36] animate-pulse flex items-center gap-1">
-                    <Upload className="h-3.5 w-3.5" /> Uploading to Supabase...
-                  </span>
-                )}
-              </div>
-              {formData.image && formData.image !== "/aeromax-hero.png" && (
-                <p className="text-[10px] text-emerald-400 truncate">Stored at: {formData.image}</p>
+
+              {formData.image ? (
+                <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 p-3 bg-slate-900 border border-slate-800 rounded-xl">
+                  <div className="relative h-24 w-36 rounded-lg overflow-hidden border border-slate-700 bg-slate-950 shrink-0">
+                    <Image
+                      src={formData.image}
+                      alt="Slide preview"
+                      fill
+                      unoptimized
+                      className="object-cover"
+                      sizes="144px"
+                    />
+                  </div>
+                  <div className="flex-1 min-w-0 space-y-2">
+                    <p className="text-xs text-slate-300 truncate font-mono">
+                      {formData.image}
+                    </p>
+                    <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-[#d99a36] font-semibold cursor-pointer transition-colors">
+                      <Upload className="h-3.5 w-3.5" />
+                      <span>Replace Photo</span>
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        onChange={handleFileUpload}
+                        disabled={uploadingImage}
+                        className="hidden"
+                      />
+                    </label>
+                  </div>
+                </div>
+              ) : (
+                <label className="flex flex-col items-center justify-center gap-2 p-6 border-2 border-dashed border-slate-700 rounded-lg cursor-pointer hover:border-[#d99a36]/50 transition-colors">
+                  <Upload className="h-6 w-6 text-slate-500" />
+                  <span className="text-xs text-slate-400">Click to upload slide photo</span>
+                  <span className="text-[10px] text-slate-500">JPG, PNG, WebP — automatically optimized</span>
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={handleFileUpload}
+                    disabled={uploadingImage}
+                    className="hidden"
+                  />
+                </label>
+              )}
+
+              {uploadingImage && (
+                <div className="flex items-center gap-2 p-2 bg-slate-900/50 rounded-lg text-xs text-[#d99a36] animate-pulse">
+                  <Upload className="h-3.5 w-3.5" />
+                  <span>Optimizing & uploading slide image...</span>
+                </div>
               )}
             </div>
 

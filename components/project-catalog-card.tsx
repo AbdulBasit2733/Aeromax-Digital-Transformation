@@ -45,11 +45,12 @@ export function ProjectCatalogCard({ project, index }: ProjectCardProps) {
             src={project.image || "/aeromax-hero.png"}
             alt={project.title}
             fill
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             className="object-cover group-hover:scale-105 transition-transform duration-500"
           />
 
           <div className="absolute top-4 left-4 bg-[#131726]/85 backdrop-blur-sm border border-slate-700/80 px-2.5 py-1 rounded text-[10px] font-mono uppercase tracking-wider text-[#d99a36]">
-            DWG // AMX-PRJ-0{index + 1}
+            Project #{index + 1}
           </div>
 
           <div className="absolute top-4 right-4">

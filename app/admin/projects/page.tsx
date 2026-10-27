@@ -3,10 +3,17 @@
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { store, ProjectItem, ProjectImage } from "@/lib/store";
+import { ProjectItem, ProjectImage } from "@/lib/store";
 import { useFeedback } from "@/context/feedback-context";
-import { getProjectsAction, createProjectAction, updateProjectAction, deleteProjectAction, toggleProjectPublishedAction } from "@/actions/projects";
-import { uploadProjectMediaAction, deleteStorageFileAction } from "@/actions/upload";
+import { compressImageFile } from "@/lib/image-compressor";
+import {
+  getProjectsAction,
+  createProjectAction,
+  updateProjectAction,
+  deleteProjectAction,
+  toggleProjectPublishedAction,
+} from "@/actions/projects";
+import { uploadProjectMediaAction } from "@/actions/upload";
 import { usePaginatedSearch } from "@/hooks/use-paginated-search";
 import { SearchPagination } from "@/components/admin/search-pagination";
 import {
@@ -20,7 +27,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Camera,
-  X,
+  CheckCircle2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -73,8 +80,8 @@ export default function AdminProjectsPage() {
       if (res.success && res.data) {
         setProjects(res.data);
       }
-    } catch {
-      setProjects(store.getProjects());
+    } catch (err) {
+      console.error("Failed to fetch projects:", err);
     }
   };
 
@@ -96,7 +103,10 @@ export default function AdminProjectsPage() {
 
     const remaining = MAX_IMAGES - formImages.length;
     if (remaining <= 0) {
-      showError({ title: "Limit Reached", message: `Maximum ${MAX_IMAGES} images per project.` });
+      showError({
+        title: "Limit Reached",
+        message: `You can upload up to ${MAX_IMAGES} photos per project.`,
+      });
       return;
     }
 
@@ -106,8 +116,9 @@ export default function AdminProjectsPage() {
     try {
       const results = await Promise.all(
         filesToUpload.map(async (file) => {
+          const optimizedFile = await compressImageFile(file);
           const fd = new FormData();
-          fd.append("file", file);
+          fd.append("file", optimizedFile);
           return uploadProjectMediaAction(fd);
         })
       );
@@ -122,7 +133,7 @@ export default function AdminProjectsPage() {
             id: `img-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
             url: res.data.url,
             order: nextOrder,
-            isPrimary: formImages.length === 0 && newImages.length === 0,
+            isPrimary: false,
           });
         } else {
           errorCount++;
@@ -130,36 +141,50 @@ export default function AdminProjectsPage() {
       });
 
       if (newImages.length > 0) {
-        setFormImages((prev) => [...prev, ...newImages]);
+        setFormImages((prev) => {
+          const merged = [...prev, ...newImages];
+          const hasPrimary = merged.some((i) => i.isPrimary);
+          if (!hasPrimary && merged.length > 0) {
+            merged[0].isPrimary = true;
+          }
+          return merged;
+        });
+
         showSuccess({
-          title: "Images Uploaded",
-          message: `${newImages.length} image${newImages.length > 1 ? "s" : ""} uploaded.${errorCount > 0 ? ` ${errorCount} failed.` : ""}`,
+          title: "Photos Uploaded",
+          message: `${newImages.length} photo${newImages.length > 1 ? "s" : ""} uploaded successfully.${
+            errorCount > 0 ? ` ${errorCount} photo failed.` : ""
+          }`,
         });
       } else if (errorCount > 0) {
-        showError({ title: "Upload Failed", message: "Could not upload images to Supabase Storage." });
+        showError({
+          title: "Upload Failed",
+          message: "Could not upload photos. Please check file formats and try again.",
+        });
       }
     } catch (err: unknown) {
-      showError({ title: "Upload Error", message: "Failed to upload files.", details: String(err) });
+      showError({
+        title: "Upload Error",
+        message: "Failed to upload files. Please try again.",
+        details: String(err),
+      });
     } finally {
       setUploadingImage(false);
       e.target.value = "";
     }
   };
 
-  const handleRemoveImage = async (imageId: string) => {
-    const img = formImages.find((i) => i.id === imageId);
-    if (!img) return;
-
-    if (img.url.includes("supabase") || img.url.includes("storage/v1")) {
-      await deleteStorageFileAction(img.url);
-    }
-
-    const remaining = formImages.filter((i) => i.id !== imageId);
-    if (img.isPrimary && remaining.length > 0) {
-      remaining[0] = { ...remaining[0], isPrimary: true };
-    }
-    remaining.forEach((item, idx) => { item.order = idx; });
-    setFormImages(remaining);
+  const handleRemoveImage = (imageId: string) => {
+    setFormImages((prev) => {
+      const remaining = prev.filter((i) => i.id !== imageId);
+      if (remaining.length > 0) {
+        const hasPrimary = remaining.some((i) => i.isPrimary);
+        if (!hasPrimary) {
+          remaining[0] = { ...remaining[0], isPrimary: true };
+        }
+      }
+      return remaining.map((item, idx) => ({ ...item, order: idx }));
+    });
   };
 
   const handleSetPrimary = (imageId: string) => {
@@ -176,8 +201,7 @@ export default function AdminProjectsPage() {
       const swapIdx = direction === "left" ? idx - 1 : idx + 1;
       if (swapIdx < 0 || swapIdx >= arr.length) return prev;
       [arr[idx], arr[swapIdx]] = [arr[swapIdx], arr[idx]];
-      arr.forEach((item, i) => { item.order = i; });
-      return arr;
+      return arr.map((item, i) => ({ ...item, order: i }));
     });
   };
 
@@ -210,11 +234,18 @@ export default function AdminProjectsPage() {
       outcome: project.outcome,
       image: project.image,
     });
-    setFormImages(
+
+    const projectImages =
       project.images && project.images.length > 0
         ? [...project.images].sort((a, b) => a.order - b.order)
-        : [{ id: "legacy-0", url: project.image, order: 0, isPrimary: true }]
-    );
+        : [{ id: "legacy-0", url: project.image || "/aeromax-hero.png", order: 0, isPrimary: true }];
+
+    const hasPrimary = projectImages.some((i) => i.isPrimary);
+    if (!hasPrimary && projectImages.length > 0) {
+      projectImages[0].isPrimary = true;
+    }
+
+    setFormImages(projectImages);
     setEditingSlug(project.slug);
     setDialogMode("edit");
   };
@@ -223,13 +254,22 @@ export default function AdminProjectsPage() {
     e.preventDefault();
     setIsSubmitting(true);
 
-    const primaryImg = formImages.find((i) => i.isPrimary) ?? formImages[0];
-    const coverUrl = primaryImg?.url ?? formData.image;
+    const normalizedImages = formImages.map((img, idx) => ({
+      ...img,
+      order: idx,
+    }));
+
+    const primaryImg = normalizedImages.find((i) => i.isPrimary) ?? normalizedImages[0];
+    const coverUrl = primaryImg?.url ?? formData.image ?? "/aeromax-hero.png";
+
+    if (normalizedImages.length > 0 && !normalizedImages.some((i) => i.isPrimary)) {
+      normalizedImages[0].isPrimary = true;
+    }
 
     const payload = {
       ...formData,
       image: coverUrl,
-      images: formImages,
+      images: normalizedImages,
     };
 
     try {
@@ -238,13 +278,13 @@ export default function AdminProjectsPage() {
 
         if (!res.success || !res.data) {
           showError({
-            title: "Failed to Update Project",
-            message: res.error || "Could not update the engineering project entry.",
+            title: "Update Failed",
+            message: res.error || "Could not update the project details.",
           });
         } else {
           showSuccess({
             title: "Project Updated",
-            message: `"${res.data.title}" has been successfully updated.`,
+            message: `"${res.data.title}" has been updated successfully.`,
           });
           setDialogMode(null);
           setEditingSlug(null);
@@ -257,12 +297,12 @@ export default function AdminProjectsPage() {
         if (!res.success || !res.data) {
           showError({
             title: "Failed to Add Project",
-            message: res.error || "Could not save the engineering project entry.",
+            message: res.error || "Could not save the new project.",
           });
         } else {
           showSuccess({
-            title: "Project Cataloged",
-            message: `"${res.data.title}" has been successfully added to the portfolio.`,
+            title: "Project Added",
+            message: `"${res.data.title}" has been added to the project portfolio.`,
           });
           setDialogMode(null);
           resetFormData();
@@ -271,8 +311,11 @@ export default function AdminProjectsPage() {
       }
     } catch (err: unknown) {
       showError({
-        title: "Action Exception",
-        message: dialogMode === "edit" ? "Failed to execute update project action." : "Failed to execute create project action.",
+        title: "Action Error",
+        message:
+          dialogMode === "edit"
+            ? "Failed to update project. Please try again."
+            : "Failed to save project. Please try again.",
         details: String(err),
       });
     } finally {
@@ -283,7 +326,9 @@ export default function AdminProjectsPage() {
   const handleDeleteProject = (project: ProjectItem) => {
     showConfirm({
       title: "Delete Project",
-      message: `Are you sure you want to delete "${project.title}"? This action cannot be undone.`,
+      message: `Are you sure you want to delete "${project.title}"? This cannot be undone.`,
+      confirmLabel: "Delete Project",
+      cancelLabel: "Cancel",
       onConfirm: async () => {
         try {
           const res = await deleteProjectAction(project.slug);
@@ -291,7 +336,7 @@ export default function AdminProjectsPage() {
           if (res.success) {
             showSuccess({
               title: "Project Deleted",
-              message: `"${project.title}" has been removed from the portfolio.`,
+              message: `"${project.title}" has been removed from the website.`,
             });
             await fetchProjects();
           } else {
@@ -317,19 +362,19 @@ export default function AdminProjectsPage() {
 
       if (res.success) {
         showSuccess({
-          title: "Visibility Updated",
-          message: `Project visibility changed to ${!currentPublished ? "Published" : "Draft"}.`,
+          title: "Status Updated",
+          message: `Project is now ${!currentPublished ? "Published (Visible on Website)" : "Draft (Hidden)"}.`,
         });
         await fetchProjects();
       } else {
         showError({
           title: "Update Failed",
-          message: res.error || "Failed to update project visibility.",
+          message: res.error || "Failed to change project visibility.",
         });
       }
     } catch (err: unknown) {
       showError({
-        title: "Toggle Error",
+        title: "Status Error",
         message: "Failed to update project visibility.",
         details: String(err),
       });
@@ -342,10 +387,10 @@ export default function AdminProjectsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-800">
         <div>
           <span className="text-xs uppercase font-mono tracking-widest text-[#d99a36] font-semibold">
-            Portfolio Management
+            Project Management
           </span>
           <h1 className="text-3xl font-serif text-white mt-1">
-            Engineering Projects Catalog
+            Projects List
           </h1>
         </div>
 
@@ -354,7 +399,7 @@ export default function AdminProjectsPage() {
           onClick={handleOpenCreate}
           className="flex items-center gap-2"
         >
-          <Plus className="h-4 w-4" /> Add Engineering Project
+          <Plus className="h-4 w-4" /> Add New Project
         </Button>
       </div>
 
@@ -367,7 +412,7 @@ export default function AdminProjectsPage() {
         onPageChange={setCurrentPage}
         totalItems={totalFiltered}
         pageSize={9}
-        searchPlaceholder="Search projects by title, type, location..."
+        searchPlaceholder="Search projects by name, system type, location..."
       />
 
       {/* Projects Grid */}
@@ -383,12 +428,14 @@ export default function AdminProjectsPage() {
                   src={project.image || "/aeromax-hero.png"}
                   alt={project.title}
                   fill
+                  unoptimized
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                   className="object-cover"
                 />
                 <div className="absolute top-3 left-3">
                   {(project.images?.length ?? 0) > 0 && (
                     <span className="bg-[#131726]/85 backdrop-blur-sm border border-slate-700/80 px-2 py-1 rounded-full text-[10px] font-mono text-[#d99a36] flex items-center gap-1">
-                      <Camera className="h-3 w-3" /> {project.images!.length}
+                      <Camera className="h-3 w-3" /> {project.images!.length} Photos
                     </span>
                   )}
                 </div>
@@ -422,7 +469,7 @@ export default function AdminProjectsPage() {
                 target="_blank"
                 className="text-xs text-slate-400 hover:text-white flex items-center gap-1"
               >
-                View Live <ExternalLink className="h-3 w-3" />
+                View on Website <ExternalLink className="h-3 w-3" />
               </Link>
               <div className="flex items-center gap-2">
                 <Button
@@ -430,6 +477,7 @@ export default function AdminProjectsPage() {
                   size="sm"
                   onClick={() => handleOpenEdit(project)}
                   className="border-slate-700 text-xs"
+                  title="Edit Project"
                 >
                   <Pencil className="h-3.5 w-3.5" />
                 </Button>
@@ -438,6 +486,7 @@ export default function AdminProjectsPage() {
                   size="sm"
                   onClick={() => handleDeleteProject(project)}
                   className="border-slate-700 text-xs text-red-400 hover:text-red-300 hover:border-red-700"
+                  title="Delete Project"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </Button>
@@ -447,7 +496,7 @@ export default function AdminProjectsPage() {
                   onClick={() => handleTogglePublished(project.slug, project.published)}
                   className="border-slate-700 text-xs"
                 >
-                  {project.published ? "Set Draft" : "Publish"}
+                  {project.published ? "Set to Draft" : "Publish"}
                 </Button>
               </div>
             </div>
@@ -465,21 +514,29 @@ export default function AdminProjectsPage() {
           onPageChange={setCurrentPage}
           totalItems={totalFiltered}
           pageSize={9}
-          searchPlaceholder="Search projects by title, type, location..."
+          searchPlaceholder="Search projects by name, system type, location..."
         />
       )}
 
       {/* Add / Edit Project Dialog */}
-      <Dialog open={dialogMode !== null} onOpenChange={(open) => { if (!open) { setDialogMode(null); setEditingSlug(null); } }}>
-        <DialogContent className="sm:max-w-2xl bg-[#1e2438] text-white border-slate-700 max-h-[90vh] overflow-y-auto">
+      <Dialog
+        open={dialogMode !== null}
+        onOpenChange={(open) => {
+          if (!open) {
+            setDialogMode(null);
+            setEditingSlug(null);
+          }
+        }}
+      >
+        <DialogContent className="w-[95vw] sm:max-w-2xl bg-[#1e2438] text-white border-slate-700 max-h-[90vh] overflow-y-auto p-4 sm:p-6">
           <DialogHeader>
             <DialogTitle className="text-2xl font-serif text-white">
-              {dialogMode === "edit" ? "Edit Engineering Project" : "Add New Engineering Project"}
+              {dialogMode === "edit" ? "Edit Project Details" : "Add New Project"}
             </DialogTitle>
             <DialogDescription className="text-slate-400">
               {dialogMode === "edit"
-                ? "Update the project details and manage images below."
-                : "Provide project credentials and upload images to showcase on the public website."}
+                ? "Update the project information and photo gallery below."
+                : "Fill out the project details and upload photos to show on the website."}
             </DialogDescription>
           </DialogHeader>
 
@@ -487,28 +544,28 @@ export default function AdminProjectsPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1">
                 <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-                  Project Title *
+                  Project Name *
                 </label>
                 <input
                   type="text"
                   required
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                  placeholder="e.g. Endurance Technologies"
+                  placeholder="e.g. Endurance Technologies Plant"
                   className="w-full h-10 px-3 text-sm bg-slate-900 border border-slate-700 rounded text-white focus:outline-none focus:ring-2 focus:ring-[#d99a36]"
                 />
               </div>
 
               <div className="space-y-1">
                 <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-                  HVAC / System Type *
+                  System / HVAC Type *
                 </label>
                 <input
                   type="text"
                   required
                   value={formData.type}
                   onChange={(e) => setFormData({ ...formData, type: e.target.value })}
-                  placeholder="e.g. 110 HP Daikin VRV System"
+                  placeholder="e.g. 110 HP Daikin VRV Air Conditioning System"
                   className="w-full h-10 px-3 text-sm bg-slate-900 border border-slate-700 rounded text-white focus:outline-none focus:ring-2 focus:ring-[#d99a36]"
                 />
               </div>
@@ -524,14 +581,14 @@ export default function AdminProjectsPage() {
                   required
                   value={formData.location}
                   onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                  placeholder="e.g. Waluj MIDC, Aurangabad"
+                  placeholder="e.g. Waluj MIDC, Chhatrapati Sambhajinagar"
                   className="w-full h-10 px-3 text-sm bg-slate-900 border border-slate-700 rounded text-white focus:outline-none focus:ring-2 focus:ring-[#d99a36]"
                 />
               </div>
 
               <div className="space-y-1">
                 <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-                  Execution Duration
+                  Project Duration
                 </label>
                 <input
                   type="text"
@@ -552,20 +609,20 @@ export default function AdminProjectsPage() {
                 rows={3}
                 value={formData.scope}
                 onChange={(e) => setFormData({ ...formData, scope: e.target.value })}
-                placeholder="Supply, installation, piping, pressure testing, and commissioning..."
+                placeholder="Supply, ducting, copper piping, pressure testing, and final commissioning..."
                 className="w-full p-3 text-sm bg-slate-900 border border-slate-700 rounded text-white focus:outline-none focus:ring-2 focus:ring-[#d99a36]"
               />
             </div>
 
             <div className="space-y-1">
               <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-                Commissioning Outcome
+                Project Outcome / Result
               </label>
               <input
                 type="text"
                 value={formData.outcome}
                 onChange={(e) => setFormData({ ...formData, outcome: e.target.value })}
-                placeholder="Delivered within timeline ensuring seamless thermal regulation."
+                placeholder="Completed within timeline with smooth cooling and zero leakage."
                 className="w-full h-10 px-3 text-sm bg-slate-900 border border-slate-700 rounded text-white focus:outline-none focus:ring-2 focus:ring-[#d99a36]"
               />
             </div>
@@ -574,12 +631,12 @@ export default function AdminProjectsPage() {
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-                  Project Images ({formImages.length}/{MAX_IMAGES})
+                  Project Photos ({formImages.length}/{MAX_IMAGES})
                 </label>
                 {formImages.length < MAX_IMAGES && (
                   <label className="cursor-pointer inline-flex items-center gap-1.5 text-xs font-semibold text-[#d99a36] hover:text-[#f4d180] transition-colors">
                     <Upload className="h-3.5 w-3.5" />
-                    <span>{uploadingImage ? "Uploading..." : "Add Images"}</span>
+                    <span>{uploadingImage ? "Uploading..." : "Upload Photos"}</span>
                     <input
                       type="file"
                       multiple
@@ -595,8 +652,8 @@ export default function AdminProjectsPage() {
               {formImages.length === 0 && !uploadingImage && (
                 <label className="flex flex-col items-center justify-center gap-2 p-6 border-2 border-dashed border-slate-700 rounded-lg cursor-pointer hover:border-[#d99a36]/50 transition-colors">
                   <Camera className="h-8 w-8 text-slate-600" />
-                  <span className="text-xs text-slate-400">Click to upload project images</span>
-                  <span className="text-[10px] text-slate-500">JPG, PNG, WebP — Max 10MB each</span>
+                  <span className="text-xs text-slate-400">Click or tap to upload project photos</span>
+                  <span className="text-[10px] text-slate-500">JPG, PNG, WebP — Max 10MB per photo</span>
                   <input
                     type="file"
                     multiple
@@ -611,73 +668,103 @@ export default function AdminProjectsPage() {
               {uploadingImage && (
                 <div className="flex items-center gap-2 p-3 bg-slate-900/50 rounded-lg">
                   <Upload className="h-4 w-4 text-[#d99a36] animate-pulse" />
-                  <span className="text-xs text-[#d99a36]">Uploading to Supabase Storage...</span>
+                  <span className="text-xs text-[#d99a36]">Uploading photos to cloud storage...</span>
                 </div>
               )}
 
               {formImages.length > 0 && (
-                <div className="grid grid-cols-4 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
                   {formImages.map((img, idx) => (
                     <div
-                      key={img.id}
-                      className={`relative group rounded-lg overflow-hidden border-2 transition-colors ${
-                        img.isPrimary ? "border-[#d99a36]" : "border-slate-700"
+                      key={img.id || `img-${idx}`}
+                      className={`relative rounded-xl overflow-hidden border-2 bg-slate-900 transition-all flex flex-col shadow-md ${
+                        img.isPrimary
+                          ? "border-[#d99a36] shadow-[#d99a36]/10"
+                          : "border-slate-700/80 hover:border-slate-600"
                       }`}
                     >
-                      <div className="relative aspect-square">
+                      {/* Photo Preview */}
+                      <div className="relative aspect-square w-full bg-slate-950 overflow-hidden group/photo">
                         <Image
                           src={img.url}
-                          alt={`Image ${idx + 1}`}
+                          alt={`Project Photo ${idx + 1}`}
                           fill
+                          unoptimized
+                          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
                           className="object-cover"
                         />
-                      </div>
 
-                      {img.isPrimary && (
-                        <div className="absolute top-1 left-1 bg-[#d99a36] text-[#131726] px-1.5 py-0.5 rounded text-[9px] font-mono font-bold">
-                          PRIMARY
-                        </div>
-                      )}
+                        {img.isPrimary ? (
+                          <div className="absolute top-1.5 left-1.5 z-10 bg-[#d99a36] text-[#131726] px-2 py-0.5 rounded text-[9px] font-mono font-bold shadow-md flex items-center gap-1">
+                            <Star className="h-2.5 w-2.5 fill-current" />
+                            <span>MAIN PHOTO</span>
+                          </div>
+                        ) : (
+                          <span className="absolute top-1.5 left-1.5 z-10 bg-black/70 text-slate-300 px-1.5 py-0.5 rounded text-[9px] font-mono">
+                            #{idx + 1}
+                          </span>
+                        )}
 
-                      <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1">
-                        {!img.isPrimary && (
-                          <button
-                            type="button"
-                            onClick={() => handleSetPrimary(img.id)}
-                            className="p-1.5 rounded bg-slate-800/90 hover:bg-[#d99a36] text-white transition-colors"
-                            title="Set as primary"
-                          >
-                            <Star className="h-3 w-3" />
-                          </button>
-                        )}
-                        {idx > 0 && (
-                          <button
-                            type="button"
-                            onClick={() => handleMoveImage(img.id, "left")}
-                            className="p-1.5 rounded bg-slate-800/90 hover:bg-slate-700 text-white transition-colors"
-                            title="Move left"
-                          >
-                            <ArrowLeft className="h-3 w-3" />
-                          </button>
-                        )}
-                        {idx < formImages.length - 1 && (
-                          <button
-                            type="button"
-                            onClick={() => handleMoveImage(img.id, "right")}
-                            className="p-1.5 rounded bg-slate-800/90 hover:bg-slate-700 text-white transition-colors"
-                            title="Move right"
-                          >
-                            <ArrowRight className="h-3 w-3" />
-                          </button>
-                        )}
+                        {/* Delete Button on Top Right of Image */}
                         <button
                           type="button"
-                          onClick={() => handleRemoveImage(img.id)}
-                          className="p-1.5 rounded bg-slate-800/90 hover:bg-red-600 text-white transition-colors"
-                          title="Remove image"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleRemoveImage(img.id);
+                          }}
+                          className="absolute top-1.5 right-1.5 z-10 h-7 w-7 sm:h-8 sm:w-8 rounded-full bg-red-600/90 hover:bg-red-600 text-white flex items-center justify-center shadow-lg active:scale-90 transition-all cursor-pointer"
+                          title="Delete photo"
+                          aria-label="Delete photo"
                         >
-                          <X className="h-3 w-3" />
+                          <Trash2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                         </button>
+                      </div>
+
+                      {/* Action Toolbar */}
+                      <div className="p-1.5 bg-slate-900 border-t border-slate-800 flex items-center justify-between gap-1">
+                        <div>
+                          {!img.isPrimary ? (
+                            <button
+                              type="button"
+                              onClick={() => handleSetPrimary(img.id)}
+                              className="h-7 sm:h-8 px-2 rounded bg-slate-800 hover:bg-[#d99a36] hover:text-[#131726] text-slate-300 text-[10px] font-semibold transition-colors flex items-center gap-1 cursor-pointer"
+                              title="Set as Main Photo"
+                              aria-label="Set as Main Photo"
+                            >
+                              <Star className="h-3 w-3 text-[#d99a36]" />
+                              <span className="text-[10px]">Set Main</span>
+                            </button>
+                          ) : (
+                            <span className="text-[10px] font-mono text-[#d99a36] font-semibold px-1.5 flex items-center gap-1">
+                              <CheckCircle2 className="h-3 w-3" /> Cover
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="flex items-center gap-1">
+                          {idx > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => handleMoveImage(img.id, "left")}
+                              className="h-7 w-7 sm:h-8 sm:w-8 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                              title="Move photo left"
+                              aria-label="Move photo left"
+                            >
+                              <ArrowLeft className="h-3.5 w-3.5" />
+                            </button>
+                          )}
+                          {idx < formImages.length - 1 && (
+                            <button
+                              type="button"
+                              onClick={() => handleMoveImage(img.id, "right")}
+                              className="h-7 w-7 sm:h-8 sm:w-8 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                              title="Move photo right"
+                              aria-label="Move photo right"
+                            >
+                              <ArrowRight className="h-3.5 w-3.5" />
+                            </button>
+                          )}
+                        </div>
                       </div>
                     </div>
                   ))}
@@ -689,7 +776,10 @@ export default function AdminProjectsPage() {
               <Button
                 type="button"
                 variant="outline"
-                onClick={() => { setDialogMode(null); setEditingSlug(null); }}
+                onClick={() => {
+                  setDialogMode(null);
+                  setEditingSlug(null);
+                }}
                 className="border-slate-700 text-slate-300"
               >
                 Cancel
@@ -700,7 +790,7 @@ export default function AdminProjectsPage() {
                 variant="amber"
               >
                 {isSubmitting
-                  ? (dialogMode === "edit" ? "Updating..." : "Creating...")
+                  ? (dialogMode === "edit" ? "Updating..." : "Saving...")
                   : (dialogMode === "edit" ? "Update Project" : "Save Project")}
               </Button>
             </DialogFooter>
