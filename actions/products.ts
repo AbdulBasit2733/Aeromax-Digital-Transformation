@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { store, ProductItem, ProductImage } from "@/lib/store";
 import { deleteMultipleFromSupabaseStorage } from "@/lib/supabase";
 import { ActionResult } from "@/actions/inquiries";
+import { assertAdminSession } from "@/lib/auth-guard";
 
 export interface CreateProductInput {
   title: string;
@@ -62,6 +63,7 @@ export async function createProductAction(
   input: CreateProductInput
 ): Promise<ActionResult<ProductItem>> {
   try {
+    await assertAdminSession();
     const { title, category, brand, capacity, warranty, description, keyFeatures, image, images } = input;
 
     if (!title || !category || !brand) {
@@ -127,6 +129,7 @@ export async function updateProductAction(
   input: Partial<CreateProductInput>
 ): Promise<ActionResult<ProductItem>> {
   try {
+    await assertAdminSession();
     if (!slug) {
       return { success: false, error: "Product slug is required." };
     }
@@ -191,6 +194,7 @@ export async function deleteProductAction(
   slug: string
 ): Promise<ActionResult<{ deleted: boolean }>> {
   try {
+    await assertAdminSession();
     if (!slug) {
       return { success: false, error: "Product slug is required." };
     }
@@ -237,6 +241,7 @@ export async function toggleProductPublishedAction(
   slug: string
 ): Promise<ActionResult<ProductItem>> {
   try {
+    await assertAdminSession();
     if (!slug) {
       return { success: false, error: "Product slug is required." };
     }

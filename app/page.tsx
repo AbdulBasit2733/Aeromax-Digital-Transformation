@@ -72,6 +72,7 @@ export default function Home() {
     phone: "",
     service: "HVAC",
     message: "",
+    website_hp: "",
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -150,7 +151,8 @@ export default function Home() {
           email: "",
           phone: "",
           service: "HVAC",
-          message: "",
+    message: "",
+    website_hp: "",
         });
       }
     } catch (err: unknown) {
@@ -952,6 +954,19 @@ export default function Home() {
                 </div>
 
                 <form onSubmit={handleSubmit} className="space-y-4">
+                  {/* Anti-spam Bot Honeypot */}
+                  <div className="hidden" aria-hidden="true" style={{ display: "none" }}>
+                    <label htmlFor="website_hp">Leave this field empty</label>
+                    <input
+                      id="website_hp"
+                      name="website_hp"
+                      type="text"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      value={formData.website_hp}
+                      onChange={(e) => setFormData({ ...formData, website_hp: e.target.value })}
+                    />
+                  </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
                       <label className="text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-700">

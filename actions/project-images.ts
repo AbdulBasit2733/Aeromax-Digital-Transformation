@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { uploadToSupabaseStorage, deleteFromSupabaseStorage } from "@/lib/supabase";
 import { ActionResult } from "@/actions/inquiries";
+import { assertAdminSession } from "@/lib/auth-guard";
 
 interface ProjectImageData {
   id: string;
@@ -20,6 +21,7 @@ export async function uploadProjectImageAction(
   formData: FormData
 ): Promise<ActionResult<ProjectImageData>> {
   try {
+    await assertAdminSession();
     const file = formData.get("file") as File | null;
     if (!file) {
       return { success: false, error: "No file provided" };
@@ -119,6 +121,7 @@ export async function deleteProjectImageAction(
   imageId: string
 ): Promise<ActionResult<{ deleted: boolean }>> {
   try {
+    await assertAdminSession();
     const image = await prisma.projectImage.findUnique({
       where: { id: imageId },
       include: { project: true },
@@ -177,6 +180,7 @@ export async function setProjectImagePrimaryAction(
   imageId: string
 ): Promise<ActionResult<ProjectImageData>> {
   try {
+    await assertAdminSession();
     const image = await prisma.projectImage.findUnique({
       where: { id: imageId },
       include: { project: true },
@@ -231,6 +235,7 @@ export async function reorderProjectImagesAction(
   imageIds: string[]
 ): Promise<ActionResult<ProjectImageData[]>> {
   try {
+    await assertAdminSession();
     const project = await prisma.project.findUnique({
       where: { slug: projectSlug },
     });

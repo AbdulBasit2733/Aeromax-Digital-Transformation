@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { store, Inquiry } from "@/lib/store";
 import { contactRateLimiter, getClientIp } from "@/lib/rate-limit";
+import { assertAdminSession } from "@/lib/auth-guard";
 
 export interface SubmitInquiryInput {
   name: string;
@@ -11,6 +12,7 @@ export interface SubmitInquiryInput {
   phone?: string;
   service: string;
   message: string;
+  website_hp?: string;
 }
 
 export interface ActionResult<T = unknown> {
@@ -27,6 +29,18 @@ export async function submitInquiryAction(
   input: SubmitInquiryInput
 ): Promise<ActionResult<{ inquiryId: string; message: string }>> {
   try {
+    // 0. Bot Honeypot Trap: automated form submitters fill hidden fields
+    if (input.website_hp && input.website_hp.trim().length > 0) {
+      return {
+        success: true,
+        data: {
+          inquiryId: "inq-bot-discarded",
+          message:
+            "Your inquiry has been received. Our team will review your requirement and get back to you shortly.",
+        },
+      };
+    }
+
     const headersList = await headers();
     const ip = getClientIp(headersList);
 
@@ -40,21 +54,29 @@ export async function submitInquiryAction(
       };
     }
 
-    // 2. Input validation
+    // 2. Input validation & boundary limits
     const { name, email, phone, service, message } = input;
-    if (!name || name.trim().length < 2) {
-      return { success: false, error: "Please provide a valid full name." };
+    if (!name || name.trim().length < 2 || name.trim().length > 100) {
+      return { success: false, error: "Please provide a valid full name (up to 100 characters)." };
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!email || !emailRegex.test(email.trim())) {
-      return { success: false, error: "Please provide a valid email address." };
+    if (!email || !emailRegex.test(email.trim()) || email.trim().length > 100) {
+      return { success: false, error: "Please provide a valid email address (up to 100 characters)." };
     }
 
-    if (!message || message.trim().length < 5) {
+    if (phone && phone.trim().length > 25) {
+      return { success: false, error: "Phone number is too long (maximum 25 characters)." };
+    }
+
+    if (service && service.trim().length > 50) {
+      return { success: false, error: "Service selection is invalid." };
+    }
+
+    if (!message || message.trim().length < 5 || message.trim().length > 3000) {
       return {
         success: false,
-        error: "Please provide project specifications of at least 5 characters.",
+        error: "Please provide project specifications between 5 and 3000 characters.",
       };
     }
 
@@ -92,6 +114,7 @@ export async function submitInquiryAction(
  */
 export async function getInquiriesAction(): Promise<ActionResult<Inquiry[]>> {
   try {
+    await assertAdminSession();
     const inquiries = await store.getInquiries();
     return { success: true, data: inquiries };
   } catch (err: unknown) {
@@ -110,6 +133,7 @@ export async function updateInquiryStatusAction(
   status: Inquiry["status"]
 ): Promise<ActionResult<{ id: string; status: Inquiry["status"] }>> {
   try {
+    await assertAdminSession();
     if (!id || !status) {
       return { success: false, error: "Missing inquiry ID or status value." };
     }

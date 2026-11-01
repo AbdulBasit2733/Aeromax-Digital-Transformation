@@ -1,7 +1,11 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
+import { headers } from "next/headers";
 import { store } from "@/lib/store";
+import { getClientIp } from "@/lib/rate-limit";
+
+const isProduction = process.env.NODE_ENV === "production";
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   providers: [
@@ -16,12 +20,20 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           return null;
         }
 
+        let ip = "127.0.0.1";
+        try {
+          const headersList = await headers();
+          ip = getClientIp(headersList);
+        } catch {
+          // Fallback if executed outside of an active incoming request context
+        }
+
         const email = String(credentials.email).trim().toLowerCase();
         const password = String(credentials.password);
 
         const adminEmail = (process.env.ADMIN_EMAIL || "admin@aeromaxengineering.com").toLowerCase();
         const adminHash = process.env.ADMIN_PASSWORD_HASH;
-        const fallbackPassword = process.env.ADMIN_PASSWORD || "Aeromax@Admin2025!";
+        const fallbackPassword = process.env.ADMIN_PASSWORD || (isProduction ? undefined : "Aeromax@Admin2025!");
 
         // Timing-attack defense: compare against dummy hash if hash is present
         const dummyHash = "$2b$10$uMHVC4oAB29Hi4Z7JnSC2.N/sZncCoIxOWD02FKFVxBhCg9L/c.Ei";
@@ -38,11 +50,11 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         }
 
         if (email !== adminEmail || !passwordValid) {
-          store.addSecurityLog("login_failed", "127.0.0.1", `Failed login attempt for ${email}`);
+          store.addSecurityLog("login_failed", ip, `Failed login attempt for ${email}`);
           return null;
         }
 
-        store.addSecurityLog("login_success", "127.0.0.1", `Successful admin login for ${email}`);
+        store.addSecurityLog("login_success", ip, `Successful admin login for ${email}`);
 
         return {
           id: "admin-1",

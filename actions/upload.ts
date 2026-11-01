@@ -2,11 +2,13 @@
 
 import { uploadToSupabaseStorage, deleteFromSupabaseStorage } from "@/lib/supabase";
 import { ActionResult } from "@/actions/inquiries";
+import { assertAdminSession } from "@/lib/auth-guard";
 
 export async function deleteStorageFileAction(
   urlOrPath: string
 ): Promise<ActionResult<{ deleted: boolean }>> {
   try {
+    await assertAdminSession();
     const ok = await deleteFromSupabaseStorage(urlOrPath);
     return { success: true, data: { deleted: ok } };
   } catch (err: unknown) {
@@ -21,6 +23,7 @@ export async function uploadProjectMediaAction(
   formData: FormData
 ): Promise<ActionResult<{ url: string; path: string }>> {
   try {
+    await assertAdminSession();
     const file = formData.get("file") as File | null;
     if (!file) {
       return { success: false, error: "No file provided in form submission." };
@@ -30,14 +33,13 @@ export async function uploadProjectMediaAction(
       "image/jpeg",
       "image/png",
       "image/webp",
-      "image/svg+xml",
       "application/pdf",
     ];
 
     if (!allowedTypes.includes(file.type)) {
       return {
         success: false,
-        error: "Invalid file format. Allowed types: JPG, PNG, WebP, SVG, and PDF.",
+        error: "Invalid file format. Allowed types: JPG, PNG, WebP, and PDF.",
       };
     }
 

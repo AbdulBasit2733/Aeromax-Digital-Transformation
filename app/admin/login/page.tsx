@@ -76,6 +76,7 @@ function LoginForm() {
             <input
               type="email"
               required
+              autoComplete="username"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="admin@aeromaxengineering.com"
@@ -98,6 +99,7 @@ function LoginForm() {
             <input
               type={showPassword ? "text" : "password"}
               required
+              autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••••••"
@@ -129,19 +131,21 @@ function LoginForm() {
         </div>
       </form>
 
-      {/* Quick Demo Credential Autofill */}
-      <div className="pt-4 border-t border-slate-800 text-center space-y-2">
-        <p className="text-[11px] text-slate-400">
-          Testing credentials configured in <code className="text-[#d99a36]">.env.local</code>
-        </p>
-        <button
-          type="button"
-          onClick={handleAutofillDemo}
-          className="text-[11px] font-semibold text-[#d99a36] hover:underline"
-        >
-          Fill Default Admin Credentials
-        </button>
-      </div>
+      {/* Development-Only Demo Credential Autofill */}
+      {process.env.NODE_ENV !== "production" && (
+        <div className="pt-4 border-t border-slate-800 text-center space-y-2">
+          <p className="text-[11px] text-slate-400">
+            Development credentials configured in <code className="text-[#d99a36]">.env.local</code>
+          </p>
+          <button
+            type="button"
+            onClick={handleAutofillDemo}
+            className="text-[11px] font-semibold text-[#d99a36] hover:underline"
+          >
+            Fill Default Admin Credentials
+          </button>
+        </div>
+      )}
     </div>
   );
 }

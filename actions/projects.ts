@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { store, ProjectItem, ProjectImage } from "@/lib/store";
 import { deleteMultipleFromSupabaseStorage } from "@/lib/supabase";
 import { ActionResult } from "@/actions/inquiries";
+import { assertAdminSession } from "@/lib/auth-guard";
 
 export interface CreateProjectInput {
   title: string;
@@ -52,6 +53,7 @@ export async function createProjectAction(
   input: CreateProjectInput
 ): Promise<ActionResult<ProjectItem>> {
   try {
+    await assertAdminSession();
     const { title, type, location, duration, scope, outcome, image, images } = input;
 
     if (!title || !type || !location) {
@@ -113,6 +115,7 @@ export async function toggleProjectPublishedAction(
   published: boolean
 ): Promise<ActionResult<{ slug: string; published: boolean }>> {
   try {
+    await assertAdminSession();
     const project = await store.getProjectBySlug(slug);
     if (!project) {
       return { success: false, error: "Project not found." };
@@ -140,6 +143,7 @@ export async function updateProjectAction(
   input: Partial<CreateProjectInput>
 ): Promise<ActionResult<ProjectItem>> {
   try {
+    await assertAdminSession();
     if (!slug) {
       return { success: false, error: "Project slug is required." };
     }
@@ -194,6 +198,7 @@ export async function deleteProjectAction(
   slug: string
 ): Promise<ActionResult<{ slug: string }>> {
   try {
+    await assertAdminSession();
     if (!slug) {
       return { success: false, error: "Project slug is required." };
     }

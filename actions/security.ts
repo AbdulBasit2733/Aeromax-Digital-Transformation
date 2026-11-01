@@ -3,6 +3,7 @@
 import { store, SecurityLog } from "@/lib/store";
 import { authRateLimiter, contactRateLimiter } from "@/lib/rate-limit";
 import { ActionResult } from "@/actions/inquiries";
+import { assertAdminSession } from "@/lib/auth-guard";
 
 export interface SecurityTelemetry {
   logs: SecurityLog[];
@@ -26,6 +27,7 @@ export interface SecurityTelemetry {
  */
 export async function getSecurityDataAction(): Promise<ActionResult<SecurityTelemetry>> {
   try {
+    await assertAdminSession();
     const logs = await store.getSecurityLogs();
     const authBuckets = authRateLimiter.getStoreSummary();
     const contactBuckets = contactRateLimiter.getStoreSummary();

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { store, HeroSlideItem } from "@/lib/store";
 import { deleteFromSupabaseStorage } from "@/lib/supabase";
 import { ActionResult } from "@/actions/inquiries";
+import { assertAdminSession } from "@/lib/auth-guard";
 
 export interface CreateHeroSlideInput {
   id: string;
@@ -37,6 +38,7 @@ export async function createHeroSlideAction(
   input: CreateHeroSlideInput
 ): Promise<ActionResult<HeroSlideItem>> {
   try {
+    await assertAdminSession();
     const { id, dwg, title, slug, type, location, metric1Label, metric1Val, metric2Label, metric2Val, badge } = input;
 
     if (!id || !title || !slug || !type || !location) {
@@ -90,6 +92,7 @@ export async function updateHeroSlideAction(
   input: Partial<CreateHeroSlideInput>
 ): Promise<ActionResult<HeroSlideItem>> {
   try {
+    await assertAdminSession();
     if (!id) {
       return { success: false, error: "Slide ID is required." };
     }
@@ -133,6 +136,7 @@ export async function deleteHeroSlideAction(
   id: string
 ): Promise<ActionResult<{ id: string }>> {
   try {
+    await assertAdminSession();
     if (!id) {
       return { success: false, error: "Slide ID is required." };
     }
@@ -176,6 +180,7 @@ export async function toggleHeroSlidePublishedAction(
   published: boolean
 ): Promise<ActionResult<{ id: string; published: boolean }>> {
   try {
+    await assertAdminSession();
     const slide = await store.getHeroSlideById(id);
     if (!slide) {
       return { success: false, error: "Hero slide not found." };

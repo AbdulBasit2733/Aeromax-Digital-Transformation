@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { store, ServiceItem } from "@/lib/store";
 import { ActionResult } from "@/actions/inquiries";
+import { assertAdminSession } from "@/lib/auth-guard";
 
 export interface CreateServiceInput {
   title: string;
@@ -59,6 +60,7 @@ export async function createServiceAction(
   input: CreateServiceInput
 ): Promise<ActionResult<ServiceItem>> {
   try {
+    await assertAdminSession();
     const { title, category, overview, highlights, standards, icon, sortOrder } = input;
 
     if (!title || !category || !overview) {
@@ -110,6 +112,7 @@ export async function updateServiceAction(
   input: Partial<CreateServiceInput>
 ): Promise<ActionResult<ServiceItem>> {
   try {
+    await assertAdminSession();
     if (!slug) {
       return { success: false, error: "Service slug is required." };
     }
@@ -155,6 +158,7 @@ export async function deleteServiceAction(
   slug: string
 ): Promise<ActionResult<{ slug: string }>> {
   try {
+    await assertAdminSession();
     if (!slug) {
       return { success: false, error: "Service slug is required." };
     }
@@ -192,6 +196,7 @@ export async function toggleServicePublishedAction(
   published: boolean
 ): Promise<ActionResult<{ slug: string; published: boolean }>> {
   try {
+    await assertAdminSession();
     const service = await store.getServiceBySlug(slug);
     if (!service) {
       return { success: false, error: "Service not found." };
