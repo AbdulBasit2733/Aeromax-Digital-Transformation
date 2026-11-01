@@ -79,9 +79,9 @@ export function PublicHeader() {
     }
   };
 
-  const isProjectsActive =
-    pathname.startsWith("/projects") ||
-    (pathname === "/" && activeSection === "projects");
+  const isProductsActive =
+    pathname.startsWith("/products") ||
+    (pathname === "/" && activeSection === "products");
 
   const isServicesActive =
     pathname.startsWith("/services") ||
@@ -158,16 +158,16 @@ export function PublicHeader() {
               />
             </Link>
             <Link
-              href="/projects"
-              onClick={() => setActiveSection("projects")}
+              href="/products"
+              onClick={() => setActiveSection("products")}
               className={`hover:text-[#d99a36] transition-colors py-1 relative group ${
-                isProjectsActive ? "text-[#d99a36]" : ""
+                isProductsActive ? "text-[#d99a36]" : ""
               }`}
             >
-              <span>Projects</span>
+              <span>Products</span>
               <span
                 className={`absolute bottom-0 left-0 h-[2px] bg-[#d99a36] transition-all duration-200 ${
-                  isProjectsActive ? "w-full" : "w-0 group-hover:w-full"
+                  isProductsActive ? "w-full" : "w-0 group-hover:w-full"
                 }`}
               />
             </Link>

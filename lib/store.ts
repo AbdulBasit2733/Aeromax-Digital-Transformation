@@ -31,6 +31,27 @@ export interface ProjectItem {
   published: boolean;
 }
 
+export interface ProductImage {
+  id: string;
+  url: string;
+  order: number;
+  isPrimary: boolean;
+}
+
+export interface ProductItem {
+  slug: string;
+  title: string;
+  category: string;
+  brand: string;
+  capacity: string;
+  warranty: string;
+  description: string;
+  keyFeatures: string;
+  image: string;
+  images?: ProductImage[];
+  published: boolean;
+}
+
 export interface ServiceItem {
   slug: string;
   title: string;
@@ -72,6 +93,7 @@ export interface SecurityLog {
 declare global {
   var __aeromaxInquiries: Inquiry[] | undefined;
   var __aeromaxProjects: ProjectItem[] | undefined;
+  var __aeromaxProducts: ProductItem[] | undefined;
   var __aeromaxServices: ServiceItem[] | undefined;
   var __aeromaxHeroSlides: HeroSlideItem[] | undefined;
   var __aeromaxSecurityLogs: SecurityLog[] | undefined;
@@ -117,6 +139,60 @@ const initialProjects: ProjectItem[] = [
     image: "/project-warren.jpg",
     images: [
       { id: "img-war-1", url: "/project-warren.jpg", order: 0, isPrimary: true },
+    ],
+    published: true,
+  },
+];
+
+const initialProducts: ProductItem[] = [
+  {
+    slug: "midea-v8-vrf-system",
+    title: "Midea V8 Series VRF System",
+    category: "VRF & Central Air Conditioning",
+    brand: "Midea",
+    capacity: "88 HP Modular Capacity",
+    warranty: "5 Years Compressor Warranty",
+    description:
+      "High-efficiency commercial Variable Refrigerant Flow (VRF) air conditioning solution with HyperLink communication technology and all-DC inverter compressors for modern commercial towers and factories.",
+    keyFeatures:
+      "ShieldBox enclosed electrical architecture, continuous heating during defrost, up to 1000m total piping length, smart BMS cloud control integration.",
+    image: "/aeromax-hero.png",
+    images: [
+      { id: "p-img-1", url: "/aeromax-hero.png", order: 0, isPrimary: true },
+    ],
+    published: true,
+  },
+  {
+    slug: "blue-star-heavy-duty-vrf",
+    title: "Blue Star Heavy-Duty VRF System",
+    category: "Commercial HVAC Systems",
+    brand: "Blue Star",
+    capacity: "76 HP Heavy-Duty Cooling",
+    warranty: "3 Years Comprehensive Warranty",
+    description:
+      "Heavy-duty industrial VRF systems engineered for high-ambient Indian weather conditions, featuring high-COP tandem scroll compressors and anti-corrosive gold fin coils.",
+    keyFeatures:
+      "Engineered for 52°C extreme ambient conditions, intelligent oil return management, low noise aero-blade fans, fast pull-down cooling.",
+    image: "/project-nathfoil.jpg",
+    images: [
+      { id: "p-img-2", url: "/project-nathfoil.jpg", order: 0, isPrimary: true },
+    ],
+    published: true,
+  },
+  {
+    slug: "carrier-cleanroom-ahu-vrf",
+    title: "Carrier Cleanroom AHU & VRF Package",
+    category: "Pharma & Cleanroom HVAC",
+    brand: "Carrier",
+    capacity: "66 HP Dual-Stage VRF + AHU",
+    warranty: "3 Years Unit Warranty",
+    description:
+      "Specialized cleanroom HVAC and Air Handling Unit (AHU) package engineered for pharmaceutical plants, precision laboratories, and electronics manufacturing facilities.",
+    keyFeatures:
+      "HEPA filtration compatibility, precise ±0.5°C temperature calibration, dynamic relative humidity control, airtight double-skin casing.",
+    image: "/project-warren.jpg",
+    images: [
+      { id: "p-img-3", url: "/project-warren.jpg", order: 0, isPrimary: true },
     ],
     published: true,
   },
@@ -308,6 +384,13 @@ export const store = {
       global.__aeromaxProjects = [...initialProjects];
     }
     return global.__aeromaxProjects;
+  },
+
+  getInMemoryProducts(): ProductItem[] {
+    if (!global.__aeromaxProducts) {
+      global.__aeromaxProducts = [...initialProducts];
+    }
+    return global.__aeromaxProducts;
   },
 
   getInMemoryServices(): ServiceItem[] {
@@ -644,6 +727,251 @@ export const store = {
         return true;
       } catch (err) {
         console.warn("DB deleteProject notice:", err instanceof Error ? err.message : String(err));
+      }
+    }
+
+    return idx >= 0;
+  },
+
+  // --------------------------------------------------------------------------
+  // Products
+  // --------------------------------------------------------------------------
+  async getProducts(): Promise<ProductItem[]> {
+    if (process.env.DATABASE_URL) {
+      try {
+        const dbProducts = await prisma.product.findMany({
+          include: { images: { orderBy: { order: "asc" } } },
+          orderBy: { createdAt: "desc" },
+        });
+
+        if (dbProducts.length > 0) {
+          return dbProducts.map((p) => {
+            const primaryImg = p.images.find((img) => img.isPrimary) || p.images[0];
+            const cover = primaryImg?.url || p.image || "/aeromax-hero.png";
+            return {
+              slug: p.slug,
+              title: p.title,
+              category: p.category,
+              brand: p.brand,
+              capacity: p.capacity,
+              warranty: p.warranty,
+              description: p.description,
+              keyFeatures: p.keyFeatures,
+              image: cover,
+              images: p.images.map((img) => ({
+                id: img.id,
+                url: img.url,
+                order: img.order,
+                isPrimary: img.isPrimary,
+              })),
+              published: p.published,
+            };
+          });
+        }
+      } catch (err) {
+        console.warn("DB getProducts fallback notice:", err instanceof Error ? err.message : String(err));
+      }
+    }
+    return this.getInMemoryProducts();
+  },
+
+  async getProductBySlug(slug: string): Promise<ProductItem | undefined> {
+    if (process.env.DATABASE_URL) {
+      try {
+        const p = await prisma.product.findUnique({
+          where: { slug },
+          include: { images: { orderBy: { order: "asc" } } },
+        });
+        if (p) {
+          const primaryImg = p.images.find((img) => img.isPrimary) || p.images[0];
+          const cover = primaryImg?.url || p.image || "/aeromax-hero.png";
+          return {
+            slug: p.slug,
+            title: p.title,
+            category: p.category,
+            brand: p.brand,
+            capacity: p.capacity,
+            warranty: p.warranty,
+            description: p.description,
+            keyFeatures: p.keyFeatures,
+            image: cover,
+            images: p.images.map((img) => ({
+              id: img.id,
+              url: img.url,
+              order: img.order,
+              isPrimary: img.isPrimary,
+            })),
+            published: p.published,
+          };
+        }
+      } catch (err) {
+        console.warn("DB getProductBySlug fallback notice:", err instanceof Error ? err.message : String(err));
+      }
+    }
+    return this.getInMemoryProducts().find((p) => p.slug === slug);
+  },
+
+  async addProduct(product: ProductItem): Promise<ProductItem> {
+    const inMem = this.getInMemoryProducts();
+    const existingIdx = inMem.findIndex((p) => p.slug === product.slug);
+    if (existingIdx >= 0) {
+      inMem[existingIdx] = product;
+    } else {
+      inMem.unshift(product);
+    }
+
+    if (process.env.DATABASE_URL) {
+      try {
+        const primaryImg = product.images?.find((i) => i.isPrimary) || product.images?.[0];
+        const cover = primaryImg?.url || product.image || "/aeromax-hero.png";
+
+        const created = await prisma.product.create({
+          data: {
+            slug: product.slug,
+            title: product.title,
+            category: product.category,
+            brand: product.brand,
+            capacity: product.capacity,
+            warranty: product.warranty,
+            description: product.description,
+            keyFeatures: product.keyFeatures,
+            image: cover,
+            published: product.published,
+            images: product.images && product.images.length > 0
+              ? {
+                  create: product.images.map((img, idx) => ({
+                    url: img.url,
+                    order: idx,
+                    isPrimary: primaryImg ? img.url === primaryImg.url : idx === 0,
+                  })),
+                }
+              : undefined,
+          },
+          include: { images: { orderBy: { order: "asc" } } },
+        });
+
+        return {
+          slug: created.slug,
+          title: created.title,
+          category: created.category,
+          brand: created.brand,
+          capacity: created.capacity,
+          warranty: created.warranty,
+          description: created.description,
+          keyFeatures: created.keyFeatures,
+          image: created.image,
+          images: created.images.map((img) => ({
+            id: img.id,
+            url: img.url,
+            order: img.order,
+            isPrimary: img.isPrimary,
+          })),
+          published: created.published,
+        };
+      } catch (err) {
+        console.warn("DB addProduct sync notice:", err instanceof Error ? err.message : String(err));
+      }
+    }
+
+    return product;
+  },
+
+  async updateProduct(slug: string, updates: Partial<Omit<ProductItem, "slug">>): Promise<ProductItem | null> {
+    const inMem = this.getInMemoryProducts();
+    const product = inMem.find((p) => p.slug === slug);
+    if (product) {
+      Object.assign(product, updates);
+    }
+
+    if (process.env.DATABASE_URL) {
+      try {
+        const { images: updatedImages, ...scalarUpdates } = updates;
+
+        const dbProduct = await prisma.product.findUnique({
+          where: { slug },
+          include: { images: true },
+        });
+
+        if (!dbProduct) return product || null;
+
+        await prisma.$transaction(async (tx) => {
+          if (Object.keys(scalarUpdates).length > 0) {
+            await tx.product.update({
+              where: { slug },
+              data: scalarUpdates,
+            });
+          }
+
+          if (updatedImages !== undefined) {
+            await tx.productImage.deleteMany({ where: { productId: dbProduct.id } });
+            if (updatedImages.length > 0) {
+              const primaryImg = updatedImages.find((i) => i.isPrimary) || updatedImages[0];
+              await tx.productImage.createMany({
+                data: updatedImages.map((img, idx) => ({
+                  productId: dbProduct.id,
+                  url: img.url,
+                  order: idx,
+                  isPrimary: primaryImg ? img.url === primaryImg.url : idx === 0,
+                })),
+              });
+              await tx.product.update({
+                where: { id: dbProduct.id },
+                data: { image: primaryImg.url },
+              });
+            }
+          }
+        });
+
+        const refreshed = await prisma.product.findUnique({
+          where: { slug },
+          include: { images: { orderBy: { order: "asc" } } },
+        });
+
+        if (refreshed) {
+          const res: ProductItem = {
+            slug: refreshed.slug,
+            title: refreshed.title,
+            category: refreshed.category,
+            brand: refreshed.brand,
+            capacity: refreshed.capacity,
+            warranty: refreshed.warranty,
+            description: refreshed.description,
+            keyFeatures: refreshed.keyFeatures,
+            image: refreshed.image,
+            images: refreshed.images.map((img) => ({
+              id: img.id,
+              url: img.url,
+              order: img.order,
+              isPrimary: img.isPrimary,
+            })),
+            published: refreshed.published,
+          };
+          if (product) Object.assign(product, res);
+          return res;
+        }
+      } catch (err) {
+        console.warn("DB updateProduct sync notice:", err instanceof Error ? err.message : String(err));
+      }
+    }
+
+    return product || null;
+  },
+
+  async deleteProduct(slug: string): Promise<boolean> {
+    const inMem = this.getInMemoryProducts();
+    const idx = inMem.findIndex((p) => p.slug === slug);
+    if (idx >= 0) {
+      inMem.splice(idx, 1);
+    }
+
+    if (process.env.DATABASE_URL) {
+      try {
+        await prisma.product.delete({
+          where: { slug },
+        });
+        return true;
+      } catch (err) {
+        console.warn("DB deleteProduct notice:", err instanceof Error ? err.message : String(err));
       }
     }
 

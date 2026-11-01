@@ -2,13 +2,13 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { Inquiry, ProjectItem } from "@/lib/store";
+import { Inquiry, ProductItem } from "@/lib/store";
 import { useFeedback } from "@/context/feedback-context";
 import { getInquiriesAction } from "@/actions/inquiries";
-import { getProjectsAction } from "@/actions/projects";
+import { getProductsAction } from "@/actions/products";
 import {
   Inbox,
-  FolderKanban,
+  Package,
   ShieldCheck,
   CheckCircle2,
   ArrowUpRight,
@@ -21,7 +21,7 @@ import { Badge } from "@/components/ui/badge";
 export default function AdminDashboardPage() {
   const { showSuccess, showError } = useFeedback();
   const [inquiries, setInquiries] = useState<Inquiry[]>([]);
-  const [projects, setProjects] = useState<ProjectItem[]>([]);
+  const [products, setProducts] = useState<ProductItem[]>([]);
 
   useEffect(() => {
     let ignore = false;
@@ -31,9 +31,9 @@ export default function AdminDashboardPage() {
       }
     });
 
-    getProjectsAction().then((res) => {
+    getProductsAction().then((res) => {
       if (!ignore && res.success && res.data) {
-        setProjects(res.data);
+        setProducts(res.data);
       }
     });
 
@@ -103,28 +103,28 @@ export default function AdminDashboardPage() {
             )}
           </div>
           <p className="text-xs text-slate-400">
-            Quote requests & messages from website
+            Quote requests &amp; messages from website
           </p>
         </div>
 
-        {/* Card 2: Projects */}
+        {/* Card 2: Products */}
         <div className="bg-[#1e2438] border border-slate-800 p-6 rounded-xl space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs uppercase tracking-wider text-slate-400 font-semibold">
-              Total Projects
+              Total Products
             </span>
             <div className="p-2 rounded-lg bg-amber-500/10 text-[#d99a36]">
-              <FolderKanban className="h-5 w-5" />
+              <Package className="h-5 w-5" />
             </div>
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-3xl font-serif text-white">{projects.length}</span>
+            <span className="text-3xl font-serif text-white">{products.length}</span>
             <span className="text-xs text-emerald-400">
-              {projects.filter((p) => p.published).length} Published
+              {products.filter((p) => p.published).length} Published
             </span>
           </div>
           <p className="text-xs text-slate-400">
-            Commercial HVAC & MEP installations
+            Commercial VRF &amp; Cleanroom HVAC line
           </p>
         </div>
 
@@ -143,7 +143,7 @@ export default function AdminDashboardPage() {
             <Badge variant="success">Protected</Badge>
           </div>
           <p className="text-xs text-slate-400">
-            Spam protection & encrypted session active
+            Spam protection &amp; encrypted session active
           </p>
         </div>
 
@@ -162,7 +162,7 @@ export default function AdminDashboardPage() {
             <span className="text-xs text-emerald-400">Supabase Connected</span>
           </div>
           <p className="text-xs text-slate-400">
-            Website & database running smoothly
+            Website &amp; database running smoothly
           </p>
         </div>
       </div>

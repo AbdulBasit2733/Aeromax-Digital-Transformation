@@ -5,13 +5,13 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import { PublicHeader } from "@/components/public-header";
 import { PublicFooter } from "@/components/public-footer";
-import { ProjectImageSliderDialog } from "@/components/project-image-slider-dialog";
+import { ProductImageSliderDialog } from "@/components/product-image-slider-dialog";
 import { useFeedback } from "@/context/feedback-context";
 import { submitInquiryAction } from "@/actions/inquiries";
 import { getServicesAction } from "@/actions/services";
-import { getProjectsAction } from "@/actions/projects";
+import { getProductsAction } from "@/actions/products";
 import { getHeroSlidesAction } from "@/actions/hero";
-import { HeroSlideItem, ProjectItem } from "@/lib/store";
+import { HeroSlideItem, ProductItem } from "@/lib/store";
 import { SITE_CONFIG } from "@/lib/site-config";
 import {
   ArrowUpRight,
@@ -32,6 +32,8 @@ import {
   Leaf,
   ChevronLeft,
   ChevronRight,
+  Cpu,
+  ShieldCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CountUpStat } from "@/hooks/use-count-up";
@@ -59,8 +61,8 @@ export default function Home() {
   const { showSuccess, showError } = useFeedback();
   const [activeSlide, setActiveSlide] = useState(0);
   const [heroSlides, setHeroSlides] = useState<HeroSlideItem[]>([]);
-  const [portfolioProjects, setPortfolioProjects] = useState<ProjectItem[]>([]);
-  const [sliderProject, setSliderProject] = useState<ProjectItem | null>(null);
+  const [commercialProducts, setCommercialProducts] = useState<ProductItem[]>([]);
+  const [sliderProduct, setSliderProduct] = useState<ProductItem | null>(null);
   const [services, setServices] = useState<
     { number: string; slug: string; title: string; text: string }[]
   >([]);
@@ -94,9 +96,9 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    getProjectsAction().then((res) => {
+    getProductsAction().then((res) => {
       if (res.success && res.data) {
-        setPortfolioProjects(res.data.filter((p) => p.published));
+        setCommercialProducts(res.data.filter((p) => p.published));
       }
     });
   }, []);
@@ -280,10 +282,10 @@ export default function Home() {
                 {/* Primary Action Controls */}
                 <div className="flex flex-wrap items-center gap-4 pt-2">
                   <Link
-                    href="/projects"
+                    href="/products"
                     className="button button-amber flex items-center gap-2.5 shadow-lg shadow-[#d99a36]/20 group px-6 py-3.5"
                   >
-                    <span>Explore Commissioned Projects</span>
+                    <span>Explore Products</span>
                     <ArrowUpRight className="h-4 w-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                   </Link>
                   <Link
@@ -641,77 +643,86 @@ export default function Home() {
           </div>
         </section>
 
-        {/* SECTION 03: SELECTED PROJECTS */}
+                {/* SECTION 03: COMMERCIAL PRODUCTS */}
         <section
-          id="projects"
+          id="products"
           className="section-dark section-pad bg-[#1d2339] text-white relative"
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-12">
               <div>
                 <div className="section-label text-[#d99a36] mb-2">
-                  Our Projects
+                  Our Products
                 </div>
                 <h2 className="text-3xl sm:text-5xl font-serif font-normal">
-                  Made to matter.
+                  Engineered for performance.
                 </h2>
               </div>
               <Link
-                href="/projects"
+                href="/products"
                 className="inline-flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-wider text-[#d99a36] hover:text-[#f4d180] transition-colors mt-4 sm:mt-0"
               >
-                <span>View Complete Portfolio</span>
+                <span>View Complete Product Line</span>
                 <ArrowUpRight className="h-4 w-4" />
               </Link>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              {portfolioProjects.map((project, idx) => {
-                const hasMultipleImages = (project.images?.length ?? 0) > 1;
+              {commercialProducts.map((product, idx) => {
+                const hasMultipleImages = (product.images?.length ?? 0) > 1;
                 return (
                   <div
-                    key={project.slug}
+                    key={product.slug}
                     className="group bg-[#252d49] rounded-xl overflow-hidden border border-slate-700/80 hover:border-[#d99a36] transition-all duration-300 flex flex-col hover:-translate-y-1 shadow-xl"
                   >
                     <div
                       className="relative h-64 w-full overflow-hidden bg-slate-900 cursor-pointer"
-                      onClick={() => setSliderProject(project)}
+                      onClick={() => setSliderProduct(product)}
                     >
                       <Image
-                        src={project.image}
-                        alt={project.title}
+                        src={product.image}
+                        alt={product.title}
                         fill
                         sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                         className="object-cover group-hover:scale-105 transition-transform duration-500"
                       />
                       <div className="absolute top-4 left-4 bg-[#131726]/85 backdrop-blur-sm border border-slate-700/80 px-2.5 py-1 rounded text-[10px] font-mono uppercase tracking-wider text-[#d99a36]">
-                        Project #{idx + 1}
+                        Product #{idx + 1}
+                      </div>
+                      <div className="absolute top-4 right-4 bg-[#d99a36] text-[#131726] font-mono text-[10px] font-bold px-2 py-0.5 rounded shadow">
+                        {product.brand}
                       </div>
                       {hasMultipleImages && (
                         <div className="absolute bottom-3 right-3 bg-[#131726]/85 backdrop-blur-sm border border-slate-700/80 px-2 py-1 rounded-full text-[10px] font-mono text-[#d99a36] flex items-center gap-1">
-                          {project.images!.length} Photos
+                          {product.images!.length} Photos
                         </div>
                       )}
                     </div>
                     <Link
-                      href={`/projects/${project.slug}`}
+                      href={`/products/${product.slug}`}
                       className="p-6 flex-1 flex flex-col justify-between space-y-4"
                     >
                       <div>
                         <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[#d99a36]">
-                          {project.type}
+                          {product.category}
                         </span>
                         <h3 className="text-xl font-serif font-normal text-white mt-1 group-hover:text-[#d99a36] transition-colors">
-                          {project.title}
+                          {product.title}
                         </h3>
                         <div className="flex items-center gap-1.5 text-xs text-slate-400 mt-2 font-sans">
-                          <MapPin className="h-3.5 w-3.5 text-slate-500 flex-shrink-0" />
-                          <span>{project.location}</span>
+                          <Cpu className="h-3.5 w-3.5 text-slate-500 flex-shrink-0" />
+                          <span>{product.capacity}</span>
                         </div>
                       </div>
                       <div className="pt-4 border-t border-slate-700/60 flex items-center justify-between text-[11px] font-mono text-slate-300">
-                        <span>View Project Details</span>
-                        <ArrowUpRight className="h-4 w-4 text-[#d99a36] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                        <span className="flex items-center gap-1 text-emerald-400">
+                          <ShieldCheck className="h-3.5 w-3.5" />
+                          <span>{product.warranty}</span>
+                        </span>
+                        <span className="flex items-center gap-1 text-[#d99a36] group-hover:translate-x-0.5 transition-transform">
+                          <span>View Specs</span>
+                          <ArrowUpRight className="h-4 w-4" />
+                        </span>
                       </div>
                     </Link>
                   </div>
@@ -719,24 +730,24 @@ export default function Home() {
               })}
             </div>
 
-            {sliderProject && (
-              <ProjectImageSliderDialog
-                open={!!sliderProject}
+            {sliderProduct && (
+              <ProductImageSliderDialog
+                open={!!sliderProduct}
                 onOpenChange={(open) => {
-                  if (!open) setSliderProject(null);
+                  if (!open) setSliderProduct(null);
                 }}
                 images={
-                  sliderProject.images ?? [
+                  sliderProduct.images ?? [
                     {
                       id: "legacy",
-                      url: sliderProject.image,
+                      url: sliderProduct.image,
                       order: 0,
                       isPrimary: true,
                     },
                   ]
                 }
-                projectTitle={sliderProject.title}
-                projectType={sliderProject.type}
+                productTitle={sliderProduct.title}
+                category={sliderProduct.category}
               />
             )}
           </div>

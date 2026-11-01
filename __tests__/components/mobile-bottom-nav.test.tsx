@@ -25,8 +25,8 @@ vi.mock("lucide-react", () => ({
     React.createElement("svg", { ...props, "data-testid": "icon-home" }),
   Layers: (props: Record<string, unknown>) =>
     React.createElement("svg", { ...props, "data-testid": "icon-layers" }),
-  FolderKanban: (props: Record<string, unknown>) =>
-    React.createElement("svg", { ...props, "data-testid": "icon-projects" }),
+  Package: (props: Record<string, unknown>) =>
+    React.createElement("svg", { ...props, "data-testid": "icon-products" }),
   Compass: (props: Record<string, unknown>) =>
     React.createElement("svg", { ...props, "data-testid": "icon-approach" }),
   Send: (props: Record<string, unknown>) =>
@@ -43,13 +43,13 @@ describe("MobileBottomNav", () => {
 
     expect(screen.getByText("Home")).toBeInTheDocument();
     expect(screen.getByText("Services")).toBeInTheDocument();
-    expect(screen.getByText("Projects")).toBeInTheDocument();
+    expect(screen.getByText("Products")).toBeInTheDocument();
     expect(screen.getByText("Approach")).toBeInTheDocument();
     expect(screen.getByText("Contact")).toBeInTheDocument();
 
     expect(screen.getByTestId("icon-home")).toBeInTheDocument();
     expect(screen.getByTestId("icon-layers")).toBeInTheDocument();
-    expect(screen.getByTestId("icon-projects")).toBeInTheDocument();
+    expect(screen.getByTestId("icon-products")).toBeInTheDocument();
     expect(screen.getByTestId("icon-approach")).toBeInTheDocument();
     expect(screen.getByTestId("icon-contact")).toBeInTheDocument();
   });
@@ -59,13 +59,13 @@ describe("MobileBottomNav", () => {
 
     const homeLink = screen.getByRole("link", { name: /home/i });
     const servicesLink = screen.getByRole("link", { name: /services/i });
-    const projectsLink = screen.getByRole("link", { name: /projects/i });
+    const productsLink = screen.getByRole("link", { name: /products/i });
     const approachLink = screen.getByRole("link", { name: /approach/i });
     const contactLink = screen.getByRole("link", { name: /contact/i });
 
     expect(homeLink).toHaveAttribute("href", "/");
     expect(servicesLink).toHaveAttribute("href", "/#services");
-    expect(projectsLink).toHaveAttribute("href", "/projects");
+    expect(productsLink).toHaveAttribute("href", "/products");
     expect(approachLink).toHaveAttribute("href", "/#approach");
     expect(contactLink).toHaveAttribute("href", "/#contact");
   });
@@ -80,12 +80,12 @@ describe("MobileBottomNav", () => {
     expect(nav).toHaveClass("lg:hidden");
   });
 
-  it("highlights Projects tab when pathname is /projects", () => {
-    currentPathname = "/projects";
+  it("highlights Products tab when pathname is /products", () => {
+    currentPathname = "/products";
     render(React.createElement(MobileBottomNav));
 
-    const projectsLink = screen.getByRole("link", { name: /projects/i });
-    expect(projectsLink).toHaveClass("text-[#d99a36]");
+    const productsLink = screen.getByRole("link", { name: /products/i });
+    expect(productsLink).toHaveClass("text-[#d99a36]");
   });
 
   it("highlights Home tab by default on homepage", () => {

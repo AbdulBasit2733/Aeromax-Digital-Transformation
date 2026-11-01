@@ -156,14 +156,14 @@ export function PublicFooter() {
               </li>
               <li>
                 <Link
-                  href="/projects"
+                  href="/products"
                   className={`hover:text-[#d99a36] transition-colors ${
-                    pathname.startsWith("/projects")
+                    pathname.startsWith("/products")
                       ? "text-[#d99a36] font-semibold"
                       : ""
                   }`}
                 >
-                  03 Project Portfolio
+                  03 Products
                 </Link>
               </li>
               <li>

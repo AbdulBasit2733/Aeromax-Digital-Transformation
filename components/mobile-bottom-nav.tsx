@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Layers, FolderKanban, Compass, Send } from "lucide-react";
+import { Home, Layers, Package, Compass, Send } from "lucide-react";
 
 export interface MobileBottomNavProps {
   activeSection?: string;
@@ -89,9 +89,9 @@ export function MobileBottomNav({
     }
   };
 
-  const isProjectsActive =
-    pathname.startsWith("/projects") ||
-    (pathname === "/" && activeSection === "projects");
+  const isProductsActive =
+    pathname.startsWith("/products") ||
+    (pathname === "/" && activeSection === "products");
 
   const isServicesActive =
     pathname.startsWith("/services") ||
@@ -100,7 +100,7 @@ export function MobileBottomNav({
   const isHomeActive =
     pathname === "/" &&
     (activeSection === "home" || activeSection === "about" || !activeSection) &&
-    !isProjectsActive &&
+    !isProductsActive &&
     !isServicesActive;
 
   const isApproachActive = pathname === "/" && activeSection === "approach";
@@ -130,13 +130,13 @@ export function MobileBottomNav({
       },
     },
     {
-      id: "projects",
-      label: "Projects",
-      href: "/projects",
-      icon: FolderKanban,
-      isActive: isProjectsActive,
+      id: "products",
+      label: "Products",
+      href: "/products",
+      icon: Package,
+      isActive: isProductsActive,
       onClick: () => {
-        setActiveSection("projects");
+        setActiveSection("products");
       },
     },
     {

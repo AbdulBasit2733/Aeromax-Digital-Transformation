@@ -29,7 +29,7 @@ async function main() {
     console.log(`- Admin user already exists: ${adminEmail}`);
   }
 
-  // 2. Seed Projects
+  // 2. Seed Projects (Legacy compatibility)
   const initialProjects = [
     {
       slug: "abs-airtech",
@@ -114,7 +114,96 @@ async function main() {
     }
   }
 
-  // 3. Seed Services
+  // 3. Seed Commercial Products (Preserving original images)
+  const initialProducts = [
+    {
+      slug: "midea-v8-vrf-system",
+      title: "Midea V8 Series VRF System",
+      category: "VRF & Central Air Conditioning",
+      brand: "Midea",
+      capacity: "88 HP Modular Capacity",
+      warranty: "5 Years Compressor Warranty",
+      description:
+        "High-efficiency commercial Variable Refrigerant Flow (VRF) air conditioning solution with HyperLink communication technology and all-DC inverter compressors for modern commercial towers and factories.",
+      keyFeatures:
+        "ShieldBox enclosed electrical architecture, continuous heating during defrost, up to 1000m total piping length, smart BMS cloud control integration.",
+      image: "/aeromax-hero.png",
+      published: true,
+      images: [
+        { url: "/aeromax-hero.png", order: 0, isPrimary: true },
+      ],
+    },
+    {
+      slug: "blue-star-heavy-duty-vrf",
+      title: "Blue Star Heavy-Duty VRF System",
+      category: "Commercial HVAC Systems",
+      brand: "Blue Star",
+      capacity: "76 HP Heavy-Duty Cooling",
+      warranty: "3 Years Comprehensive Warranty",
+      description:
+        "Heavy-duty industrial VRF systems engineered for high-ambient Indian weather conditions, featuring high-COP tandem scroll compressors and anti-corrosive gold fin coils.",
+      keyFeatures:
+        "Engineered for 52°C extreme ambient conditions, intelligent oil return management, low noise aero-blade fans, fast pull-down cooling.",
+      image: "/project-nathfoil.jpg",
+      published: true,
+      images: [
+        { url: "/project-nathfoil.jpg", order: 0, isPrimary: true },
+      ],
+    },
+    {
+      slug: "carrier-cleanroom-ahu-vrf",
+      title: "Carrier Cleanroom AHU & VRF Package",
+      category: "Pharma & Cleanroom HVAC",
+      brand: "Carrier",
+      capacity: "66 HP Dual-Stage VRF + AHU",
+      warranty: "3 Years Unit Warranty",
+      description:
+        "Specialized cleanroom HVAC and Air Handling Unit (AHU) package engineered for pharmaceutical plants, precision laboratories, and electronics manufacturing facilities.",
+      keyFeatures:
+        "HEPA filtration compatibility, precise ±0.5°C temperature calibration, dynamic relative humidity control, airtight double-skin casing.",
+      image: "/project-warren.jpg",
+      published: true,
+      images: [
+        { url: "/project-warren.jpg", order: 0, isPrimary: true },
+      ],
+    },
+  ];
+
+  for (const prod of initialProducts) {
+    const existing = await prisma.product.findUnique({
+      where: { slug: prod.slug },
+      include: { images: true },
+    });
+
+    if (!existing) {
+      await prisma.product.create({
+        data: {
+          slug: prod.slug,
+          title: prod.title,
+          category: prod.category,
+          brand: prod.brand,
+          capacity: prod.capacity,
+          warranty: prod.warranty,
+          description: prod.description,
+          keyFeatures: prod.keyFeatures,
+          image: prod.image,
+          published: prod.published,
+          images: {
+            create: prod.images.map((img) => ({
+              url: img.url,
+              order: img.order,
+              isPrimary: img.isPrimary,
+            })),
+          },
+        },
+      });
+      console.log(`✓ Product created: ${prod.title}`);
+    } else {
+      console.log(`- Product already exists: ${prod.title}`);
+    }
+  }
+
+  // 4. Seed Services
   const initialServices = [
     {
       slug: "mechanical",
@@ -218,13 +307,13 @@ async function main() {
     }
   }
 
-  // 4. Seed Hero Slides
+  // 5. Seed Hero Slides
   const initialHeroSlides = [
     {
       slideNumber: "01",
-      dwg: "Project #1",
+      dwg: "Product #1",
       title: "ABS Airtech Facility",
-      slug: "abs-airtech",
+      slug: "midea-v8-vrf-system",
       type: "88 HP Midea VRF System",
       location: "Chikaltha MIDC, Aurangabad",
       image: "/aeromax-hero.png",
@@ -238,9 +327,9 @@ async function main() {
     },
     {
       slideNumber: "02",
-      dwg: "Project #2",
+      dwg: "Product #2",
       title: "Nathfoil Industrial Plant",
-      slug: "nathfoil-project",
+      slug: "blue-star-heavy-duty-vrf",
       type: "76 HP Bluestar Heavy VRF System",
       location: "Shendra DMIC, Auric City",
       image: "/project-nathfoil.jpg",
@@ -254,9 +343,9 @@ async function main() {
     },
     {
       slideNumber: "03",
-      dwg: "Project #3",
+      dwg: "Product #3",
       title: "Warren Remedies Pharma Facility",
-      slug: "warren-remedies-pvt-ltd",
+      slug: "carrier-cleanroom-ahu-vrf",
       type: "66 HP Carrier VRF Cleanroom Network",
       location: "Shendra DMIC, Maharashtra",
       image: "/project-warren.jpg",

@@ -9,7 +9,7 @@ import { useFeedback } from "@/context/feedback-context";
 import {
   LayoutDashboard,
   Inbox,
-  FolderKanban,
+  Package,
   Layers,
   MonitorPlay,
   ShieldAlert,
@@ -65,10 +65,10 @@ export default function AdminLayout({
       active: pathname.startsWith("/admin/inquiries"),
     },
     {
-      label: "Project Manager",
-      href: "/admin/projects",
-      icon: FolderKanban,
-      active: pathname.startsWith("/admin/projects"),
+      label: "Product Manager",
+      href: "/admin/products",
+      icon: Package,
+      active: pathname.startsWith("/admin/products"),
     },
     {
       label: "Services",

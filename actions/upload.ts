@@ -72,3 +72,12 @@ export async function uploadProjectMediaAction(
     };
   }
 }
+
+/**
+ * Server Action: Upload product images and documents to Supabase Storage
+ */
+export async function uploadProductMediaAction(
+  formData: FormData
+): Promise<ActionResult<{ url: string; path: string }>> {
+  return uploadProjectMediaAction(formData);
+}

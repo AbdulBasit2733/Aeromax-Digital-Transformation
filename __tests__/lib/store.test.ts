@@ -10,6 +10,13 @@ vi.mock("@/lib/prisma", () => ({
       update: vi.fn().mockResolvedValue({}),
       delete: vi.fn().mockResolvedValue({}),
     },
+    product: {
+      findMany: vi.fn().mockResolvedValue([]),
+      findUnique: vi.fn().mockResolvedValue(null),
+      create: vi.fn().mockResolvedValue({}),
+      update: vi.fn().mockResolvedValue({}),
+      delete: vi.fn().mockResolvedValue({}),
+    },
     service: {
       findMany: vi.fn().mockResolvedValue([]),
       findUnique: vi.fn().mockResolvedValue(null),
@@ -36,12 +43,13 @@ vi.mock("@/lib/prisma", () => ({
 }));
 
 import { store } from "@/lib/store";
-import type { ProjectItem, ServiceItem, HeroSlideItem } from "@/lib/store";
+import type { ProjectItem, ProductItem, ServiceItem, HeroSlideItem } from "@/lib/store";
 
 // Reset global in-memory state before each test
 beforeEach(() => {
   delete process.env.DATABASE_URL;
   global.__aeromaxProjects = undefined;
+  global.__aeromaxProducts = undefined;
   global.__aeromaxServices = undefined;
   global.__aeromaxHeroSlides = undefined;
   global.__aeromaxInquiries = undefined;
@@ -313,6 +321,102 @@ describe("store.deleteHeroSlide", () => {
 
   it("returns false for a missing id", async () => {
     const result = await store.deleteHeroSlide("99");
+    expect(result).toBe(false);
+  });
+});
+
+
+// ── Products ────────────────────────────────────────────────────────
+
+describe("store.getProducts", () => {
+  it("returns initial 3 products", async () => {
+    const products = await store.getProducts();
+    expect(products).toHaveLength(3);
+    expect(products[0].slug).toBe("midea-v8-vrf-system");
+    expect(products[1].slug).toBe("blue-star-heavy-duty-vrf");
+    expect(products[2].slug).toBe("carrier-cleanroom-ahu-vrf");
+  });
+});
+
+describe("store.getProductBySlug", () => {
+  it("returns the correct product for 'midea-v8-vrf-system'", async () => {
+    const product = await store.getProductBySlug("midea-v8-vrf-system");
+    expect(product).toBeDefined();
+    expect(product!.title).toBe("Midea V8 Series VRF System");
+    expect(product!.brand).toBe("Midea");
+    expect(product!.capacity).toBe("88 HP Modular Capacity");
+  });
+
+  it("returns undefined for a nonexistent slug", async () => {
+    const product = await store.getProductBySlug("nonexistent");
+    expect(product).toBeUndefined();
+  });
+});
+
+describe("store.addProduct", () => {
+  const newProduct: ProductItem = {
+    slug: "new-product",
+    title: "New Product",
+    category: "HVAC",
+    brand: "Daikin",
+    capacity: "50 HP",
+    warranty: "2 Years",
+    description: "Test description",
+    keyFeatures: "Test features",
+    image: "/test.png",
+    published: true,
+  };
+
+  it("adds a new product to the list", async () => {
+    await store.addProduct(newProduct);
+    const products = await store.getProducts();
+    expect(products).toHaveLength(4);
+    expect(products.some((p) => p.slug === "new-product")).toBe(true);
+  });
+
+  it("upserts an existing slug instead of duplicating", async () => {
+    const updated: ProductItem = {
+      ...newProduct,
+      slug: "midea-v8-vrf-system",
+      title: "Updated Title",
+    };
+    await store.addProduct(updated);
+    const products = await store.getProducts();
+    expect(products).toHaveLength(3);
+    const found = await store.getProductBySlug("midea-v8-vrf-system");
+    expect(found!.title).toBe("Updated Title");
+  });
+});
+
+describe("store.updateProduct", () => {
+  it("updates fields and returns the updated product", async () => {
+    const result = await store.updateProduct("midea-v8-vrf-system", {
+      title: "Renamed VRF System",
+      capacity: "100 HP",
+    });
+    expect(result).not.toBeNull();
+    expect(result!.title).toBe("Renamed VRF System");
+    expect(result!.capacity).toBe("100 HP");
+  });
+
+  it("returns null for a missing slug", async () => {
+    const result = await store.updateProduct("nonexistent", { title: "x" });
+    expect(result).toBeNull();
+  });
+});
+
+describe("store.deleteProduct", () => {
+  it("removes the product and returns true", async () => {
+    const result = await store.deleteProduct("midea-v8-vrf-system");
+    expect(result).toBe(true);
+    const products = await store.getProducts();
+    expect(products).toHaveLength(2);
+    const deleted = await store.getProductBySlug("midea-v8-vrf-system");
+    expect(deleted).toBeUndefined();
+  });
+
+  it("returns false for a missing slug", async () => {
+    const result = await store.deleteProduct("nonexistent");
     expect(result).toBe(false);
   });
 });

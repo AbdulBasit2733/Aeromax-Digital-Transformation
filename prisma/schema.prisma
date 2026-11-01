@@ -90,6 +90,45 @@ model ProjectImage {
   @@map("project_images")
 }
 
+model Product {
+  id          String         @id @default(uuid())
+  slug        String         @unique
+  title       String
+  category    String
+  brand       String
+  capacity    String         @default("Commercial Grade")
+  warranty    String         @default("1 Year Standard")
+  description String         @db.Text
+  keyFeatures String         @db.Text
+  image       String         @default("/aeromax-hero.png")
+  published   Boolean        @default(true)
+  images      ProductImage[]
+  createdAt   DateTime       @default(now()) @map("created_at")
+  updatedAt   DateTime       @updatedAt @map("updated_at")
+
+  @@index([slug])
+  @@index([published])
+  @@index([category])
+  @@index([createdAt])
+  @@map("products")
+}
+
+model ProductImage {
+  id        String   @id @default(uuid())
+  productId String   @map("product_id")
+  url       String
+  order     Int
+  isPrimary Boolean  @default(false) @map("is_primary")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+  @@index([productId, isPrimary])
+  @@index([productId, order])
+  @@map("product_images")
+}
+
 model Service {
   id         String   @id @default(uuid())
   slug       String   @unique
