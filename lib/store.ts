@@ -60,6 +60,7 @@ export interface ServiceItem {
   highlights: string[];
   standards: string;
   icon: string;
+  image?: string;
   sortOrder: number;
   published: boolean;
 }
@@ -69,6 +70,7 @@ export interface HeroSlideItem {
   dwg: string;
   title: string;
   slug: string;
+  targetType?: "project" | "product";
   type: string;
   location: string;
   image: string;
@@ -996,6 +998,7 @@ export const store = {
             highlights: s.highlights,
             standards: s.standards,
             icon: s.icon,
+            image: (s as any).image || "/aeromax-hero.png",
             sortOrder: s.sortOrder,
             published: s.published,
           }));
@@ -1022,6 +1025,7 @@ export const store = {
             highlights: s.highlights,
             standards: s.standards,
             icon: s.icon,
+            image: (s as any).image || "/aeromax-hero.png",
             sortOrder: s.sortOrder,
             published: s.published,
           };
@@ -1053,6 +1057,7 @@ export const store = {
             highlights: service.highlights,
             standards: service.standards,
             icon: service.icon,
+            image: service.image || "/aeromax-hero.png",
             sortOrder: service.sortOrder,
             published: service.published,
           },
@@ -1086,6 +1091,7 @@ export const store = {
           highlights: updated.highlights,
           standards: updated.standards,
           icon: updated.icon,
+          image: (updated as any).image || "/aeromax-hero.png",
           sortOrder: updated.sortOrder,
           published: updated.published,
         };
@@ -1133,6 +1139,7 @@ export const store = {
             dwg: s.dwg,
             title: s.title,
             slug: s.slug,
+            targetType: ((s as any).targetType as "project" | "product") || "project",
             type: s.type,
             location: s.location,
             image: s.image,
@@ -1164,6 +1171,7 @@ export const store = {
             dwg: s.dwg,
             title: s.title,
             slug: s.slug,
+            targetType: ((s as any).targetType as "project" | "product") || "project",
             type: s.type,
             location: s.location,
             image: s.image,
@@ -1200,6 +1208,7 @@ export const store = {
             dwg: slide.dwg,
             title: slide.title,
             slug: slide.slug,
+            targetType: slide.targetType || "project",
             type: slide.type,
             location: slide.location,
             image: slide.image,
@@ -1238,6 +1247,7 @@ export const store = {
           dwg: updated.dwg,
           title: updated.title,
           slug: updated.slug,
+          targetType: ((updated as any).targetType as "project" | "product") || "project",
           type: updated.type,
           location: updated.location,
           image: updated.image,
