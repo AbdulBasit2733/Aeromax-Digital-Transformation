@@ -6,6 +6,7 @@ import { useState, useEffect } from "react";
 import { PublicHeader } from "@/components/public-header";
 import { PublicFooter } from "@/components/public-footer";
 import { ProductImageSliderDialog } from "@/components/product-image-slider-dialog";
+import { CoolingCalculator } from "@/components/cooling-calculator";
 import { useFeedback } from "@/context/feedback-context";
 import { submitInquiryAction } from "@/actions/inquiries";
 import { getServicesAction } from "@/actions/services";
@@ -167,6 +168,14 @@ export default function Home() {
     }
   };
 
+  const handleApplyEstimate = (summary: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      service: "HVAC",
+      message: summary,
+    }));
+  };
+
   return (
     <div className="flex flex-col min-h-screen">
       <PublicHeader />
@@ -295,14 +304,14 @@ export default function Home() {
                     className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-white px-5 py-3.5 rounded bg-[#1e253d] border border-slate-700 hover:border-[#d99a36] hover:bg-[#252f4e] transition-all"
                   >
                     <Compass className="h-4 w-4 text-[#d99a36]" />
-                    <span>Request Engineering Audit</span>
+                    <span>Get a Quote</span>
                   </Link>
                   <Link
                     href="/#services"
                     className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400 hover:text-[#d99a36] py-2 transition-colors ml-1"
                   >
                     <Layers className="h-3.5 w-3.5 text-[#d99a36]" />
-                    <span>Capabilities</span>
+                    <span>Services</span>
                   </Link>
                 </div>
 
@@ -328,72 +337,107 @@ export default function Home() {
                 {heroSlides.length > 0 && (
                   <>
                     {/* Top Architectural Telemetry Tag (Boundless floating HUD) */}
-                    <div className="flex items-center justify-between text-xs gap-3">
-                      <div className="bg-[#131726]/85 backdrop-blur-md px-3.5 py-1.5 rounded-lg border border-slate-700/80 flex items-center gap-2 shadow-xl">
-                        <Activity className="h-3.5 w-3.5 text-[#d99a36] animate-pulse" />
-                        <span className="font-mono text-[10px] uppercase font-bold text-slate-200 tracking-wider">
-                          {heroSlides[activeSlide]?.dwg}
-                        </span>
+                    {(heroSlides[activeSlide]?.dwg || heroSlides[activeSlide]?.badge) && (
+                      <div className="flex items-center justify-between text-xs gap-3">
+                        {heroSlides[activeSlide]?.dwg ? (
+                          <div className="bg-[#131726]/85 backdrop-blur-md px-3.5 py-1.5 rounded-lg border border-slate-700/80 flex items-center gap-2 shadow-xl">
+                            <Activity className="h-3.5 w-3.5 text-[#d99a36] animate-pulse" />
+                            <span className="font-mono text-[10px] uppercase font-bold text-slate-200 tracking-wider">
+                              {heroSlides[activeSlide]?.dwg}
+                            </span>
+                          </div>
+                        ) : <div />}
+                        {heroSlides[activeSlide]?.badge ? (
+                          <div className="bg-[#d99a36] text-[#131726] font-mono text-[10px] font-bold px-3 py-1.5 rounded-md tracking-wider uppercase shadow-md flex items-center gap-1.5">
+                            <span className="h-1.5 w-1.5 rounded-full bg-[#131726] animate-ping" />
+                            <span>{heroSlides[activeSlide]?.badge}</span>
+                          </div>
+                        ) : null}
                       </div>
-                      <div className="bg-[#d99a36] text-[#131726] font-mono text-[10px] font-bold px-3 py-1.5 rounded-md tracking-wider uppercase shadow-md flex items-center gap-1.5">
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#131726] animate-ping" />
-                        <span>{heroSlides[activeSlide]?.badge}</span>
-                      </div>
-                    </div>
+                    )}
 
                     {/* Middle Floating Telemetry HUD Cards */}
-                    <div className="my-auto py-6 space-y-4">
-                      {/* Floating HUD Pill 1 (Top-Right aligned) */}
-                      <div className="bg-[#131726]/85 backdrop-blur-md border border-slate-700/80 p-3.5 rounded-xl shadow-2xl space-y-1 max-w-[240px] ml-auto transition-all duration-500">
-                        <div className="flex items-center gap-2.5">
-                          <div className="p-2 rounded-lg bg-[#d99a36]/20 text-[#d99a36]">
-                            <Wind className="h-4 w-4" />
-                          </div>
-                          <div>
-                            <div className="text-[10px] font-mono text-slate-400 uppercase tracking-wider">
-                              {heroSlides[activeSlide]?.metric1Label}
+                    {((heroSlides[activeSlide]?.metric1Label && heroSlides[activeSlide]?.metric1Val) ||
+                      (heroSlides[activeSlide]?.metric2Label && heroSlides[activeSlide]?.metric2Val)) && (
+                      <div className="my-auto py-6 space-y-4">
+                        {/* Floating HUD Pill 1 (Top-Right aligned) */}
+                        {heroSlides[activeSlide]?.metric1Label && heroSlides[activeSlide]?.metric1Val && (
+                          <div className="bg-[#131726]/85 backdrop-blur-md border border-slate-700/80 p-3.5 rounded-xl shadow-2xl space-y-1 max-w-[240px] ml-auto transition-all duration-500">
+                            <div className="flex items-center gap-2.5">
+                              <div className="p-2 rounded-lg bg-[#d99a36]/20 text-[#d99a36]">
+                                <Wind className="h-4 w-4" />
+                              </div>
+                              <div>
+                                <div className="text-[10px] font-mono text-slate-400 uppercase tracking-wider">
+                                  {heroSlides[activeSlide]?.metric1Label}
+                                </div>
+                                <div className="text-xs font-bold text-white font-mono">
+                                  {heroSlides[activeSlide]?.metric1Val}
+                                </div>
+                              </div>
                             </div>
-                            <div className="text-xs font-bold text-white font-mono">
-                              {heroSlides[activeSlide]?.metric1Val}
-                            </div>
                           </div>
-                        </div>
-                      </div>
+                        )}
 
-                      {/* Floating HUD Pill 2 (Bottom-Left aligned) */}
-                      <div className="bg-[#131726]/85 backdrop-blur-md border border-slate-700/80 p-3.5 rounded-xl shadow-2xl flex items-center gap-3 max-w-[260px] mr-auto transition-all duration-500">
-                        <div className="p-2 rounded-lg bg-blue-500/20 text-blue-400">
-                          <Gauge className="h-4 w-4" />
-                        </div>
-                        <div>
-                          <div className="text-[10px] font-mono text-slate-400 uppercase tracking-wider">
-                            {heroSlides[activeSlide]?.metric2Label}
+                        {/* Floating HUD Pill 2 (Bottom-Left aligned) */}
+                        {heroSlides[activeSlide]?.metric2Label && heroSlides[activeSlide]?.metric2Val && (
+                          <div className="bg-[#131726]/85 backdrop-blur-md border border-slate-700/80 p-3.5 rounded-xl shadow-2xl flex items-center gap-3 max-w-[260px] mr-auto transition-all duration-500">
+                            <div className="p-2 rounded-lg bg-blue-500/20 text-blue-400">
+                              <Gauge className="h-4 w-4" />
+                            </div>
+                            <div>
+                              <div className="text-[10px] font-mono text-slate-400 uppercase tracking-wider">
+                                {heroSlides[activeSlide]?.metric2Label}
+                              </div>
+                              <div className="text-xs font-bold text-white font-mono">
+                                {heroSlides[activeSlide]?.metric2Val}
+                              </div>
+                            </div>
                           </div>
-                          <div className="text-xs font-bold text-white font-mono">
-                            {heroSlides[activeSlide]?.metric2Val}
-                          </div>
-                        </div>
+                        )}
                       </div>
-                    </div>
+                    )}
 
                     {/* Bottom Blueprint Spec Banner & Slide Controls */}
                     <div className="bg-[#131726]/90 backdrop-blur-md border border-slate-700/80 rounded-xl p-4 shadow-2xl space-y-3">
                       <div className="flex items-center justify-between text-xs gap-3">
-                        <Link
-                          href={`/projects/${heroSlides[activeSlide]?.slug}`}
-                          className="flex items-center gap-2.5 group hover:text-[#d99a36] transition-colors min-w-0"
-                        >
-                          <div className="h-2 w-2 rounded-full bg-[#d99a36] group-hover:scale-125 transition-transform shrink-0" />
-                          <div className="truncate">
-                            <div className="font-serif text-white font-medium text-sm sm:text-base truncate group-hover:text-[#d99a36] transition-colors">
-                              {heroSlides[activeSlide]?.title}
+                        {heroSlides[activeSlide]?.slug ? (
+                          <Link
+                            href={
+                              heroSlides[activeSlide]?.targetType === "product"
+                                ? `/products/${heroSlides[activeSlide]?.slug}`
+                                : `/projects/${heroSlides[activeSlide]?.slug}`
+                            }
+                            className="flex items-center gap-2.5 group hover:text-[#d99a36] transition-colors min-w-0"
+                          >
+                            <div className="h-2 w-2 rounded-full bg-[#d99a36] group-hover:scale-125 transition-transform shrink-0" />
+                            <div className="truncate">
+                              <div className="font-serif text-white font-medium text-sm sm:text-base truncate group-hover:text-[#d99a36] transition-colors">
+                                {heroSlides[activeSlide]?.title}
+                              </div>
+                              {heroSlides[activeSlide]?.type && (
+                                <div className="text-[11px] font-mono text-slate-400 truncate">
+                                  {heroSlides[activeSlide]?.type}
+                                </div>
+                              )}
                             </div>
-                            <div className="text-[11px] font-mono text-slate-400 truncate">
-                              {heroSlides[activeSlide]?.type}
+                            <ArrowUpRight className="h-3.5 w-3.5 text-[#d99a36] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform shrink-0 ml-1" />
+                          </Link>
+                        ) : (
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="h-2 w-2 rounded-full bg-[#d99a36] shrink-0" />
+                            <div className="truncate">
+                              <div className="font-serif text-white font-medium text-sm sm:text-base truncate">
+                                {heroSlides[activeSlide]?.title}
+                              </div>
+                              {heroSlides[activeSlide]?.type && (
+                                <div className="text-[11px] font-mono text-slate-400 truncate">
+                                  {heroSlides[activeSlide]?.type}
+                                </div>
+                              )}
                             </div>
                           </div>
-                          <ArrowUpRight className="h-3.5 w-3.5 text-[#d99a36] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform shrink-0 ml-1" />
-                        </Link>
+                        )}
 
                         <div className="flex items-center gap-1.5 shrink-0">
                           <span className="text-[11px] font-mono text-slate-400 mr-1.5">
@@ -404,11 +448,11 @@ export default function Home() {
                             onClick={() =>
                               setActiveSlide(
                                 (prev) =>
-                                  (prev - 1 + heroSlides.length) %
-                                  heroSlides.length,
+                                    (prev - 1 + heroSlides.length) %
+                                    heroSlides.length,
                               )
                             }
-                            aria-label="Previous Project Slide"
+                            aria-label="Previous Slide"
                             className="p-1.5 rounded-lg bg-[#1e253d] hover:bg-[#252f4e] text-slate-300 hover:text-white transition-colors"
                           >
                             <ChevronLeft className="h-4 w-4" />
@@ -420,7 +464,7 @@ export default function Home() {
                                 (prev) => (prev + 1) % heroSlides.length,
                               )
                             }
-                            aria-label="Next Project Slide"
+                            aria-label="Next Slide"
                             className="p-1.5 rounded-lg bg-[#1e253d] hover:bg-[#252f4e] text-slate-300 hover:text-white transition-colors"
                           >
                             <ChevronRight className="h-4 w-4" />
@@ -580,7 +624,7 @@ export default function Home() {
                     href="/#approach"
                     className="inline-flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-widest text-[#1d2339] border-b-2 border-[#d99a36] pb-1 hover:text-[#d99a36] transition-colors group"
                   >
-                    <span>Discover Our Approach</span>
+                    <span>Our Approach</span>
                     <ArrowUpRight className="h-4 w-4 text-[#d99a36] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                   </Link>
                 </div>
@@ -636,7 +680,7 @@ export default function Home() {
                     </p>
                   </div>
                   <div className="pt-6 border-t border-slate-100 flex items-center justify-between text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-400 group-hover:text-[#1d2339] transition-colors">
-                    <span>View Service Details</span>
+                    <span>View Details</span>
                     <ArrowUpRight className="h-4 w-4 text-[#d99a36] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                   </div>
                 </Link>
@@ -664,7 +708,7 @@ export default function Home() {
                 href="/products"
                 className="inline-flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-wider text-[#d99a36] hover:text-[#f4d180] transition-colors mt-4 sm:mt-0"
               >
-                <span>View Complete Product Line</span>
+                <span>View All Products</span>
                 <ArrowUpRight className="h-4 w-4" />
               </Link>
             </div>
@@ -722,7 +766,7 @@ export default function Home() {
                           <span>{product.warranty}</span>
                         </span>
                         <span className="flex items-center gap-1 text-[#d99a36] group-hover:translate-x-0.5 transition-transform">
-                          <span>View Specs</span>
+                          <span>View Details</span>
                           <ArrowUpRight className="h-4 w-4" />
                         </span>
                       </div>
@@ -754,6 +798,9 @@ export default function Home() {
             )}
           </div>
         </section>
+
+        {/* SECTION: INTERACTIVE COOLING & TONNAGE CALCULATOR */}
+        <CoolingCalculator onApplyEstimate={handleApplyEstimate} />
 
         {/* SECTION 04: OUR APPROACH */}
         <section id="approach" className="section-light section-pad bg-white">
@@ -1066,11 +1113,11 @@ export default function Home() {
                     className="w-full h-12  bg-[#1d2339] text-white hover:bg-[#252f49] text-xs font-mono font-bold tracking-widest uppercase flex items-center justify-center gap-2 rounded-lg cursor-pointer transition-colors shadow-md group"
                   >
                     {isSubmitting ? (
-                      "Transmitting Specification..."
+                      "Sending Inquiry..."
                     ) : (
                       <>
                         <Send className="sm:h-4 sm:w-4 h-8 w-8 text-[#d99a36] group-hover:translate-x-0.5 transition-transform" />
-                        <span className=" text-wrap">Send Inquiry to Engineering Desk</span>
+                        <span className=" text-wrap">Send Inquiry</span>
                       </>
                     )}
                   </Button>

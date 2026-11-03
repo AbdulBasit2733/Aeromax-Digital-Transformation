@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
-import { HeroSlideItem } from "@/lib/store";
+import Link from "next/link";
+import { HeroSlideItem, ProjectItem, ProductItem } from "@/lib/store";
 import { useFeedback } from "@/context/feedback-context";
 import { compressImageFile } from "@/lib/image-compressor";
 import {
@@ -12,6 +13,8 @@ import {
   deleteHeroSlideAction,
   toggleHeroSlidePublishedAction,
 } from "@/actions/hero";
+import { getProjectsAction } from "@/actions/projects";
+import { getProductsAction } from "@/actions/products";
 import { uploadProjectMediaAction } from "@/actions/upload";
 import { usePaginatedSearch } from "@/hooks/use-paginated-search";
 import { SearchPagination } from "@/components/admin/search-pagination";
@@ -21,6 +24,8 @@ import {
   Trash2,
   Upload,
   GripVertical,
+  ExternalLink,
+  Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -36,6 +41,8 @@ import {
 export default function AdminHeroPage() {
   const { showSuccess, showError, showConfirm } = useFeedback();
   const [slides, setSlides] = useState<HeroSlideItem[]>([]);
+  const [availableProjects, setAvailableProjects] = useState<ProjectItem[]>([]);
+  const [availableProducts, setAvailableProducts] = useState<ProductItem[]>([]);
   const [dialogMode, setDialogMode] = useState<"create" | "edit" | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -46,6 +53,7 @@ export default function AdminHeroPage() {
     dwg: "",
     title: "",
     slug: "",
+    targetType: "project" as "project" | "product",
     type: "",
     location: "",
     image: "/aeromax-hero.png",
@@ -55,6 +63,7 @@ export default function AdminHeroPage() {
     metric2Val: "",
     badge: "",
     sortOrder: 0,
+    published: true,
   });
 
   const sortedSlides = [...slides].sort((a, b) => a.sortOrder - b.sortOrder);
@@ -90,6 +99,16 @@ export default function AdminHeroPage() {
         setSlides(res.data.sort((a, b) => a.sortOrder - b.sortOrder));
       }
     });
+    getProjectsAction().then((res) => {
+      if (!ignore && res.success && res.data) {
+        setAvailableProjects(res.data);
+      }
+    });
+    getProductsAction().then((res) => {
+      if (!ignore && res.success && res.data) {
+        setAvailableProducts(res.data);
+      }
+    });
     return () => {
       ignore = true;
     };
@@ -101,6 +120,7 @@ export default function AdminHeroPage() {
       dwg: "",
       title: "",
       slug: "",
+      targetType: "project",
       type: "",
       location: "",
       image: "/aeromax-hero.png",
@@ -110,6 +130,7 @@ export default function AdminHeroPage() {
       metric2Val: "",
       badge: "",
       sortOrder: slides.length,
+      published: true,
     });
   };
 
@@ -122,21 +143,66 @@ export default function AdminHeroPage() {
   const handleOpenEdit = (slide: HeroSlideItem) => {
     setFormData({
       id: slide.id,
-      dwg: slide.dwg,
+      dwg: slide.dwg || "",
       title: slide.title,
-      slug: slide.slug,
-      type: slide.type,
-      location: slide.location,
-      image: slide.image,
-      metric1Label: slide.metric1Label,
-      metric1Val: slide.metric1Val,
-      metric2Label: slide.metric2Label,
-      metric2Val: slide.metric2Val,
-      badge: slide.badge,
+      slug: slide.slug || "",
+      targetType: slide.targetType || "project",
+      type: slide.type || "",
+      location: slide.location || "",
+      image: slide.image || "/aeromax-hero.png",
+      metric1Label: slide.metric1Label || "",
+      metric1Val: slide.metric1Val || "",
+      metric2Label: slide.metric2Label || "",
+      metric2Val: slide.metric2Val || "",
+      badge: slide.badge || "",
       sortOrder: slide.sortOrder,
+      published: slide.published,
     });
     setEditingId(slide.id);
     setDialogMode("edit");
+  };
+
+  const handleAutofillSelection = (slug: string, targetType: "project" | "product") => {
+    if (!slug) return;
+    if (targetType === "project") {
+      const proj = availableProjects.find((p) => p.slug === slug);
+      if (proj) {
+        setFormData((prev) => ({
+          ...prev,
+          title: proj.title,
+          slug: proj.slug,
+          targetType: "project",
+          type: proj.type || prev.type,
+          location: proj.location || prev.location,
+          image: proj.image || prev.image,
+          dwg: prev.dwg || `Project #${proj.slug.slice(0, 8)}`,
+          metric1Label: prev.metric1Label || "Timeline",
+          metric1Val: prev.metric1Val || proj.duration || "Completed",
+          metric2Label: prev.metric2Label || "Scope",
+          metric2Val: prev.metric2Val || "Certified Install",
+          badge: prev.badge || "Featured Project",
+        }));
+      }
+    } else {
+      const prod = availableProducts.find((p) => p.slug === slug);
+      if (prod) {
+        setFormData((prev) => ({
+          ...prev,
+          title: prod.title,
+          slug: prod.slug,
+          targetType: "product",
+          type: prod.capacity ? `${prod.brand} • ${prod.capacity}` : prod.category,
+          location: prod.brand || "Industrial Supply",
+          image: prod.image || prev.image,
+          dwg: prev.dwg || `Product #${prod.slug.slice(0, 8)}`,
+          metric1Label: prev.metric1Label || "Category",
+          metric1Val: prev.metric1Val || prod.category,
+          metric2Label: prev.metric2Label || "Warranty",
+          metric2Val: prev.metric2Val || prod.warranty || "Standard",
+          badge: prev.badge || "Featured Product",
+        }));
+      }
+    }
   };
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -347,8 +413,23 @@ export default function AdminHeroPage() {
                     <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wider">
                       Slide {slide.id} • Sort: {slide.sortOrder}
                     </span>
+                    <Badge variant="outline" className="text-[10px] font-mono capitalize">
+                      {slide.targetType === "product" ? "Product" : "Project"}
+                    </Badge>
                   </div>
-                  <h3 className="text-lg font-serif text-white">{slide.title}</h3>
+                  <div className="flex items-center gap-2">
+                    <h3 className="text-lg font-serif text-white">{slide.title}</h3>
+                    {slide.slug && (
+                      <Link
+                        href={`/${slide.targetType === "product" ? "products" : "projects"}/${slide.slug}`}
+                        target="_blank"
+                        className="text-slate-400 hover:text-[#d99a36] transition-colors"
+                        title="View live page"
+                      >
+                        <ExternalLink className="h-3.5 w-3.5" />
+                      </Link>
+                    )}
+                  </div>
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-[#d99a36] block">
                     {slide.type}
                   </span>
@@ -439,17 +520,69 @@ export default function AdminHeroPage() {
           </DialogHeader>
 
           <form onSubmit={handleSubmitSlide} className="space-y-4 py-2">
+            {/* Target Type Selector & Quick Autofill */}
+            <div className="space-y-2 p-3 bg-slate-900/60 border border-slate-700 rounded-lg">
+              <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block">
+                Target Entity Type
+              </label>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setFormData({ ...formData, targetType: "project" })}
+                  className={`py-2 px-3 text-xs font-mono font-semibold rounded border transition-colors ${
+                    formData.targetType === "project"
+                      ? "bg-[#d99a36] text-[#131726] border-[#d99a36]"
+                      : "bg-slate-800 text-slate-300 border-slate-700 hover:border-slate-600"
+                  }`}
+                >
+                  Featured Project
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFormData({ ...formData, targetType: "product" })}
+                  className={`py-2 px-3 text-xs font-mono font-semibold rounded border transition-colors ${
+                    formData.targetType === "product"
+                      ? "bg-[#d99a36] text-[#131726] border-[#d99a36]"
+                      : "bg-slate-800 text-slate-300 border-slate-700 hover:border-slate-600"
+                  }`}
+                >
+                  Commercial Product
+                </button>
+              </div>
+
+              {/* Quick Autofill Selector */}
+              <div className="pt-2 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center gap-2">
+                <span className="text-[11px] font-mono text-slate-400 flex items-center gap-1 shrink-0">
+                  <Sparkles className="h-3 w-3 text-[#d99a36]" />
+                  Quick Autofill:
+                </span>
+                <select
+                  onChange={(e) => handleAutofillSelection(e.target.value, formData.targetType)}
+                  defaultValue=""
+                  className="w-full h-8 px-2 text-xs bg-slate-950 border border-slate-700 rounded text-slate-200 focus:outline-none focus:border-[#d99a36]"
+                >
+                  <option value="" disabled>
+                    -- Pick an existing {formData.targetType === "product" ? "product" : "project"} to fill fields --
+                  </option>
+                  {(formData.targetType === "project" ? availableProjects : availableProducts).map((item) => (
+                    <option key={item.slug} value={item.slug}>
+                      {item.title} ({item.slug})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="space-y-1">
                 <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-                  Slide ID *
+                  Slide ID (Optional)
                 </label>
                 <input
                   type="text"
-                  required
                   value={formData.id}
                   onChange={(e) => setFormData({ ...formData, id: e.target.value })}
-                  placeholder="e.g. 04"
+                  placeholder="e.g. 04 (Auto)"
                   disabled={dialogMode === "edit"}
                   className="w-full h-10 px-3 text-sm bg-slate-900 border border-slate-700 rounded text-white focus:outline-none focus:ring-2 focus:ring-[#d99a36] disabled:opacity-50"
                 />
@@ -457,14 +590,13 @@ export default function AdminHeroPage() {
 
               <div className="space-y-1">
                 <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-                  Project Reference / Tag *
+                  DWG / Header Tag (Optional)
                 </label>
                 <input
                   type="text"
-                  required
                   value={formData.dwg}
                   onChange={(e) => setFormData({ ...formData, dwg: e.target.value })}
-                  placeholder="e.g. Featured Project"
+                  placeholder="e.g. Project #01 or Product Showcase"
                   className="w-full h-10 px-3 text-sm bg-slate-900 border border-slate-700 rounded text-white focus:outline-none focus:ring-2 focus:ring-[#d99a36]"
                 />
               </div>
@@ -492,21 +624,20 @@ export default function AdminHeroPage() {
                   required
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                  placeholder="e.g. Endurance Technologies Facility"
+                  placeholder="e.g. ABS Airtech Facility or Midea V8 Series"
                   className="w-full h-10 px-3 text-sm bg-slate-900 border border-slate-700 rounded text-white focus:outline-none focus:ring-2 focus:ring-[#d99a36]"
                 />
               </div>
 
               <div className="space-y-1">
                 <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-                  Project Slug *
+                  Slug (Optional - links to details)
                 </label>
                 <input
                   type="text"
-                  required
                   value={formData.slug}
                   onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
-                  placeholder="e.g. endurance-technologies"
+                  placeholder="e.g. abs-airtech"
                   className="w-full h-10 px-3 text-sm bg-slate-900 border border-slate-700 rounded text-white focus:outline-none focus:ring-2 focus:ring-[#d99a36]"
                 />
               </div>
@@ -515,28 +646,26 @@ export default function AdminHeroPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1">
                 <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-                  System Type *
+                  System Type / Category (Optional)
                 </label>
                 <input
                   type="text"
-                  required
                   value={formData.type}
                   onChange={(e) => setFormData({ ...formData, type: e.target.value })}
-                  placeholder="e.g. 110 HP Daikin VRV System"
+                  placeholder="e.g. 88 HP Midea VRF System"
                   className="w-full h-10 px-3 text-sm bg-slate-900 border border-slate-700 rounded text-white focus:outline-none focus:ring-2 focus:ring-[#d99a36]"
                 />
               </div>
 
               <div className="space-y-1">
                 <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-                  Location *
+                  Location / Manufacturer (Optional)
                 </label>
                 <input
                   type="text"
-                  required
                   value={formData.location}
                   onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                  placeholder="e.g. Waluj MIDC, Aurangabad"
+                  placeholder="e.g. Shendra DMIC, Aurangabad"
                   className="w-full h-10 px-3 text-sm bg-slate-900 border border-slate-700 rounded text-white focus:outline-none focus:ring-2 focus:ring-[#d99a36]"
                 />
               </div>
@@ -545,27 +674,25 @@ export default function AdminHeroPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1">
                 <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-                  Metric 1 Label *
+                  Metric 1 Label (Optional)
                 </label>
                 <input
                   type="text"
-                  required
                   value={formData.metric1Label}
                   onChange={(e) => setFormData({ ...formData, metric1Label: e.target.value })}
-                  placeholder="e.g. Thermal COP"
+                  placeholder="e.g. Cooling Efficiency"
                   className="w-full h-10 px-3 text-sm bg-slate-900 border border-slate-700 rounded text-white focus:outline-none focus:ring-2 focus:ring-[#d99a36]"
                 />
               </div>
               <div className="space-y-1">
                 <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-                  Metric 1 Value *
+                  Metric 1 Value (Optional)
                 </label>
                 <input
                   type="text"
-                  required
                   value={formData.metric1Val}
                   onChange={(e) => setFormData({ ...formData, metric1Val: e.target.value })}
-                  placeholder="e.g. 4.8 High-Efficiency"
+                  placeholder="e.g. High Energy Savings"
                   className="w-full h-10 px-3 text-sm bg-slate-900 border border-slate-700 rounded text-white focus:outline-none focus:ring-2 focus:ring-[#d99a36]"
                 />
               </div>
@@ -574,24 +701,22 @@ export default function AdminHeroPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1">
                 <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-                  Metric 2 Label *
+                  Metric 2 Label (Optional)
                 </label>
                 <input
                   type="text"
-                  required
                   value={formData.metric2Label}
                   onChange={(e) => setFormData({ ...formData, metric2Label: e.target.value })}
-                  placeholder="e.g. Hold Pressure"
+                  placeholder="e.g. Testing Verification"
                   className="w-full h-10 px-3 text-sm bg-slate-900 border border-slate-700 rounded text-white focus:outline-none focus:ring-2 focus:ring-[#d99a36]"
                 />
               </div>
               <div className="space-y-1">
                 <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-                  Metric 2 Value *
+                  Metric 2 Value (Optional)
                 </label>
                 <input
                   type="text"
-                  required
                   value={formData.metric2Val}
                   onChange={(e) => setFormData({ ...formData, metric2Val: e.target.value })}
                   placeholder="e.g. Leak-Proof Tested"
@@ -602,16 +727,28 @@ export default function AdminHeroPage() {
 
             <div className="space-y-1">
               <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-                Badge Text *
+                Badge Text (Optional)
               </label>
               <input
                 type="text"
-                required
                 value={formData.badge}
                 onChange={(e) => setFormData({ ...formData, badge: e.target.value })}
-                placeholder="e.g. LIVE COMMISSIONED SPEC"
+                placeholder="e.g. Running Successfully or Inverter VRF Spec"
                 className="w-full h-10 px-3 text-sm bg-slate-900 border border-slate-700 rounded text-white focus:outline-none focus:ring-2 focus:ring-[#d99a36]"
               />
+            </div>
+
+            <div className="flex items-center gap-2.5 p-3 bg-slate-900/60 border border-slate-700 rounded">
+              <input
+                id="heroPublished"
+                type="checkbox"
+                checked={formData.published}
+                onChange={(e) => setFormData({ ...formData, published: e.target.checked })}
+                className="w-4 h-4 accent-[#d99a36] rounded cursor-pointer"
+              />
+              <label htmlFor="heroPublished" className="text-xs text-slate-200 font-semibold cursor-pointer">
+                Published (Active on Landing Page Carousel)
+              </label>
             </div>
 
             <div className="space-y-2">

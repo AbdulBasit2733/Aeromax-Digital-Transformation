@@ -41,6 +41,7 @@ export interface ProductImage {
 export interface ProductItem {
   slug: string;
   title: string;
+  modelNumber?: string;
   category: string;
   brand: string;
   capacity: string;
@@ -89,6 +90,18 @@ export interface SecurityLog {
   event: "login_success" | "login_failed" | "rate_limited" | "inquiry_received" | "status_updated";
   ip: string;
   detail: string;
+}
+
+interface RawProductWithModel {
+  modelNumber?: string | null;
+}
+
+interface RawServiceWithImage {
+  image?: string | null;
+}
+
+interface RawHeroSlideWithType {
+  targetType?: string | null;
 }
 
 // Global in-memory storage persisted across hot-reloads in Node runtime
@@ -317,6 +330,7 @@ const initialHeroSlides: HeroSlideItem[] = [
     dwg: "Project #1",
     title: "ABS Airtech Facility",
     slug: "abs-airtech",
+    targetType: "project",
     type: "88 HP Midea VRF System",
     location: "Chikaltha MIDC, Aurangabad",
     image: "/aeromax-hero.png",
@@ -333,6 +347,7 @@ const initialHeroSlides: HeroSlideItem[] = [
     dwg: "Project #2",
     title: "Nathfoil Industrial Plant",
     slug: "nathfoil-project",
+    targetType: "project",
     type: "76 HP Bluestar Heavy VRF System",
     location: "Shendra DMIC, Auric City",
     image: "/project-nathfoil.jpg",
@@ -349,6 +364,7 @@ const initialHeroSlides: HeroSlideItem[] = [
     dwg: "Project #3",
     title: "Warren Remedies Pharma Facility",
     slug: "warren-remedies-pvt-ltd",
+    targetType: "project",
     type: "66 HP Carrier VRF Cleanroom Network",
     location: "Shendra DMIC, Maharashtra",
     image: "/project-warren.jpg",
@@ -753,6 +769,7 @@ export const store = {
             return {
               slug: p.slug,
               title: p.title,
+              modelNumber: (p as unknown as RawProductWithModel).modelNumber ?? undefined,
               category: p.category,
               brand: p.brand,
               capacity: p.capacity,
@@ -790,6 +807,7 @@ export const store = {
           return {
             slug: p.slug,
             title: p.title,
+            modelNumber: (p as unknown as RawProductWithModel).modelNumber ?? undefined,
             category: p.category,
             brand: p.brand,
             capacity: p.capacity,
@@ -831,6 +849,7 @@ export const store = {
           data: {
             slug: product.slug,
             title: product.title,
+            modelNumber: product.modelNumber,
             category: product.category,
             brand: product.brand,
             capacity: product.capacity,
@@ -855,6 +874,7 @@ export const store = {
         return {
           slug: created.slug,
           title: created.title,
+          modelNumber: (created as unknown as RawProductWithModel).modelNumber ?? undefined,
           category: created.category,
           brand: created.brand,
           capacity: created.capacity,
@@ -933,6 +953,7 @@ export const store = {
           const res: ProductItem = {
             slug: refreshed.slug,
             title: refreshed.title,
+            modelNumber: (refreshed as unknown as RawProductWithModel).modelNumber ?? undefined,
             category: refreshed.category,
             brand: refreshed.brand,
             capacity: refreshed.capacity,
@@ -998,7 +1019,7 @@ export const store = {
             highlights: s.highlights,
             standards: s.standards,
             icon: s.icon,
-            image: (s as any).image || "/aeromax-hero.png",
+            image: (s as unknown as RawServiceWithImage).image || "/aeromax-hero.png",
             sortOrder: s.sortOrder,
             published: s.published,
           }));
@@ -1025,7 +1046,7 @@ export const store = {
             highlights: s.highlights,
             standards: s.standards,
             icon: s.icon,
-            image: (s as any).image || "/aeromax-hero.png",
+            image: (s as unknown as RawServiceWithImage).image || "/aeromax-hero.png",
             sortOrder: s.sortOrder,
             published: s.published,
           };
@@ -1091,7 +1112,7 @@ export const store = {
           highlights: updated.highlights,
           standards: updated.standards,
           icon: updated.icon,
-          image: (updated as any).image || "/aeromax-hero.png",
+          image: (updated as unknown as RawServiceWithImage).image || "/aeromax-hero.png",
           sortOrder: updated.sortOrder,
           published: updated.published,
         };
@@ -1139,7 +1160,7 @@ export const store = {
             dwg: s.dwg,
             title: s.title,
             slug: s.slug,
-            targetType: ((s as any).targetType as "project" | "product") || "project",
+            targetType: ((s as unknown as RawHeroSlideWithType).targetType as "project" | "product") || "project",
             type: s.type,
             location: s.location,
             image: s.image,
@@ -1171,7 +1192,7 @@ export const store = {
             dwg: s.dwg,
             title: s.title,
             slug: s.slug,
-            targetType: ((s as any).targetType as "project" | "product") || "project",
+            targetType: ((s as unknown as RawHeroSlideWithType).targetType as "project" | "product") || "project",
             type: s.type,
             location: s.location,
             image: s.image,
@@ -1247,7 +1268,7 @@ export const store = {
           dwg: updated.dwg,
           title: updated.title,
           slug: updated.slug,
-          targetType: ((updated as any).targetType as "project" | "product") || "project",
+          targetType: ((updated as unknown as RawHeroSlideWithType).targetType as "project" | "product") || "project",
           type: updated.type,
           location: updated.location,
           image: updated.image,

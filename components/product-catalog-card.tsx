@@ -11,6 +11,7 @@ interface ProductCardProps {
   product: {
     slug: string;
     title: string;
+    modelNumber?: string;
     category: string;
     brand: string;
     capacity: string;
@@ -75,8 +76,15 @@ export function ProductCatalogCard({ product, index }: ProductCardProps) {
           className="p-6 flex-1 flex flex-col justify-between space-y-4"
         >
           <div className="space-y-2">
-            <div className="text-[11px] font-mono text-[#d99a36] uppercase tracking-wider">
-              {product.category}
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-mono text-[#d99a36] uppercase tracking-wider">
+                {product.category}
+              </span>
+              {product.modelNumber && (
+                <span className="text-[10px] font-mono text-cyan-400 bg-cyan-950/60 border border-cyan-500/30 px-1.5 py-0.5 rounded">
+                  {product.modelNumber}
+                </span>
+              )}
             </div>
             <h2 className="text-2xl font-serif font-normal text-white group-hover:text-[#d99a36] transition-colors">
               {product.title}
@@ -96,7 +104,7 @@ export function ProductCatalogCard({ product, index }: ProductCardProps) {
               <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" /> {product.warranty}
             </span>
             <span className="inline-flex items-center gap-1 text-[#d99a36] font-mono font-semibold tracking-wider uppercase text-[11px] group-hover:translate-x-0.5 transition-transform">
-              <span>View Specs</span>
+              <span>View Details</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
             </span>
           </div>

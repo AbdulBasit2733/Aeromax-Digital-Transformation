@@ -52,6 +52,7 @@ export default function AdminProductsPage() {
 
   const [formData, setFormData] = useState({
     title: "",
+    modelNumber: "",
     category: "",
     brand: "",
     capacity: "Commercial Grade",
@@ -59,6 +60,7 @@ export default function AdminProductsPage() {
     description: "",
     keyFeatures: "",
     image: "/aeromax-hero.png",
+    published: true,
   });
   const [formImages, setFormImages] = useState<ProductImage[]>([]);
   const [uploadingImage, setUploadingImage] = useState(false);
@@ -210,6 +212,7 @@ export default function AdminProductsPage() {
   const resetFormData = () => {
     setFormData({
       title: "",
+      modelNumber: "",
       category: "",
       brand: "",
       capacity: "Commercial Grade",
@@ -217,6 +220,7 @@ export default function AdminProductsPage() {
       description: "",
       keyFeatures: "",
       image: "/aeromax-hero.png",
+      published: true,
     });
     setFormImages([]);
   };
@@ -230,6 +234,7 @@ export default function AdminProductsPage() {
   const handleOpenEdit = (product: ProductItem) => {
     setFormData({
       title: product.title,
+      modelNumber: product.modelNumber || "",
       category: product.category,
       brand: product.brand,
       capacity: product.capacity,
@@ -237,6 +242,7 @@ export default function AdminProductsPage() {
       description: product.description,
       keyFeatures: product.keyFeatures,
       image: product.image,
+      published: product.published,
     });
 
     const productImages =
@@ -454,9 +460,16 @@ export default function AdminProductsPage() {
               </div>
 
               <div className="p-5 space-y-3">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#d99a36] block">
-                  {product.category}
-                </span>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#d99a36] block">
+                    {product.category}
+                  </span>
+                  {product.modelNumber && (
+                    <span className="font-mono text-[10px] text-cyan-400 bg-cyan-950/60 border border-cyan-500/30 px-1.5 py-0.5 rounded">
+                      {product.modelNumber}
+                    </span>
+                  )}
+                </div>
 
                 <h3 className="text-xl font-serif text-white">{product.title}</h3>
 
@@ -558,8 +571,8 @@ export default function AdminProductsPage() {
           </DialogHeader>
 
           <form onSubmit={handleSubmitProduct} className="space-y-4 pt-2">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-1">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="space-y-1 sm:col-span-2">
                 <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
                   Product Name *
                 </label>
@@ -575,6 +588,21 @@ export default function AdminProductsPage() {
 
               <div className="space-y-1">
                 <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+                  Model No. (Optional)
+                </label>
+                <input
+                  type="text"
+                  value={formData.modelNumber}
+                  onChange={(e) => setFormData({ ...formData, modelNumber: e.target.value })}
+                  placeholder="e.g. V8-M880W-DC"
+                  className="w-full h-10 px-3 text-sm bg-slate-900 border border-slate-700 rounded text-white focus:outline-none focus:ring-2 focus:ring-[#d99a36]"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="space-y-1">
+                <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
                   Category *
                 </label>
                 <input
@@ -586,9 +614,7 @@ export default function AdminProductsPage() {
                   className="w-full h-10 px-3 text-sm bg-slate-900 border border-slate-700 rounded text-white focus:outline-none focus:ring-2 focus:ring-[#d99a36]"
                 />
               </div>
-            </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="space-y-1">
                 <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
                   Brand / Manufacturer *
@@ -615,19 +641,19 @@ export default function AdminProductsPage() {
                   className="w-full h-10 px-3 text-sm bg-slate-900 border border-slate-700 rounded text-white focus:outline-none focus:ring-2 focus:ring-[#d99a36]"
                 />
               </div>
+            </div>
 
-              <div className="space-y-1">
-                <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-                  Warranty &amp; Support
-                </label>
-                <input
-                  type="text"
-                  value={formData.warranty}
-                  onChange={(e) => setFormData({ ...formData, warranty: e.target.value })}
-                  placeholder="e.g. 5 Years Compressor Warranty"
-                  className="w-full h-10 px-3 text-sm bg-slate-900 border border-slate-700 rounded text-white focus:outline-none focus:ring-2 focus:ring-[#d99a36]"
-                />
-              </div>
+            <div className="space-y-1">
+              <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+                Warranty &amp; Support
+              </label>
+              <input
+                type="text"
+                value={formData.warranty}
+                onChange={(e) => setFormData({ ...formData, warranty: e.target.value })}
+                placeholder="e.g. 5 Years Compressor Warranty"
+                className="w-full h-10 px-3 text-sm bg-slate-900 border border-slate-700 rounded text-white focus:outline-none focus:ring-2 focus:ring-[#d99a36]"
+              />
             </div>
 
             <div className="space-y-1">
@@ -646,15 +672,28 @@ export default function AdminProductsPage() {
 
             <div className="space-y-1">
               <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-                Key Features &amp; Applications
+                Key Features &amp; Technical Capabilities (Enter each feature on a new line or separated by commas)
               </label>
-              <input
-                type="text"
+              <textarea
+                rows={4}
                 value={formData.keyFeatures}
                 onChange={(e) => setFormData({ ...formData, keyFeatures: e.target.value })}
-                placeholder="ShieldBox architecture, continuous heating, 1000m total piping..."
-                className="w-full h-10 px-3 text-sm bg-slate-900 border border-slate-700 rounded text-white focus:outline-none focus:ring-2 focus:ring-[#d99a36]"
+                placeholder={`ShieldBox enclosed electrical architecture\nContinuous heating during defrost cycle\nUp to 1000m total refrigerant piping length\nSmart BMS cloud control & BacNet integration`}
+                className="w-full p-3 text-sm bg-slate-900 border border-slate-700 rounded text-white focus:outline-none focus:ring-2 focus:ring-[#d99a36] font-mono text-xs"
               />
+            </div>
+
+            <div className="flex items-center gap-2.5 p-3 bg-slate-900/60 border border-slate-700 rounded">
+              <input
+                id="productPublished"
+                type="checkbox"
+                checked={formData.published}
+                onChange={(e) => setFormData({ ...formData, published: e.target.checked })}
+                className="w-4 h-4 accent-[#d99a36] rounded cursor-pointer"
+              />
+              <label htmlFor="productPublished" className="text-xs text-slate-200 font-semibold cursor-pointer">
+                Published (Visible in Catalog &amp; Landing Page)
+              </label>
             </div>
 
             {/* Multi-Image Upload & Gallery Manager */}

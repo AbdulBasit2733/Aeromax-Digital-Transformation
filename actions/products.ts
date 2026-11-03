@@ -10,12 +10,14 @@ export interface CreateProductInput {
   title: string;
   category: string;
   brand: string;
+  modelNumber?: string;
   capacity?: string;
   warranty?: string;
   description?: string;
   keyFeatures?: string;
   image?: string;
   images?: ProductImage[];
+  published?: boolean;
 }
 
 /**
@@ -64,7 +66,7 @@ export async function createProductAction(
 ): Promise<ActionResult<ProductItem>> {
   try {
     await assertAdminSession();
-    const { title, category, brand, capacity, warranty, description, keyFeatures, image, images } = input;
+    const { title, category, brand, modelNumber, capacity, warranty, description, keyFeatures, image, images, published } = input;
 
     if (!title || !category || !brand) {
       return {
@@ -93,6 +95,7 @@ export async function createProductAction(
     const newProduct: ProductItem = {
       slug,
       title: title.trim(),
+      modelNumber: modelNumber ? String(modelNumber).trim() : undefined,
       category: category.trim(),
       brand: brand.trim(),
       capacity: capacity ? String(capacity).trim() : "Commercial Grade",
@@ -101,7 +104,7 @@ export async function createProductAction(
       keyFeatures: keyFeatures ? String(keyFeatures).trim() : "Heavy-duty build, energy saving inverter performance, complete testing sign-off.",
       image: coverUrl,
       images: productImages,
-      published: true,
+      published: published !== undefined ? published : true,
     };
 
     const saved = await store.addProduct(newProduct);
@@ -138,10 +141,12 @@ export async function updateProductAction(
     if (input.title !== undefined) updates.title = input.title.trim();
     if (input.category !== undefined) updates.category = input.category.trim();
     if (input.brand !== undefined) updates.brand = input.brand.trim();
+    if (input.modelNumber !== undefined) updates.modelNumber = input.modelNumber ? input.modelNumber.trim() : undefined;
     if (input.capacity !== undefined) updates.capacity = input.capacity.trim();
     if (input.warranty !== undefined) updates.warranty = input.warranty.trim();
     if (input.description !== undefined) updates.description = input.description.trim();
     if (input.keyFeatures !== undefined) updates.keyFeatures = input.keyFeatures.trim();
+    if (input.published !== undefined) updates.published = Boolean(input.published);
 
     if (input.images !== undefined) {
       const normalizedImages = input.images.map((img, idx) => ({

@@ -13,6 +13,7 @@ export interface CreateServiceInput {
   standards: string;
   icon?: string;
   sortOrder?: number;
+  published?: boolean;
 }
 
 /**
@@ -84,7 +85,7 @@ export async function createServiceAction(
       standards: standards ? standards.trim() : "",
       icon: icon || "Layers",
       sortOrder: sortOrder ?? 0,
-      published: true,
+      published: input.published !== undefined ? input.published : true,
     };
 
     const created = await store.addService(newService);
@@ -130,6 +131,7 @@ export async function updateServiceAction(
     if (input.standards !== undefined) updates.standards = input.standards;
     if (input.icon !== undefined) updates.icon = input.icon;
     if (input.sortOrder !== undefined) updates.sortOrder = input.sortOrder;
+    if (input.published !== undefined) updates.published = input.published;
 
     const updated = await store.updateService(slug, updates);
     if (!updated) {

@@ -130,6 +130,11 @@ export default async function ProductDetailPage({
                   <span className="inline-flex items-center gap-1 px-3 py-1 border border-slate-800 bg-slate-900/60 text-[11px] font-mono uppercase text-slate-300 tracking-wider">
                     {product.category}
                   </span>
+                  {product.modelNumber && (
+                    <span className="inline-flex items-center gap-1 px-3 py-1 border border-cyan-500/40 bg-cyan-950/40 text-[11px] font-mono uppercase text-cyan-300 tracking-wider">
+                      MODEL: {product.modelNumber}
+                    </span>
+                  )}
                 </div>
 
                 {/* Title */}
@@ -251,6 +256,13 @@ export default async function ProductDetailPage({
                     <span className="text-slate-400 uppercase tracking-wider">Manufacturer / Brand</span>
                     <span className="text-white font-semibold sm:text-right">{product.brand}</span>
                   </div>
+
+                  {product.modelNumber && (
+                    <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+                      <span className="text-slate-400 uppercase tracking-wider">Model / Specification No.</span>
+                      <span className="text-cyan-300 font-semibold sm:text-right">{product.modelNumber}</span>
+                    </div>
+                  )}
 
                   <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
                     <span className="text-slate-400 uppercase tracking-wider">System Classification</span>

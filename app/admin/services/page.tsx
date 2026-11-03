@@ -62,6 +62,7 @@ export default function AdminServicesPage() {
     standards: "",
     icon: "Layers",
     sortOrder: 0,
+    published: true,
   });
 
   const sortedServices = [...services].sort((a, b) => a.sortOrder - b.sortOrder);
@@ -111,6 +112,7 @@ export default function AdminServicesPage() {
       standards: "",
       icon: "Layers",
       sortOrder: 0,
+      published: true,
     });
   };
 
@@ -129,6 +131,7 @@ export default function AdminServicesPage() {
       standards: service.standards,
       icon: service.icon,
       sortOrder: service.sortOrder,
+      published: service.published,
     });
     setEditingSlug(service.slug);
     setDialogMode("edit");
@@ -150,6 +153,7 @@ export default function AdminServicesPage() {
         standards: formData.standards,
         icon: formData.icon,
         sortOrder: Number(formData.sortOrder),
+        published: formData.published,
       };
 
       if (dialogMode === "edit" && editingSlug) {
@@ -561,6 +565,19 @@ export default function AdminServicesPage() {
                   );
                 })}
               </div>
+            </div>
+
+            <div className="flex items-center gap-2.5 p-3 bg-slate-900/60 border border-slate-700 rounded">
+              <input
+                id="servicePublished"
+                type="checkbox"
+                checked={formData.published}
+                onChange={(e) => setFormData({ ...formData, published: e.target.checked })}
+                className="w-4 h-4 accent-[#d99a36] rounded cursor-pointer"
+              />
+              <label htmlFor="servicePublished" className="text-xs text-slate-200 font-semibold cursor-pointer">
+                Published (Visible on Public Website &amp; Landing Page)
+              </label>
             </div>
 
             <DialogFooter className="pt-4 border-t border-slate-800">

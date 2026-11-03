@@ -7,19 +7,21 @@ import { ActionResult } from "@/actions/inquiries";
 import { assertAdminSession } from "@/lib/auth-guard";
 
 export interface CreateHeroSlideInput {
-  id: string;
-  dwg: string;
-  title: string;
-  slug: string;
-  type: string;
-  location: string;
+  id?: string;
+  dwg?: string;
+  title?: string;
+  slug?: string;
+  targetType?: "project" | "product";
+  type?: string;
+  location?: string;
   image?: string;
-  metric1Label: string;
-  metric1Val: string;
-  metric2Label: string;
-  metric2Val: string;
-  badge: string;
+  metric1Label?: string;
+  metric1Val?: string;
+  metric2Label?: string;
+  metric2Val?: string;
+  badge?: string;
   sortOrder?: number;
+  published?: boolean;
 }
 
 export async function getHeroSlidesAction(): Promise<ActionResult<HeroSlideItem[]>> {
@@ -39,37 +41,27 @@ export async function createHeroSlideAction(
 ): Promise<ActionResult<HeroSlideItem>> {
   try {
     await assertAdminSession();
-    const { id, dwg, title, slug, type, location, metric1Label, metric1Val, metric2Label, metric2Val, badge } = input;
-
-    if (!id || !title || !slug || !type || !location) {
-      return {
-        success: false,
-        error: "Slide ID, title, project slug, type, and location are required.",
-      };
-    }
-
-    if (!dwg || !metric1Label || !metric1Val || !metric2Label || !metric2Val || !badge) {
-      return {
-        success: false,
-        error: "Project reference, metrics, and badge are required.",
-      };
-    }
+    const slides = await store.getHeroSlides();
+    const autoId = input.id?.trim() || String(slides.length + 1).padStart(2, "0");
+    const autoTitle = input.title?.trim() || "Featured Showcase";
+    const autoSlug = input.slug?.trim() || "";
 
     const newSlide: HeroSlideItem = {
-      id: id.trim(),
-      dwg: dwg.trim(),
-      title: title.trim(),
-      slug: slug.trim(),
-      type: type.trim(),
-      location: location.trim(),
+      id: autoId,
+      dwg: (input.dwg ?? "").trim(),
+      title: autoTitle,
+      slug: autoSlug,
+      targetType: input.targetType || "project",
+      type: (input.type ?? "").trim(),
+      location: (input.location ?? "").trim(),
       image: input.image || "/aeromax-hero.png",
-      metric1Label: metric1Label.trim(),
-      metric1Val: metric1Val.trim(),
-      metric2Label: metric2Label.trim(),
-      metric2Val: metric2Val.trim(),
-      badge: badge.trim(),
-      sortOrder: input.sortOrder ?? 0,
-      published: true,
+      metric1Label: (input.metric1Label ?? "").trim(),
+      metric1Val: (input.metric1Val ?? "").trim(),
+      metric2Label: (input.metric2Label ?? "").trim(),
+      metric2Val: (input.metric2Val ?? "").trim(),
+      badge: (input.badge ?? "").trim(),
+      sortOrder: input.sortOrder ?? slides.length,
+      published: input.published !== undefined ? input.published : true,
     };
 
     const saved = await store.addHeroSlide(newSlide);
@@ -114,7 +106,23 @@ export async function updateHeroSlideAction(
       }
     }
 
-    const updated = await store.updateHeroSlide(id, input);
+    const sanitizedUpdates: Partial<Omit<HeroSlideItem, "id">> = {};
+    if (input.dwg !== undefined) sanitizedUpdates.dwg = input.dwg.trim();
+    if (input.title !== undefined) sanitizedUpdates.title = input.title.trim() || existing.title;
+    if (input.slug !== undefined) sanitizedUpdates.slug = input.slug.trim();
+    if (input.targetType !== undefined) sanitizedUpdates.targetType = input.targetType;
+    if (input.type !== undefined) sanitizedUpdates.type = input.type.trim();
+    if (input.location !== undefined) sanitizedUpdates.location = input.location.trim();
+    if (input.image !== undefined) sanitizedUpdates.image = input.image;
+    if (input.metric1Label !== undefined) sanitizedUpdates.metric1Label = input.metric1Label.trim();
+    if (input.metric1Val !== undefined) sanitizedUpdates.metric1Val = input.metric1Val.trim();
+    if (input.metric2Label !== undefined) sanitizedUpdates.metric2Label = input.metric2Label.trim();
+    if (input.metric2Val !== undefined) sanitizedUpdates.metric2Val = input.metric2Val.trim();
+    if (input.badge !== undefined) sanitizedUpdates.badge = input.badge.trim();
+    if (input.sortOrder !== undefined) sanitizedUpdates.sortOrder = input.sortOrder;
+    if (input.published !== undefined) sanitizedUpdates.published = input.published;
+
+    const updated = await store.updateHeroSlide(id, sanitizedUpdates);
     if (!updated) {
       return { success: false, error: "Failed to update hero slide." };
     }

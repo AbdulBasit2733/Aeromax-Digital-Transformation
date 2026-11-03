@@ -96,6 +96,7 @@ model Product {
   title       String
   category    String
   brand       String
+  modelNumber String?        @map("model_number")
   capacity    String         @default("Commercial Grade")
   warranty    String         @default("1 Year Standard")
   description String         @db.Text
@@ -138,6 +139,7 @@ model Service {
   highlights String[]
   standards  String
   icon       String   @default("Layers")
+  image      String?
   sortOrder  Int      @default(0) @map("sort_order")
   published  Boolean  @default(true)
   createdAt  DateTime @default(now()) @map("created_at")
@@ -152,17 +154,18 @@ model Service {
 model HeroSlide {
   id           String   @id @default(uuid())
   slideNumber  String   @unique @map("slide_number")
-  dwg          String
-  title        String
-  slug         String
-  type         String
-  location     String
-  image        String
-  metric1Label String   @map("metric1_label")
-  metric1Val   String   @map("metric1_val")
-  metric2Label String   @map("metric2_label")
-  metric2Val   String   @map("metric2_val")
-  badge        String
+  dwg          String   @default("")
+  title        String   @default("")
+  slug         String   @default("")
+  targetType   String   @default("project") @map("target_type")
+  type         String   @default("")
+  location     String   @default("")
+  image        String   @default("/aeromax-hero.png")
+  metric1Label String   @default("") @map("metric1_label")
+  metric1Val   String   @default("") @map("metric1_val")
+  metric2Label String   @default("") @map("metric2_label")
+  metric2Val   String   @default("") @map("metric2_val")
+  badge        String   @default("")
   sortOrder    Int      @default(0) @map("sort_order")
   published    Boolean  @default(true)
   createdAt    DateTime @default(now()) @map("created_at")
