@@ -29,7 +29,7 @@ export function PublicHeader() {
         const sections = [
           "contact",
           "approach",
-          "projects",
+          "products",
           "services",
           "about",
           "home",
@@ -94,10 +94,10 @@ export function PublicHeader() {
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 text-slate-100 ${
+        className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 text-deep-purple ${
           scrolled
-            ? "bg-[#131726]/95 backdrop-blur-md shadow-2xl py-2.5 sm:py-3.5 border-b border-slate-800/90"
-            : "bg-[#131726]/90 backdrop-blur-md py-3.5 sm:py-5 border-b border-slate-800/60"
+            ? "bg-warm-cream/95 backdrop-blur-md shadow-md py-2.5 sm:py-3.5 border-b border-deep-purple/10"
+            : "bg-warm-cream/90 backdrop-blur-md py-3.5 sm:py-5 border-b border-deep-purple/10"
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
@@ -105,10 +105,10 @@ export function PublicHeader() {
           <Link
             href="/"
             onClick={() => scrollTo("home")}
-            className="brand group flex items-center gap-2.5 sm:gap-3 text-white transition-opacity hover:opacity-95 shrink-0"
+            className="brand group flex items-center gap-2.5 sm:gap-3 text-deep-purple transition-opacity hover:opacity-95 shrink-0"
             aria-label="Aeromax Engineering Home"
           >
-            <div className="relative flex items-center justify-center h-7 w-7 sm:h-8 sm:w-8 shrink-0 rounded bg-[#d99a36]/10 border border-[#d99a36]/40 p-1 group-hover:border-[#d99a36] group-hover:bg-[#d99a36]/20 transition-all shadow-sm">
+            <div className="relative flex items-center justify-center h-8 w-8 sm:h-9 sm:w-9 shrink-0 rounded-lg bg-deep-purple text-warm-cream p-1.5 border border-deep-purple/20 group-hover:border-vibrant-purple group-hover:bg-vibrant-purple transition-all shadow-sm">
               <Image
                 src="/logo_2.webp"
                 alt="Aeromax Engineering Logo"
@@ -118,27 +118,26 @@ export function PublicHeader() {
                 priority
               />
             </div>
-            <span className="font-sans tracking-widest text-[11px] sm:text-xs font-bold uppercase text-gray-50 whitespace-nowrap">
+            <span className="font-sans tracking-widest text-xs sm:text-sm font-bold uppercase text-deep-purple whitespace-nowrap">
               AEROMAX
-              <span className="text-slate-400 font-normal hidden min-[360px]:inline">
-                {" "}
+              <span className="text-deep-purple/60 font-normal tracking-widest text-[10px] sm:text-xs ml-1.5 hidden min-[380px]:inline">
                 ENGINEERING
               </span>
             </span>
           </Link>
 
           {/* Desktop Nav (lg and up) */}
-          <nav className="hidden lg:flex items-center gap-8 text-[11px] font-mono font-semibold tracking-widest uppercase text-slate-300">
+          <nav className="hidden lg:flex items-center gap-8 text-[11px] sm:text-xs font-mono font-semibold tracking-widest uppercase text-deep-purple/90">
             <Link
               href="/#about"
               onClick={() => scrollTo("about")}
-              className={`hover:text-[#d99a36] transition-colors py-1 relative group ${
-                isAboutActive ? "text-[#d99a36]" : ""
+              className={`hover:text-vibrant-purple transition-colors py-1 relative group ${
+                isAboutActive ? "text-vibrant-purple font-bold" : "text-deep-purple/90"
               }`}
             >
               <span>About</span>
               <span
-                className={`absolute bottom-0 left-0 h-[2px] bg-[#d99a36] transition-all duration-200 ${
+                className={`absolute bottom-0 left-0 h-[2px] bg-vibrant-purple transition-all duration-200 ${
                   isAboutActive ? "w-full" : "w-0 group-hover:w-full"
                 }`}
               />
@@ -146,13 +145,13 @@ export function PublicHeader() {
             <Link
               href="/#services"
               onClick={() => scrollTo("services")}
-              className={`hover:text-[#d99a36] transition-colors py-1 relative group ${
-                isServicesActive ? "text-[#d99a36]" : ""
+              className={`hover:text-vibrant-purple transition-colors py-1 relative group ${
+                isServicesActive ? "text-vibrant-purple font-bold" : "text-deep-purple/90"
               }`}
             >
               <span>Services</span>
               <span
-                className={`absolute bottom-0 left-0 h-[2px] bg-[#d99a36] transition-all duration-200 ${
+                className={`absolute bottom-0 left-0 h-[2px] bg-vibrant-purple transition-all duration-200 ${
                   isServicesActive ? "w-full" : "w-0 group-hover:w-full"
                 }`}
               />
@@ -160,13 +159,13 @@ export function PublicHeader() {
             <Link
               href="/products"
               onClick={() => setActiveSection("products")}
-              className={`hover:text-[#d99a36] transition-colors py-1 relative group ${
-                isProductsActive ? "text-[#d99a36]" : ""
+              className={`hover:text-vibrant-purple transition-colors py-1 relative group ${
+                isProductsActive ? "text-vibrant-purple font-bold" : "text-deep-purple/90"
               }`}
             >
               <span>Products</span>
               <span
-                className={`absolute bottom-0 left-0 h-[2px] bg-[#d99a36] transition-all duration-200 ${
+                className={`absolute bottom-0 left-0 h-[2px] bg-vibrant-purple transition-all duration-200 ${
                   isProductsActive ? "w-full" : "w-0 group-hover:w-full"
                 }`}
               />
@@ -174,28 +173,29 @@ export function PublicHeader() {
             <Link
               href="/#approach"
               onClick={() => scrollTo("approach")}
-              className={`hover:text-[#d99a36] transition-colors py-1 relative group ${
-                isApproachActive ? "text-[#d99a36]" : ""
+              className={`hover:text-vibrant-purple transition-colors py-1 relative group ${
+                isApproachActive ? "text-vibrant-purple font-bold" : "text-deep-purple/90"
               }`}
             >
               <span>Our Approach</span>
               <span
-                className={`absolute bottom-0 left-0 h-[2px] bg-[#d99a36] transition-all duration-200 ${
+                className={`absolute bottom-0 left-0 h-[2px] bg-vibrant-purple transition-all duration-200 ${
                   isApproachActive ? "w-full" : "w-0 group-hover:w-full"
                 }`}
               />
             </Link>
+
             <Link
               href="/#contact"
               onClick={() => scrollTo("contact")}
-              className={`border px-4 py-2 transition-all flex items-center gap-2 group rounded shadow-sm ${
+              className={`border border-deep-purple/25 bg-warm-cream/60 hover:bg-soft-lavender/30 px-4 py-2 text-deep-purple hover:border-vibrant-purple hover:text-vibrant-purple transition-all flex items-center gap-2 group rounded-lg shadow-sm text-xs font-mono font-semibold tracking-wider uppercase ml-2 ${
                 isContactActive
-                  ? "border-[#d99a36] bg-[#252f4e] text-[#d99a36]"
-                  : "border-slate-700/90 bg-[#1d2339]/60 hover:bg-[#252f4e] text-white hover:border-[#d99a36] hover:text-[#d99a36]"
+                  ? "border-vibrant-purple text-vibrant-purple bg-soft-lavender/40"
+                  : ""
               }`}
             >
               <span>Start Conversation</span>
-              <ArrowUpRight className="h-3.5 w-3.5 text-[#d99a36] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+              <ArrowUpRight className="h-3.5 w-3.5 text-vibrant-purple group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
             </Link>
           </nav>
 
@@ -203,26 +203,24 @@ export function PublicHeader() {
           <div className="flex lg:hidden items-center gap-2 shrink-0">
             <a
               href={`tel:${SITE_CONFIG.phone.replace(/[^0-9+]/g, "")}`}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-[#1d2339]/80 border border-slate-700/80 text-[#d99a36] hover:bg-[#252f4e] hover:border-[#d99a36]/60 transition-all text-[11px] font-mono tracking-wider active:scale-95"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-deep-purple/25 text-deep-purple hover:border-vibrant-purple hover:text-vibrant-purple transition text-[11px] font-mono font-semibold uppercase tracking-wider active:scale-95"
               aria-label="Call Engineering Desk"
               title="Call Aeromax Engineering"
             >
-              <Phone className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline uppercase font-semibold">
-                Call Desk
-              </span>
+              <Phone className="h-3.5 w-3.5 text-vibrant-purple" />
+              <span className="hidden sm:inline">Call Desk</span>
             </a>
             <Link
               href="/#contact"
               onClick={() => scrollTo("contact")}
-              className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-md font-bold text-[11px] uppercase tracking-wider transition-all active:scale-95 shadow-sm ${
+              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-deep-purple/25 text-deep-purple hover:border-vibrant-purple hover:text-vibrant-purple bg-warm-cream/60 hover:bg-soft-lavender/30 font-mono font-semibold text-[11px] uppercase tracking-wider active:scale-95 shadow-sm transition-all ${
                 isContactActive
-                  ? "bg-[#d99a36] text-[#131726] ring-2 ring-[#d99a36]/60 shadow-md"
-                  : "bg-[#d99a36] hover:bg-[#c48729] text-[#131726]"
+                  ? "border-vibrant-purple text-vibrant-purple bg-soft-lavender/40"
+                  : ""
               }`}
             >
               <span>Inquire</span>
-              <ArrowUpRight className="h-3 w-3" />
+              <ArrowUpRight className="h-3 w-3 text-vibrant-purple" />
             </Link>
           </div>
         </div>

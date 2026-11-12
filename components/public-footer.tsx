@@ -12,17 +12,21 @@ const getClientYear = () => new Date().getFullYear();
 const getServerYear = () => 2025;
 
 export function PublicFooter() {
-  const year = useSyncExternalStore(emptySubscribe, getClientYear, getServerYear);
+  const year = useSyncExternalStore(
+    emptySubscribe,
+    getClientYear,
+    getServerYear,
+  );
   const pathname = usePathname() || "/";
 
   return (
-    <footer className="bg-[#131726] text-white border-t border-slate-800/90 relative overflow-hidden">
+    <footer className="bg-warm-cream text-deep-purple border-t border-deep-purple/10 relative overflow-hidden">
       {/* Subtle CAD Grid Background */}
       <div
-        className="absolute inset-0 opacity-[0.05] pointer-events-none"
+        className="absolute inset-0 opacity-[0.04] pointer-events-none"
         style={{
           backgroundImage:
-            "linear-gradient(rgba(217, 154, 54, 0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(217, 154, 54, 0.3) 1px, transparent 1px)",
+            "linear-gradient(rgba(33, 13, 53, 0.25) 1px, transparent 1px), linear-gradient(90deg, rgba(33, 13, 53, 0.25) 1px, transparent 1px)",
           backgroundSize: "48px 48px",
         }}
       />
@@ -32,28 +36,31 @@ export function PublicFooter() {
           {/* Brand & Overview */}
           <div className="space-y-4 sm:col-span-2 lg:col-span-2">
             <Link href="/" className="brand group flex items-center gap-3">
-              <div className="relative flex items-center justify-center h-8 w-8 rounded bg-[#d99a36]/10 border border-[#d99a36]/40 p-1 group-hover:border-[#d99a36] group-hover:bg-[#d99a36]/20 transition-all shadow-sm">
+              <div className="relative flex items-center justify-center h-8 w-8 sm:h-9 sm:w-9 shrink-0 rounded-lg bg-deep-purple text-warm-cream p-1.5 border border-deep-purple/20 group-hover:border-vibrant-purple group-hover:bg-vibrant-purple transition-all shadow-sm">
                 <Image
                   src="/logo_2.webp"
                   alt="Aeromax Engineering Logo"
                   width={24}
                   height={24}
                   className="h-full w-full object-contain brightness-0 invert group-hover:scale-105 transition-transform"
+                  priority
                 />
               </div>
-              <span className="font-sans tracking-widest text-xs font-bold uppercase text-white">
+              <span className="font-sans tracking-widest text-xs sm:text-sm font-bold uppercase text-deep-purple whitespace-nowrap">
                 AEROMAX
-                <span className="text-slate-400 font-normal"> ENGINEERING</span>
+                <span className="text-deep-purple/60 font-normal tracking-widest text-[10px] sm:text-xs ml-1.5 hidden min-[380px]:inline">
+                  ENGINEERING
+                </span>
               </span>
             </Link>
-            <p className="text-slate-400 text-sm max-w-sm sm:max-w-md lg:max-w-sm leading-relaxed">
+            <p className="text-deep-purple/75 text-sm max-w-sm sm:max-w-md lg:max-w-sm leading-relaxed">
               Industrial MEP engineering, commercial VRF climate systems, and
               precision structural coordination built for durability across
               Maharashtra&apos;s manufacturing corridors.
             </p>
-            <div className="pt-2 text-[11px] text-slate-500 font-mono tracking-wider space-y-1">
-              <div>REGIONAL OPERATIONS:</div>
-              <div className="text-slate-400 leading-relaxed">
+            <div className="pt-2 text-[11px] text-deep-purple/60 font-mono tracking-wider space-y-1">
+              <div className="font-bold">REGIONAL OPERATIONS:</div>
+              <div className="text-deep-purple/80 leading-relaxed">
                 Shendra DMIC • Chikaltha MIDC • Waluj • Auric City
               </div>
             </div>
@@ -61,125 +68,135 @@ export function PublicFooter() {
 
           {/* Capabilities */}
           <div className="space-y-3">
-            <p className="text-[11px] font-mono uppercase tracking-widest font-bold text-[#d99a36]">
+            <p className="text-[11px] font-mono uppercase tracking-widest font-extrabold text-vibrant-purple">
               Capabilities
             </p>
-            <ul className="space-y-2 text-xs uppercase tracking-wider text-slate-300 font-sans">
+            <ul className="space-y-2 text-xs uppercase tracking-wider text-deep-purple/80 font-sans font-semibold">
               <li>
                 <Link
                   href="/services/hvac"
-                  className={`hover:text-[#d99a36] transition-colors ${
+                  className={`group inline-flex items-center gap-1.5 transition-all duration-200 hover:text-vibrant-purple hover:translate-x-1 ${
                     pathname === "/services/hvac"
-                      ? "text-[#d99a36] font-semibold"
+                      ? "text-vibrant-purple font-bold"
                       : ""
                   }`}
                 >
-                  VRF Climate Systems
+                  <span className="h-1 w-1 rounded-full bg-vibrant-purple/40 opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <span>VRF Climate Systems</span>
                 </Link>
               </li>
               <li>
                 <Link
                   href="/services/mechanical"
-                  className={`hover:text-[#d99a36] transition-colors ${
+                  className={`group inline-flex items-center gap-1.5 transition-all duration-200 hover:text-vibrant-purple hover:translate-x-1 ${
                     pathname === "/services/mechanical"
-                      ? "text-[#d99a36] font-semibold"
+                      ? "text-vibrant-purple font-bold"
                       : ""
                   }`}
                 >
-                  Mechanical Systems
+                  <span className="h-1 w-1 rounded-full bg-vibrant-purple/40 opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <span>Mechanical Systems</span>
                 </Link>
               </li>
               <li>
                 <Link
                   href="/services/electrical"
-                  className={`hover:text-[#d99a36] transition-colors ${
+                  className={`group inline-flex items-center gap-1.5 transition-all duration-200 hover:text-vibrant-purple hover:translate-x-1 ${
                     pathname === "/services/electrical"
-                      ? "text-[#d99a36] font-semibold"
+                      ? "text-vibrant-purple font-bold"
                       : ""
                   }`}
                 >
-                  Electrical Infrastructure
+                  <span className="h-1 w-1 rounded-full bg-vibrant-purple/40 opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <span>Electrical Infrastructure</span>
                 </Link>
               </li>
               <li>
                 <Link
                   href="/services/plumbing"
-                  className={`hover:text-[#d99a36] transition-colors ${
+                  className={`group inline-flex items-center gap-1.5 transition-all duration-200 hover:text-vibrant-purple hover:translate-x-1 ${
                     pathname === "/services/plumbing"
-                      ? "text-[#d99a36] font-semibold"
+                      ? "text-vibrant-purple font-bold"
                       : ""
                   }`}
                 >
-                  Plumbing &amp; Sanitation
+                  <span className="h-1 w-1 rounded-full bg-vibrant-purple/40 opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <span>Plumbing &amp; Sanitation</span>
                 </Link>
               </li>
               <li>
                 <Link
                   href="/services/green-environment-solutions"
-                  className={`hover:text-[#d99a36] transition-colors ${
+                  className={`group inline-flex items-center gap-1.5 transition-all duration-200 hover:text-vibrant-purple hover:translate-x-1 ${
                     pathname === "/services/green-environment-solutions"
-                      ? "text-[#d99a36] font-semibold"
+                      ? "text-vibrant-purple font-bold"
                       : ""
                   }`}
                 >
-                  Green Energy Retrofits
+                  <span className="h-1 w-1 rounded-full bg-vibrant-purple/40 opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <span>Green Energy Retrofits</span>
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Portfolio & Links */}
+          {/* Portfolio & Navigation Links */}
           <div className="space-y-3">
-            <p className="text-[11px] font-mono uppercase tracking-widest font-bold text-[#d99a36]">
+            <p className="text-[11px] font-mono uppercase tracking-widest font-extrabold text-vibrant-purple">
               Navigation
             </p>
-            <ul className="space-y-2 text-xs uppercase tracking-wider text-slate-300 font-sans">
+            <ul className="space-y-2 text-xs uppercase tracking-wider text-deep-purple/80 font-sans font-semibold">
               <li>
                 <Link
                   href="/#about"
-                  className="hover:text-[#d99a36] transition-colors"
+                  className="group inline-flex items-center gap-1.5 transition-all duration-200 hover:text-vibrant-purple hover:translate-x-1"
                 >
-                  01 Who We Are
+                  <span className="h-1 w-1 rounded-full bg-vibrant-purple/40 opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <span>Who We Are</span>
                 </Link>
               </li>
               <li>
                 <Link
                   href="/#services"
-                  className={`hover:text-[#d99a36] transition-colors ${
+                  className={`group inline-flex items-center gap-1.5 transition-all duration-200 hover:text-vibrant-purple hover:translate-x-1 ${
                     pathname.startsWith("/services")
-                      ? "text-[#d99a36] font-semibold"
+                      ? "text-vibrant-purple font-bold"
                       : ""
                   }`}
                 >
-                  02 Capabilities
+                  <span className="h-1 w-1 rounded-full bg-vibrant-purple/40 opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <span>Capabilities</span>
                 </Link>
               </li>
               <li>
                 <Link
                   href="/products"
-                  className={`hover:text-[#d99a36] transition-colors ${
+                  className={`group inline-flex items-center gap-1.5 transition-all duration-200 hover:text-vibrant-purple hover:translate-x-1 ${
                     pathname.startsWith("/products")
-                      ? "text-[#d99a36] font-semibold"
+                      ? "text-vibrant-purple font-bold"
                       : ""
                   }`}
                 >
-                  03 Products
+                  <span className="h-1 w-1 rounded-full bg-vibrant-purple/40 opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <span>Products</span>
                 </Link>
               </li>
               <li>
                 <Link
                   href="/#approach"
-                  className="hover:text-[#d99a36] transition-colors"
+                  className="group inline-flex items-center gap-1.5 transition-all duration-200 hover:text-vibrant-purple hover:translate-x-1"
                 >
-                  04 Our Approach
+                  <span className="h-1 w-1 rounded-full bg-vibrant-purple/40 opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <span>Our Approach</span>
                 </Link>
               </li>
               <li>
                 <Link
                   href="/#contact"
-                  className="hover:text-[#d99a36] transition-colors"
+                  className="group inline-flex items-center gap-1.5 transition-all duration-200 hover:text-vibrant-purple hover:translate-x-1"
                 >
-                  05 Consultation Desk
+                  <span className="h-1 w-1 rounded-full bg-vibrant-purple/40 opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <span>Consultation Desk</span>
                 </Link>
               </li>
             </ul>
@@ -187,46 +204,52 @@ export function PublicFooter() {
 
           {/* Direct Desk */}
           <div className="space-y-3 sm:col-span-2 md:col-span-2 lg:col-span-1">
-            <p className="text-[11px] font-mono uppercase tracking-widest font-bold text-[#d99a36]">
+            <p className="text-[11px] font-mono uppercase tracking-widest font-extrabold text-vibrant-purple">
               Engineering Desk
             </p>
-            <p className="text-xs text-slate-400 leading-relaxed max-w-sm">
+            <p className="text-xs text-deep-purple/75 leading-relaxed max-w-sm">
               Consult with our senior MEP engineering team regarding technical
               site specifications.
             </p>
             <div className="pt-1 space-y-2">
               <a
                 href={`mailto:${SITE_CONFIG.email}`}
-                className="inline-flex items-center gap-1.5 text-xs text-[#d99a36] hover:text-[#f4d180] uppercase tracking-wider font-mono font-semibold break-all sm:break-normal"
+                className="inline-flex items-center gap-1.5 text-xs text-deep-purple hover:text-vibrant-purple uppercase tracking-wider font-mono font-bold break-all sm:break-normal transition-colors"
               >
                 <span>{SITE_CONFIG.email}</span>
                 <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
               </a>
               <a
                 href={`tel:${SITE_CONFIG.phone}`}
-                className="inline-flex items-center gap-1.5 text-xs text-slate-300 hover:text-[#d99a36] font-mono font-semibold block"
+                className="inline-flex items-center gap-1.5 text-xs text-deep-purple hover:text-vibrant-purple font-mono font-bold block transition-colors"
               >
                 <Phone className="h-3.5 w-3.5 shrink-0" />
                 <span>{SITE_CONFIG.phone}</span>
               </a>
             </div>
-            <div className="text-[11px] font-mono text-slate-400 pt-2">
+            <div className="text-[11px] font-mono text-deep-purple/60 pt-2">
               We reply within 24 hours
             </div>
           </div>
         </div>
 
         {/* Bottom Bar */}
-        <div className="mt-8 pt-8 border-t border-slate-800/80 flex flex-col md:flex-row items-center justify-between text-xs text-slate-500 gap-4 text-center md:text-left">
-          <p className="order-2 md:order-1">
+        <div className="mt-8 pt-8 border-t border-deep-purple/10 flex flex-col md:flex-row items-center justify-between text-xs text-deep-purple/65 gap-4 text-center md:text-left">
+          <p className="order-2 md:order-1 font-medium">
             &copy; {year} Aeromax Engineering Solutions. All rights reserved.
           </p>
           <div className="order-1 md:order-2 flex flex-wrap items-center justify-center md:justify-end gap-x-4 gap-y-2 font-mono text-[10px] sm:text-[11px]">
-            <span className="text-slate-400">Government &amp; NBC Compliant</span>
-            <span className="text-slate-600 hidden sm:inline">•</span>
-            <span className="text-slate-400">Quality Tested &amp; Inspected</span>
-            <span className="text-slate-600 hidden sm:inline">•</span>
-            <span className="text-[#d99a36]">Built to endure.</span>
+            <span className="text-deep-purple/70">
+              Government &amp; NBC Compliant
+            </span>
+            <span className="text-deep-purple/30 hidden sm:inline">•</span>
+            <span className="text-deep-purple/70">
+              Quality Tested &amp; Inspected
+            </span>
+            <span className="text-deep-purple/30 hidden sm:inline">•</span>
+            <span className="text-vibrant-purple font-bold">
+              Built to endure.
+            </span>
           </div>
         </div>
       </div>

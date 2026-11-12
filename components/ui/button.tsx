@@ -22,18 +22,18 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     const Comp = asChild ? Slot : "button";
 
     const baseStyles =
-      "inline-flex items-center justify-center whitespace-nowrap rounded-md text-xs font-semibold uppercase tracking-wider transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 disabled:pointer-events-none disabled:opacity-50 cursor-pointer";
+      "inline-flex items-center justify-center whitespace-nowrap rounded-md text-xs font-semibold uppercase tracking-wider transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 cursor-pointer";
 
     const variantStyles = {
-      default: "bg-[#1d2339] text-white hover:bg-[#252d49] shadow-sm",
-      amber: "bg-[#d99a36] text-[#1d2339] hover:bg-[#c48729] shadow-sm font-bold",
+      default: "bg-deep-purple text-warm-cream hover:bg-vibrant-purple hover:shadow-pill font-bold shadow-sm",
+      amber: "bg-deep-purple text-warm-cream hover:bg-vibrant-purple hover:shadow-pill font-bold shadow-pill",
       destructive: "bg-red-600 text-white hover:bg-red-700 shadow-sm",
       outline:
-        "border border-slate-300 bg-transparent text-slate-800 hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700 dark:text-slate-100 dark:hover:bg-slate-800",
-      secondary: "bg-slate-100 text-slate-900 hover:bg-slate-200",
-      ghost: "text-slate-700 hover:bg-slate-100 hover:text-slate-900",
-      link: "text-[#d99a36] underline-offset-4 hover:underline p-0",
-      dark: "bg-[#1d2339] text-white hover:bg-[#29314f]",
+        "border-1.5 border-deep-purple/25 bg-transparent text-deep-purple hover:border-vibrant-purple hover:text-vibrant-purple hover:bg-soft-lavender/20 font-bold",
+      secondary: "bg-soft-lavender text-deep-purple hover:bg-soft-lavender/80 font-bold",
+      ghost: "text-deep-purple/80 hover:bg-soft-lavender/20 hover:text-deep-purple",
+      link: "text-vibrant-purple hover:text-deep-purple underline-offset-4 hover:underline p-0 font-bold",
+      dark: "bg-deep-purple text-warm-cream hover:bg-vibrant-purple",
     };
 
     const sizeStyles = {

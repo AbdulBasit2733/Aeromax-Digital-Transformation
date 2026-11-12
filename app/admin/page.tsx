@@ -1,6 +1,6 @@
-"use client";
+﻿"use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { Inquiry, ProductItem } from "@/lib/store";
 import { useFeedback } from "@/context/feedback-context";
@@ -12,235 +12,295 @@ import {
   ShieldCheck,
   CheckCircle2,
   ArrowUpRight,
-  Sparkles,
-  AlertCircle,
+  Bell,
+  AlertTriangle,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { IconButton } from "@/components/admin/icon-button";
+import { PageHeader } from "@/components/admin/page-header";
+import { Skeleton, StateCard } from "@/components/admin/state-card";
+
+const card =
+  "rounded-2xl border border-deep-purple/12 bg-white shadow-card transition-all hover:border-vibrant-purple/40 hover:shadow-card-hover motion-reduce:transition-none";
+
+function statusVariant(status: Inquiry["status"]) {
+  if (status === "new") return "amber" as const;
+  if (status === "responded") return "success" as const;
+  return "secondary" as const;
+}
 
 export default function AdminDashboardPage() {
   const { showSuccess, showError } = useFeedback();
   const [inquiries, setInquiries] = useState<Inquiry[]>([]);
   const [products, setProducts] = useState<ProductItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
 
-  useEffect(() => {
-    let ignore = false;
-    getInquiriesAction().then((res) => {
-      if (!ignore && res.success && res.data) {
-        setInquiries(res.data);
-      }
-    });
-
-    getProductsAction().then((res) => {
-      if (!ignore && res.success && res.data) {
-        setProducts(res.data);
-      }
-    });
-
-    return () => {
-      ignore = true;
-    };
+  const load = useCallback(async () => {
+    setLoading(true);
+    setFailed(false);
+    try {
+      const [inq, prod] = await Promise.all([
+        getInquiriesAction(),
+        getProductsAction(),
+      ]);
+      if (inq.success && inq.data) setInquiries(inq.data);
+      if (prod.success && prod.data) setProducts(prod.data);
+      if (!inq.success && !prod.success) setFailed(true);
+    } catch {
+      setFailed(true);
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void load();
+  }, [load]);
+
   const newInquiriesCount = inquiries.filter((i) => i.status === "new").length;
+  const publishedCount = products.filter((p) => p.published).length;
+
+  const kpis = [
+    {
+      label: "Customer Inquiries",
+      icon: Inbox,
+      value: inquiries.length,
+      extra:
+        newInquiriesCount > 0 ? (
+          <Badge variant="amber">{newInquiriesCount} New</Badge>
+        ) : null,
+      note: "Quote requests & messages from website",
+    },
+    {
+      label: "Total Products",
+      icon: Package,
+      value: products.length,
+      extra: (
+        <span className="text-xs font-semibold text-emerald-700">
+          {publishedCount} Published
+        </span>
+      ),
+      note: "Split AC & Cleanroom HVAC line",
+    },
+    {
+      label: "Website Security",
+      icon: ShieldCheck,
+      value: "Active",
+      extra: <Badge variant="success">Protected</Badge>,
+      note: "Spam protection & encrypted session active",
+      textValue: true,
+    },
+    {
+      label: "System Status",
+      icon: CheckCircle2,
+      value: "Online",
+      extra: (
+        <span className="text-xs font-semibold text-emerald-700">
+          Supabase Connected
+        </span>
+      ),
+      note: "Website & database running smoothly",
+      textValue: true,
+    },
+  ];
 
   return (
-    <div className="space-y-8 max-w-7xl mx-auto">
-      {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-800">
-        <div>
-          <span className="text-xs uppercase font-mono tracking-widest text-[#d99a36] font-semibold">
-            Aeromax Admin Dashboard
-          </span>
-          <h1 className="text-3xl font-serif text-white mt-1">
-            Dashboard Overview
-          </h1>
-        </div>
-        <div className="flex items-center gap-3">
-          <Button
-            variant="amber"
-            size="sm"
-            onClick={() =>
-              showSuccess({
-                title: "Alert Popup Test",
-                message: "The notification popup system is functioning properly.",
-              })
-            }
-          >
-            <Sparkles className="h-4 w-4 mr-1.5" /> Test Notification
-          </Button>
-          <Button
-            variant="destructive"
-            size="sm"
-            onClick={() =>
-              showError({
-                title: "Error Popup Test",
-                message: "This is a demonstration of how system error messages appear.",
-              })
-            }
-          >
-            <AlertCircle className="h-4 w-4 mr-1.5" /> Test Error
-          </Button>
-        </div>
-      </div>
+    <div className="w-full min-w-0 space-y-5 sm:space-y-6 lg:space-y-8">
+      <PageHeader
+        eyebrow="Aeromax Admin Dashboard"
+        title="Dashboard Overview"
+        description="Live snapshot of leads, catalog and platform health."
+      >
+        <IconButton
+          icon={Bell}
+          label="Test Notification"
+          showLabel
+          tone="primary"
+          onClick={() =>
+            showSuccess({
+              title: "Alert Popup Test",
+              message: "The notification popup system is functioning properly.",
+            })
+          }
+        />
+        <IconButton
+          icon={AlertTriangle}
+          label="Test Error"
+          showLabel
+          tone="danger"
+          onClick={() =>
+            showError({
+              title: "Error Popup Test",
+              message:
+                "This is a demonstration of how system error messages appear.",
+            })
+          }
+        />
+      </PageHeader>
 
-      {/* Metric Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        {/* Card 1: Inquiries */}
-        <div className="bg-[#1e2438] border border-slate-800 p-6 rounded-xl space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs uppercase tracking-wider text-slate-400 font-semibold">
-              Customer Inquiries
-            </span>
-            <div className="p-2 rounded-lg bg-blue-500/10 text-blue-400">
-              <Inbox className="h-5 w-5" />
-            </div>
-          </div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-3xl font-serif text-white">{inquiries.length}</span>
-            {newInquiriesCount > 0 && (
-              <Badge variant="amber">{newInquiriesCount} New</Badge>
-            )}
-          </div>
-          <p className="text-xs text-slate-400">
-            Quote requests &amp; messages from website
-          </p>
-        </div>
-
-        {/* Card 2: Products */}
-        <div className="bg-[#1e2438] border border-slate-800 p-6 rounded-xl space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs uppercase tracking-wider text-slate-400 font-semibold">
-              Total Products
-            </span>
-            <div className="p-2 rounded-lg bg-amber-500/10 text-[#d99a36]">
-              <Package className="h-5 w-5" />
-            </div>
-          </div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-3xl font-serif text-white">{products.length}</span>
-            <span className="text-xs text-emerald-400">
-              {products.filter((p) => p.published).length} Published
-            </span>
-          </div>
-          <p className="text-xs text-slate-400">
-            Commercial VRF &amp; Cleanroom HVAC line
-          </p>
-        </div>
-
-        {/* Card 3: Security */}
-        <div className="bg-[#1e2438] border border-slate-800 p-6 rounded-xl space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs uppercase tracking-wider text-slate-400 font-semibold">
-              Website Security
-            </span>
-            <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400">
-              <ShieldCheck className="h-5 w-5" />
-            </div>
-          </div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-xl font-bold text-white">Active</span>
-            <Badge variant="success">Protected</Badge>
-          </div>
-          <p className="text-xs text-slate-400">
-            Spam protection &amp; encrypted session active
-          </p>
-        </div>
-
-        {/* Card 4: System Status */}
-        <div className="bg-[#1e2438] border border-slate-800 p-6 rounded-xl space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs uppercase tracking-wider text-slate-400 font-semibold">
-              System Status
-            </span>
-            <div className="p-2 rounded-lg bg-purple-500/10 text-purple-400">
-              <CheckCircle2 className="h-5 w-5" />
-            </div>
-          </div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-xl font-bold text-white">Online</span>
-            <span className="text-xs text-emerald-400">Supabase Connected</span>
-          </div>
-          <p className="text-xs text-slate-400">
-            Website &amp; database running smoothly
-          </p>
-        </div>
-      </div>
-
-      {/* Recent Inquiries Quick Table */}
-      <div className="bg-[#1e2438] border border-slate-800 rounded-xl overflow-hidden shadow-xl space-y-4">
-        <div className="p-6 border-b border-slate-800 flex items-center justify-between">
-          <div>
-            <h2 className="text-lg font-serif text-white">Recent Customer Inquiries</h2>
-            <p className="text-xs text-slate-400">
-              Latest quote requests and questions received from customers
-            </p>
-          </div>
-          <Link
-            href="/admin/inquiries"
-            className="text-xs font-semibold text-[#d99a36] hover:underline flex items-center gap-1 uppercase tracking-wider"
-          >
-            View All Inquiries <ArrowUpRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-[#131726] text-slate-400 uppercase tracking-wider border-b border-slate-800">
-              <tr>
-                <th className="py-3 px-6">Customer / Company</th>
-                <th className="py-3 px-6">Service Area</th>
-                <th className="py-3 px-6">Message Excerpt</th>
-                <th className="py-3 px-6">Received</th>
-                <th className="py-3 px-6">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-800/60 text-slate-300">
-              {inquiries.slice(0, 5).map((inquiry) => (
-                <tr key={inquiry.id} className="hover:bg-slate-800/40 transition-colors">
-                  <td className="py-4 px-6 font-semibold text-white">
-                    <div>{inquiry.name}</div>
-                    <div className="text-[11px] text-slate-400 font-mono font-normal">
-                      {inquiry.email} {inquiry.phone ? `• ${inquiry.phone}` : ""}
-                    </div>
-                  </td>
-                  <td className="py-4 px-6">
-                    <span className="bg-slate-800 px-2 py-1 rounded text-slate-300">
-                      {inquiry.service}
+      {failed ? (
+        <StateCard
+          variant="error"
+          title="Couldn't load dashboard data"
+          message="Check your connection and try again."
+          onRetry={load}
+        />
+      ) : (
+        <>
+          {/* KPI cards */}
+          <div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 sm:gap-4 xl:grid-cols-4 lg:gap-6">
+            {kpis.map((kpi) => {
+              const Icon = kpi.icon;
+              return (
+                <div key={kpi.label} className={`${card} min-w-0 space-y-3 p-4 sm:p-5 lg:p-6`}>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="truncate text-xs font-semibold uppercase tracking-wider text-deep-purple/60">
+                      {kpi.label}
                     </span>
-                  </td>
-                  <td className="py-4 px-6 max-w-xs truncate text-slate-400">
-                    {inquiry.message}
-                  </td>
-                  <td className="py-4 px-6 text-slate-500 font-mono">
-                    {new Date(inquiry.createdAt).toLocaleDateString()}
-                  </td>
-                  <td className="py-4 px-6">
-                    <Badge
-                      variant={
-                        inquiry.status === "new"
-                          ? "amber"
-                          : inquiry.status === "responded"
-                          ? "success"
-                          : "secondary"
-                      }
-                    >
-                      {inquiry.status.toUpperCase()}
-                    </Badge>
-                  </td>
-                </tr>
-              ))}
-              {inquiries.length === 0 && (
-                <tr>
-                  <td colSpan={5} className="py-8 text-center text-slate-500">
-                    No inquiries recorded yet. Messages sent through the website contact form will appear here.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
+                    <div className="shrink-0 rounded-xl bg-soft-lavender/40 p-2.5 text-deep-purple">
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-baseline gap-2">
+                    {loading ? (
+                      <Skeleton className="h-8 w-20" />
+                    ) : (
+                      <>
+                        <span
+                          className={
+                            kpi.textValue
+                              ? "text-xl font-extrabold text-deep-purple"
+                              : "text-3xl font-display font-extrabold text-deep-purple"
+                          }
+                        >
+                          {kpi.value}
+                        </span>
+                        {kpi.extra}
+                      </>
+                    )}
+                  </div>
+                  <p className="text-xs text-deep-purple/60">{kpi.note}</p>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Recent inquiries */}
+          <section className="overflow-hidden rounded-2xl border border-deep-purple/12 bg-white shadow-card">
+            <div className="flex flex-col gap-3 border-b border-deep-purple/12 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5 lg:p-6">
+              <div className="min-w-0">
+                <h2 className="text-lg font-display font-extrabold text-deep-purple">
+                  Recent Customer Inquiries
+                </h2>
+                <p className="text-xs text-deep-purple/60">
+                  Latest quote requests and questions received from customers
+                </p>
+              </div>
+              <Link
+                href="/admin/inquiries"
+                className="inline-flex min-h-11 items-center gap-1 text-xs font-bold uppercase tracking-wider text-vibrant-purple hover:text-deep-purple hover:underline sm:min-h-0"
+              >
+                View All Inquiries <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+
+            {loading ? (
+              <div className="space-y-3 p-4 sm:p-5">
+                {[0, 1, 2].map((i) => (
+                  <Skeleton key={i} className="h-12 w-full" />
+                ))}
+              </div>
+            ) : inquiries.length === 0 ? (
+              <p className="p-6 text-center text-xs text-deep-purple/60 sm:p-8">
+                No inquiries recorded yet. Messages sent through the website
+                contact form will appear here.
+              </p>
+            ) : (
+              <>
+                {/* Mobile / tablet cards */}
+                <ul className="divide-y divide-deep-purple/10 lg:hidden">
+                  {inquiries.slice(0, 5).map((inquiry) => (
+                    <li key={inquiry.id} className="space-y-2 p-4 sm:p-5">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-semibold text-deep-purple">
+                            {inquiry.name}
+                          </p>
+                          <p className="break-all font-mono text-[11px] text-deep-purple/60">
+                            {inquiry.email}
+                          </p>
+                        </div>
+                        <Badge variant={statusVariant(inquiry.status)} className="shrink-0">
+                          {inquiry.status.toUpperCase()}
+                        </Badge>
+                      </div>
+                      <p className="line-clamp-2 text-xs text-deep-purple/70">
+                        {inquiry.message}
+                      </p>
+                      <div className="flex flex-wrap items-center gap-2 text-[11px] text-deep-purple/60">
+                        <span className="rounded-md border border-deep-purple/10 bg-warm-cream px-2 py-0.5 text-deep-purple/80">
+                          {inquiry.service}
+                        </span>
+                        <span className="font-mono">
+                          {new Date(inquiry.createdAt).toLocaleDateString()}
+                        </span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+
+                {/* Desktop table */}
+                <div className="hidden overflow-x-auto lg:block">
+                  <table className="w-full text-left text-xs">
+                    <thead className="border-b border-deep-purple/12 bg-warm-cream/90 font-mono uppercase tracking-wider text-deep-purple">
+                      <tr>
+                        <th className="px-6 py-3.5">Customer / Company</th>
+                        <th className="px-6 py-3.5">Service Area</th>
+                        <th className="px-6 py-3.5">Message Excerpt</th>
+                        <th className="px-6 py-3.5">Received</th>
+                        <th className="px-6 py-3.5">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-deep-purple/10 text-deep-purple/80">
+                      {inquiries.slice(0, 5).map((inquiry) => (
+                        <tr key={inquiry.id} className="transition-colors hover:bg-soft-lavender/15">
+                          <td className="px-6 py-4 font-semibold text-deep-purple">
+                            <div>{inquiry.name}</div>
+                            <div className="font-mono text-[11px] font-normal text-deep-purple/60">
+                              {inquiry.email} {inquiry.phone ? `• ${inquiry.phone}` : ""}
+                            </div>
+                          </td>
+                          <td className="px-6 py-4">
+                            <span className="rounded-md border border-deep-purple/10 bg-warm-cream px-2 py-1 text-deep-purple/80">
+                              {inquiry.service}
+                            </span>
+                          </td>
+                          <td
+                            className="max-w-xs truncate px-6 py-4 text-deep-purple/60"
+                            title={inquiry.message}
+                          >
+                            {inquiry.message}
+                          </td>
+                          <td className="px-6 py-4 font-mono text-deep-purple/60">
+                            {new Date(inquiry.createdAt).toLocaleDateString()}
+                          </td>
+                          <td className="px-6 py-4">
+                            <Badge variant={statusVariant(inquiry.status)}>
+                              {inquiry.status.toUpperCase()}
+                            </Badge>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            )}
+          </section>
+        </>
+      )}
     </div>
   );
 }

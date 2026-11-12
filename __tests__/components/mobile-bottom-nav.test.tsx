@@ -85,7 +85,7 @@ describe("MobileBottomNav", () => {
     render(React.createElement(MobileBottomNav));
 
     const productsLink = screen.getByRole("link", { name: /products/i });
-    expect(productsLink).toHaveClass("text-[#d99a36]");
+    expect(productsLink).toHaveClass("font-bold");
   });
 
   it("highlights Home tab by default on homepage", () => {
@@ -93,7 +93,7 @@ describe("MobileBottomNav", () => {
     render(React.createElement(MobileBottomNav, { activeSection: "home" }));
 
     const homeLink = screen.getByRole("link", { name: /home/i });
-    expect(homeLink).toHaveClass("text-[#d99a36]");
+    expect(homeLink).toHaveClass("font-bold");
   });
 
   it("highlights Services tab when activeSection is services", () => {
@@ -101,7 +101,7 @@ describe("MobileBottomNav", () => {
     render(React.createElement(MobileBottomNav, { activeSection: "services" }));
 
     const servicesLink = screen.getByRole("link", { name: /services/i });
-    expect(servicesLink).toHaveClass("text-[#d99a36]");
+    expect(servicesLink).toHaveClass("font-bold");
   });
 
   it("calls onSelectSection callback when a tab is clicked", () => {

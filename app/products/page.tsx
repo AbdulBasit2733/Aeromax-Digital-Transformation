@@ -18,13 +18,13 @@ export default async function ProductsPage() {
   const products = (res.success && res.data ? res.data : []).filter((p) => p.published);
 
   return (
-    <div className="flex flex-col min-h-screen bg-[#131726] text-white relative">
+    <div className="flex flex-col min-h-screen bg-warm-cream text-deep-purple relative">
       {/* Background Grid Pattern */}
       <div
-        className="absolute inset-0 opacity-[0.08] pointer-events-none"
+        className="absolute inset-0 opacity-[0.05] pointer-events-none"
         style={{
           backgroundImage:
-            "linear-gradient(rgba(217, 154, 54, 0.25) 1px, transparent 1px), linear-gradient(90deg, rgba(217, 154, 54, 0.25) 1px, transparent 1px)",
+            "linear-gradient(rgba(33, 13, 53, 0.25) 1px, transparent 1px), linear-gradient(90deg, rgba(33, 13, 53, 0.25) 1px, transparent 1px)",
           backgroundSize: "64px 64px",
         }}
       />
@@ -35,39 +35,39 @@ export default async function ProductsPage() {
         <div className="max-w-7xl mx-auto space-y-12">
           {/* Header Bar */}
           <div>
-            <div className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-8 border-b border-slate-800 text-[11px] font-mono tracking-widest text-slate-400 uppercase">
+            <div className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-8 border-b border-deep-purple/10 text-[11px] font-mono tracking-widest text-deep-purple/70 uppercase font-bold">
               <div className="flex items-center gap-2">
-                <span className="text-[#d99a36] font-bold">•</span>
+                <span className="text-vibrant-purple font-bold">•</span>
                 <span>Commercial HVAC &amp; MEP Systems</span>
                 <span>•</span>
                 <span>Maharashtra</span>
               </div>
-              <div className="flex items-center gap-2 text-[#d99a36]">
+              <div className="flex items-center gap-2 text-vibrant-purple font-bold">
                 <span>Available Products: {products.length}</span>
               </div>
             </div>
 
             <Link
               href="/"
-              className="inline-flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-widest text-slate-400 hover:text-[#d99a36] transition-colors mb-6 group"
+              className="inline-flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-widest text-deep-purple/75 hover:text-vibrant-purple transition-colors mb-6 group"
             >
               <ArrowLeft className="h-4 w-4 group-hover:-translate-x-1 transition-transform" />
               <span>Back to Home</span>
             </Link>
 
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-slate-800">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-deep-purple/10">
               <div>
-                <span className="text-xs font-mono font-semibold uppercase tracking-widest text-[#d99a36] block mb-2">
+                <div className="theme-badge mb-3">
                   Commercial Product Line
-                </span>
-                <h1 className="text-4xl sm:text-6xl font-serif font-normal">
+                </div>
+                <h1 className="text-4xl sm:text-6xl font-sans font-extrabold text-deep-purple">
                   Products built for <br />
-                  <em className="text-transparent bg-clip-text bg-gradient-to-r from-[#e5a947] via-[#d99a36] to-[#f4d180] italic">
+                  <span className="text-vibrant-purple">
                     performance &amp; endurance.
-                  </em>
+                  </span>
                 </h1>
               </div>
-              <p className="text-sm text-slate-400 max-w-md leading-relaxed font-sans">
+              <p className="text-sm text-deep-purple/75 max-w-md leading-relaxed font-sans">
                 Browse our lineup of commercial VRF systems, cleanroom AHUs, and industrial climate solutions engineered with energy-saving DC inverter tech and certified durability.
               </p>
             </div>

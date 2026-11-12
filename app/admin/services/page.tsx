@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
@@ -24,8 +24,14 @@ import {
   Wind,
   Leaf,
   Layers,
+  X,
+  Save,
+  EyeOff,
+  CheckCircle2,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/admin/icon-button";
+import { PageHeader } from "@/components/admin/page-header";
+import { SkeletonCards, StateCard } from "@/components/admin/state-card";
 import { Badge } from "@/components/ui/badge";
 import {
   Dialog,
@@ -53,6 +59,8 @@ export default function AdminServicesPage() {
   const [dialogMode, setDialogMode] = useState<"create" | "edit" | null>(null);
   const [editingSlug, setEditingSlug] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
 
   const [formData, setFormData] = useState({
     title: "",
@@ -96,6 +104,10 @@ export default function AdminServicesPage() {
     getServicesAction().then((res) => {
       if (!ignore && res.success && res.data) {
         setServices(res.data);
+      }
+      if (!ignore) {
+        if (!res.success) setFailed(true);
+        setLoading(false);
       }
     });
     return () => {
@@ -269,27 +281,39 @@ export default function AdminServicesPage() {
     }
   };
 
-  return (
-    <div className="space-y-8 max-w-7xl mx-auto">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-800">
-        <div>
-          <span className="text-xs uppercase font-mono tracking-widest text-[#d99a36] font-semibold">
-            Service Management
-          </span>
-          <h1 className="text-3xl font-serif text-white mt-1">
-            Services List
-          </h1>
-        </div>
+  const retryLoad = async () => {
+    setFailed(false);
+    setLoading(true);
+    try {
+      const res = await getServicesAction();
+      if (res.success && res.data) {
+        setServices(res.data);
+      } else {
+        setFailed(true);
+      }
+    } catch {
+      setFailed(true);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-        <Button
-          variant="amber"
+  return (
+    <div className="w-full min-w-0 space-y-5 sm:space-y-6 lg:space-y-8">
+      {/* Header */}
+      <PageHeader
+        eyebrow="Service Management"
+        title="Services List"
+        description="Control which engineering services appear on the public website."
+      >
+        <IconButton
+          icon={Plus}
+          label="Add new service"
+          showLabel
+          tone="primary"
           onClick={handleOpenCreate}
-          className="flex items-center gap-2"
-        >
-          <Plus className="h-4 w-4" /> Add New Service
-        </Button>
-      </div>
+        />
+      </PageHeader>
 
       {/* Search & Pagination */}
       <SearchPagination
@@ -304,21 +328,30 @@ export default function AdminServicesPage() {
       />
 
       {/* Services Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {loading && <SkeletonCards count={6} />}
+      {!loading && failed && (
+        <StateCard
+          variant="error"
+          title="Couldn't load services"
+          message="Check your connection and try again."
+          onRetry={retryLoad}
+        />
+      )}
+      <div className="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
         {paginatedServices.map((service) => {
           const IconComp = iconMap[service.icon] || Layers;
           return (
             <div
               key={service.slug}
-              className="bg-[#1e2438] border border-slate-800 rounded-xl overflow-hidden shadow-xl flex flex-col justify-between"
+              className="flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-deep-purple/12 bg-white shadow-card transition-all hover:border-vibrant-purple/40 hover:shadow-card-hover motion-reduce:transition-none"
             >
-              <div className="p-6 space-y-4">
+              <div className="space-y-4 p-4 sm:p-5 lg:p-6">
                 <div className="flex items-center justify-between">
-                  <div className="p-3 rounded-lg bg-[#d99a36]/10 text-[#d99a36] border border-[#d99a36]/20">
+                  <div className="p-3 rounded-lg bg-soft-lavender/40 text-vibrant-purple border border-soft-lavender">
                     <IconComp className="h-6 w-6" />
                   </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-mono text-slate-500">
+                  <div className="flex flex-wrap items-center justify-end gap-2">
+                    <span className="text-xs font-mono text-deep-purple/60">
                       Order: {service.sortOrder}
                     </span>
                     <Badge variant={service.published ? "success" : "secondary"}>
@@ -328,15 +361,15 @@ export default function AdminServicesPage() {
                 </div>
 
                 <div>
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#d99a36] block">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-vibrant-purple block">
                     {service.category}
                   </span>
-                  <h3 className="text-xl font-serif text-white font-normal mt-1">
+                  <h3 className="mt-1 break-words text-lg font-display font-extrabold text-deep-purple sm:text-xl">
                     {service.title}
                   </h3>
                 </div>
 
-                <p className="text-xs text-slate-300 line-clamp-3 leading-relaxed">
+                <p className="text-xs text-deep-purple/80 line-clamp-3 leading-relaxed">
                   {service.overview}
                 </p>
 
@@ -344,56 +377,49 @@ export default function AdminServicesPage() {
                   {service.highlights.slice(0, 2).map((h, idx) => (
                     <span
                       key={idx}
-                      className="text-[10px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded"
+                      className="text-[11px] bg-warm-cream border border-deep-purple/15 text-deep-purple/80 px-2 py-0.5 rounded"
                     >
                       {h.length > 40 ? h.slice(0, 40) + "..." : h}
                     </span>
                   ))}
                   {service.highlights.length > 2 && (
-                    <span className="text-[10px] text-slate-500">
+                    <span className="text-[11px] text-deep-purple/60">
                       +{service.highlights.length - 2} more
                     </span>
                   )}
                 </div>
               </div>
 
-              <div className="p-5 pt-0 border-t border-slate-800/80 mt-4 flex items-center justify-between">
-                <Link
-                  href={`/services/${service.slug}`}
-                  target="_blank"
-                  className="text-xs text-slate-400 hover:text-white flex items-center gap-1"
-                >
-                  View on Website <ExternalLink className="h-3 w-3" />
-                </Link>
+              <div className="mt-4 flex items-center justify-between gap-2 border-t border-deep-purple/10 p-4 sm:p-5">
                 <div className="flex items-center gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
+                  <IconButton
+                    icon={Pencil}
+                    label="Edit service"
                     onClick={() => handleOpenEdit(service)}
-                    className="border-slate-700 text-xs"
-                    title="Edit Service"
+                  />
+                  <IconButton
+                    icon={service.published ? EyeOff : CheckCircle2}
+                    label={service.published ? "Unpublish (set to draft)" : "Publish service"}
+                    tone={service.published ? "success" : "default"}
+                    onClick={() => handleTogglePublished(service.slug, service.published)}
+                  />
+                </div>
+                <div className="flex items-center gap-2">
+                  <Link
+                    href={`/services/${service.slug}`}
+                    target="_blank"
+                    title="View on website"
+                    aria-label="View on website"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-deep-purple/15 bg-white text-deep-purple/80 transition-all hover:border-vibrant-purple hover:bg-soft-lavender/20 hover:text-vibrant-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vibrant-purple/40 sm:h-9 sm:w-9"
                   >
-                    <Pencil className="h-3.5 w-3.5" />
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
+                    <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                  <IconButton
+                    icon={Trash2}
+                    label="Delete service"
+                    tone="danger"
                     onClick={() => handleDeleteService(service)}
-                    className="border-slate-700 text-xs text-red-400 hover:text-red-300 hover:border-red-700"
-                    title="Delete Service"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() =>
-                      handleTogglePublished(service.slug, service.published)
-                    }
-                    className="border-slate-700 text-xs"
-                  >
-                    {service.published ? "Set to Draft" : "Publish"}
-                  </Button>
+                  />
                 </div>
               </div>
             </div>
@@ -425,12 +451,12 @@ export default function AdminServicesPage() {
           }
         }}
       >
-        <DialogContent className="w-[95vw] sm:max-w-xl bg-[#1e2438] text-white border-slate-700 max-h-[90vh] overflow-y-auto p-4 sm:p-6">
+        <DialogContent className="w-[calc(100vw-1.5rem)] sm:max-w-xl bg-white shadow-card text-deep-purple border-deep-purple/15 max-h-[90vh] overflow-y-auto p-4 sm:p-6">
           <DialogHeader>
-            <DialogTitle className="text-2xl font-serif text-white">
+            <DialogTitle className="text-2xl font-display font-extrabold text-deep-purple">
               {dialogMode === "edit" ? "Edit Service" : "Add New Service"}
             </DialogTitle>
-            <DialogDescription className="text-slate-400">
+            <DialogDescription className="text-deep-purple/60">
               {dialogMode === "edit"
                 ? "Update the service details below."
                 : "Fill out the service details to show on the website."}
@@ -440,10 +466,10 @@ export default function AdminServicesPage() {
           <form onSubmit={handleSubmitService} className="space-y-4 py-2">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1">
-                <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+                <label htmlFor="service-field-1" className="text-xs font-semibold uppercase tracking-wider text-deep-purple/80">
                   Service Name *
                 </label>
-                <input
+                <input id="service-field-1"
                   type="text"
                   required
                   value={formData.title}
@@ -451,15 +477,15 @@ export default function AdminServicesPage() {
                     setFormData({ ...formData, title: e.target.value })
                   }
                   placeholder="e.g. Mechanical Systems"
-                  className="w-full h-10 px-3 text-sm bg-slate-900 border border-slate-700 rounded text-white focus:outline-none focus:ring-2 focus:ring-[#d99a36]"
+                  className="w-full h-11 sm:h-10 px-3 text-base sm:text-sm bg-white border border-deep-purple/20 rounded-xl text-deep-purple placeholder:text-deep-purple/40 focus:outline-none focus:border-vibrant-purple focus:ring-2 focus:ring-vibrant-purple/20"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+                <label htmlFor="service-field-2" className="text-xs font-semibold uppercase tracking-wider text-deep-purple/80">
                   Category *
                 </label>
-                <input
+                <input id="service-field-2"
                   type="text"
                   required
                   value={formData.category}
@@ -467,16 +493,16 @@ export default function AdminServicesPage() {
                     setFormData({ ...formData, category: e.target.value })
                   }
                   placeholder="e.g. Heavy Engineering & MEP"
-                  className="w-full h-10 px-3 text-sm bg-slate-900 border border-slate-700 rounded text-white focus:outline-none focus:ring-2 focus:ring-[#d99a36]"
+                  className="w-full h-11 sm:h-10 px-3 text-base sm:text-sm bg-white border border-deep-purple/20 rounded-xl text-deep-purple placeholder:text-deep-purple/40 focus:outline-none focus:border-vibrant-purple focus:ring-2 focus:ring-vibrant-purple/20"
                 />
               </div>
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+              <label htmlFor="service-field-3" className="text-xs font-semibold uppercase tracking-wider text-deep-purple/80">
                 Service Description *
               </label>
-              <textarea
+              <textarea id="service-field-3"
                 required
                 rows={3}
                 value={formData.overview}
@@ -484,15 +510,15 @@ export default function AdminServicesPage() {
                   setFormData({ ...formData, overview: e.target.value })
                 }
                 placeholder="Describe what is included in this service..."
-                className="w-full p-3 text-sm bg-slate-900 border border-slate-700 rounded text-white focus:outline-none focus:ring-2 focus:ring-[#d99a36]"
+                className="w-full p-3 text-base sm:text-sm bg-white border border-deep-purple/20 rounded-xl text-deep-purple placeholder:text-deep-purple/40 focus:outline-none focus:border-vibrant-purple focus:ring-2 focus:ring-vibrant-purple/20"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+              <label htmlFor="service-field-4" className="text-xs font-semibold uppercase tracking-wider text-deep-purple/80">
                 Key Features (one item per line)
               </label>
-              <textarea
+              <textarea id="service-field-4"
                 rows={4}
                 value={formData.highlights}
                 onChange={(e) =>
@@ -501,31 +527,31 @@ export default function AdminServicesPage() {
                 placeholder={
                   "Ductwork fabrication and airflow design\nVibration control and noise reduction\nPipeline pressure testing and handover"
                 }
-                className="w-full p-3 text-sm bg-slate-900 border border-slate-700 rounded text-white focus:outline-none focus:ring-2 focus:ring-[#d99a36]"
+                className="w-full p-3 text-base sm:text-sm bg-white border border-deep-purple/20 rounded-xl text-deep-purple placeholder:text-deep-purple/40 focus:outline-none focus:border-vibrant-purple focus:ring-2 focus:ring-vibrant-purple/20"
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1">
-                <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+                <label htmlFor="service-field-5" className="text-xs font-semibold uppercase tracking-wider text-deep-purple/80">
                   Engineering Standards
                 </label>
-                <input
+                <input id="service-field-5"
                   type="text"
                   value={formData.standards}
                   onChange={(e) =>
                     setFormData({ ...formData, standards: e.target.value })
                   }
                   placeholder="e.g. NBC & Industry Standards"
-                  className="w-full h-10 px-3 text-sm bg-slate-900 border border-slate-700 rounded text-white focus:outline-none focus:ring-2 focus:ring-[#d99a36]"
+                  className="w-full h-11 sm:h-10 px-3 text-base sm:text-sm bg-white border border-deep-purple/20 rounded-xl text-deep-purple placeholder:text-deep-purple/40 focus:outline-none focus:border-vibrant-purple focus:ring-2 focus:ring-vibrant-purple/20"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+                <label htmlFor="service-field-6" className="text-xs font-semibold uppercase tracking-wider text-deep-purple/80">
                   Display Order
                 </label>
-                <input
+                <input id="service-field-6"
                   type="number"
                   value={formData.sortOrder}
                   onChange={(e) =>
@@ -534,16 +560,16 @@ export default function AdminServicesPage() {
                       sortOrder: parseInt(e.target.value) || 0,
                     })
                   }
-                  className="w-full h-10 px-3 text-sm bg-slate-900 border border-slate-700 rounded text-white focus:outline-none focus:ring-2 focus:ring-[#d99a36]"
+                  className="w-full h-11 sm:h-10 px-3 text-base sm:text-sm bg-white border border-deep-purple/20 rounded-xl text-deep-purple placeholder:text-deep-purple/40 focus:outline-none focus:border-vibrant-purple focus:ring-2 focus:ring-vibrant-purple/20"
                 />
               </div>
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+              <label className="text-xs font-semibold uppercase tracking-wider text-deep-purple/80">
                 Display Icon
               </label>
-              <div className="grid grid-cols-6 gap-2">
+              <div className="grid grid-cols-3 gap-2 min-[420px]:grid-cols-6">
                 {iconOptions.map((iconName) => {
                   const Icon = iconMap[iconName] || Layers;
                   return (
@@ -553,54 +579,51 @@ export default function AdminServicesPage() {
                       onClick={() =>
                         setFormData({ ...formData, icon: iconName })
                       }
-                      className={`p-3 rounded-lg border flex flex-col items-center justify-center gap-1 transition-colors ${
+                      className={`min-h-14 p-3 rounded-xl border flex flex-col items-center justify-center gap-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vibrant-purple/40 ${
                         formData.icon === iconName
-                          ? "border-[#d99a36] bg-[#d99a36]/10 text-[#d99a36]"
-                          : "border-slate-700 hover:border-slate-500 text-slate-400"
+                          ? "border-vibrant-purple bg-soft-lavender/40 text-vibrant-purple"
+                          : "border-deep-purple/15 hover:border-soft-lavender text-deep-purple/60"
                       }`}
                     >
                       <Icon className="h-5 w-5" />
-                      <span className="text-[10px]">{iconName}</span>
+                      <span className="text-[11px]">{iconName}</span>
                     </button>
                   );
                 })}
               </div>
             </div>
 
-            <div className="flex items-center gap-2.5 p-3 bg-slate-900/60 border border-slate-700 rounded">
+            <div className="flex min-h-11 items-center gap-2.5 rounded-xl border border-deep-purple/15 bg-warm-cream/60 p-3">
               <input
                 id="servicePublished"
                 type="checkbox"
                 checked={formData.published}
                 onChange={(e) => setFormData({ ...formData, published: e.target.checked })}
-                className="w-4 h-4 accent-[#d99a36] rounded cursor-pointer"
+                className="w-4 h-4 accent-vibrant-purple rounded cursor-pointer"
               />
-              <label htmlFor="servicePublished" className="text-xs text-slate-200 font-semibold cursor-pointer">
+              <label htmlFor="servicePublished" className="text-xs text-deep-purple/80 font-semibold cursor-pointer">
                 Published (Visible on Public Website &amp; Landing Page)
               </label>
             </div>
 
-            <DialogFooter className="pt-4 border-t border-slate-800">
-              <Button
-                type="button"
-                variant="outline"
+            <DialogFooter className="flex flex-row items-center justify-end gap-2 border-t border-deep-purple/12 pt-4 sm:space-x-0">
+              <IconButton
+                icon={X}
+                label="Cancel"
+                showLabel
                 onClick={() => {
                   setDialogMode(null);
                   setEditingSlug(null);
                 }}
-                className="border-slate-700 text-slate-300"
-              >
-                Cancel
-              </Button>
-              <Button
+              />
+              <IconButton
                 type="submit"
-                disabled={isSubmitting}
-                variant="amber"
-              >
-                {isSubmitting
-                  ? (dialogMode === "edit" ? "Updating..." : "Saving...")
-                  : (dialogMode === "edit" ? "Update Service" : "Save Service")}
-              </Button>
+                icon={Save}
+                label={isSubmitting ? (dialogMode === "edit" ? "Updating..." : "Saving...") : dialogMode === "edit" ? "Update service" : "Save service"}
+                showLabel
+                tone="primary"
+                loading={isSubmitting}
+              />
             </DialogFooter>
           </form>
         </DialogContent>

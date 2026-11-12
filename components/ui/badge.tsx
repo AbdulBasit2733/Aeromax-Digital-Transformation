@@ -7,11 +7,11 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLDivElement> {
 
 function Badge({ className, variant = "default", ...props }: BadgeProps) {
   const variantStyles = {
-    default: "border-transparent bg-[#1d2339] text-white",
-    secondary: "border-transparent bg-slate-100 text-slate-800",
+    default: "border border-deep-purple/15 bg-soft-lavender text-deep-purple font-bold uppercase",
+    secondary: "border border-deep-purple/10 bg-warm-cream text-deep-purple font-semibold",
     destructive: "border-transparent bg-red-100 text-red-700 border border-red-200",
-    outline: "text-slate-700 border border-slate-300",
-    amber: "border-amber-300/40 bg-amber-50 text-amber-800 border",
+    outline: "text-deep-purple border border-deep-purple/20 font-semibold",
+    amber: "border border-deep-purple/15 bg-soft-lavender text-deep-purple font-bold uppercase",
     success: "border-emerald-300/40 bg-emerald-50 text-emerald-800 border",
   };
 

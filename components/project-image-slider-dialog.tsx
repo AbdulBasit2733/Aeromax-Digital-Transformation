@@ -125,23 +125,23 @@ function ProjectImageSliderDialogInner({
           </DialogPrimitive.Description>
 
           {/* Header */}
-          <div className="flex items-center justify-between px-4 sm:px-6 py-3 bg-[#131726]/95 backdrop-blur-md border-b border-slate-800 shrink-0">
+          <div className="flex items-center justify-between px-4 sm:px-6 py-3 bg-deep-purple/95 backdrop-blur-md border-b border-white/10 shrink-0">
             <div className="flex items-center gap-3 min-w-0">
-              <span className="text-[10px] font-mono font-bold tracking-wider text-[#d99a36] uppercase hidden sm:inline-block">
+              <span className="text-[10px] font-mono font-bold tracking-wider text-vibrant-purple uppercase hidden sm:inline-block">
                 Project Gallery
               </span>
-              <span className="hidden sm:inline-block text-slate-600">|</span>
-              <span className="text-sm font-serif text-white truncate">{projectTitle}</span>
-              <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wider hidden md:inline-block">
+              <span className="hidden sm:inline-block text-white/30">|</span>
+              <span className="text-sm font-sans font-bold text-white truncate">{projectTitle}</span>
+              <span className="text-[10px] font-mono text-white/70 uppercase tracking-wider hidden md:inline-block">
                 {projectType}
               </span>
             </div>
 
             <div className="flex items-center gap-4 shrink-0">
-              <span className="text-[11px] font-mono tracking-wider text-slate-400 uppercase">
+              <span className="text-[11px] font-mono tracking-wider text-white/70 uppercase font-semibold">
                 IMAGE {displayIndex} / {displayTotal}
               </span>
-              <DialogPrimitive.Close className="p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors cursor-pointer">
+              <DialogPrimitive.Close className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer">
                 <X className="h-4 w-4" />
                 <span className="sr-only">Close</span>
               </DialogPrimitive.Close>
@@ -190,7 +190,7 @@ function ProjectImageSliderDialogInner({
 
           {/* Bottom thumbnail strip */}
           {total > 1 && (
-            <div className="shrink-0 px-4 sm:px-6 py-3 bg-[#131726]/95 backdrop-blur-md border-t border-slate-800">
+            <div className="shrink-0 px-4 sm:px-6 py-3 bg-deep-purple/95 backdrop-blur-md border-t border-white/10">
               <div
                 ref={thumbnailStripRef}
                 className="flex items-center justify-center gap-2 overflow-x-auto no-scrollbar"
@@ -201,9 +201,9 @@ function ProjectImageSliderDialogInner({
                     type="button"
                     onClick={() => setCurrentIndex(idx)}
                     className={cn(
-                      "relative w-14 h-14 sm:w-16 sm:h-16 rounded-lg overflow-hidden shrink-0 border-2 transition-all cursor-pointer",
+                      "relative w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden shrink-0 border-2 transition-all cursor-pointer",
                       idx === currentIndex
-                        ? "border-[#d99a36] ring-1 ring-[#d99a36]/50 opacity-100"
+                        ? "border-vibrant-purple ring-2 ring-vibrant-purple/40 opacity-100"
                         : "border-transparent opacity-60 hover:opacity-90"
                     )}
                     aria-label={`View image ${idx + 1}`}

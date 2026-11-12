@@ -111,7 +111,7 @@ export function GlobalFeedbackDialog() {
           {getIcon()}
           <div className="flex-1 text-center sm:text-left space-y-2">
             <DialogHeader>
-              <DialogTitle className="text-xl font-serif font-normal text-[#1d2339]">
+              <DialogTitle className="text-xl font-serif font-normal text-navy">
                 {title}
               </DialogTitle>
               <DialogDescription className="text-slate-600 pt-1 text-sm leading-relaxed whitespace-pre-line">

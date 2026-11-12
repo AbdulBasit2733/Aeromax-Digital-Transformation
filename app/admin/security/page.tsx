@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useEffect } from "react";
 import { useFeedback } from "@/context/feedback-context";
@@ -11,7 +11,8 @@ import {
   RefreshCw,
   Terminal,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/admin/icon-button";
+import { PageHeader } from "@/components/admin/page-header";
 import { Badge } from "@/components/ui/badge";
 import { getSecurityDataAction, SecurityTelemetry } from "@/actions/security";
 
@@ -88,98 +89,92 @@ export default function AdminSecurityPage() {
   };
 
   return (
-    <div className="space-y-8 max-w-7xl mx-auto">
+    <div className="w-full min-w-0 space-y-5 sm:space-y-6 lg:space-y-8">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-800">
-        <div>
-          <span className="text-xs uppercase font-mono tracking-widest text-[#d99a36] font-semibold">
-            Security & Compliance
-          </span>
-          <h1 className="text-3xl font-serif text-white mt-1">
-            Access Controls & Threat Defenses
-          </h1>
-        </div>
-
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={loading}
+      <PageHeader
+        eyebrow="Security & Compliance"
+        title="Access Controls & Threat Defenses"
+        description="Rate limiting, active protections and the audit trail."
+      >
+        <IconButton
+          icon={RefreshCw}
+          label="Refresh telemetry"
+          showLabel
+          tone="primary"
+          loading={loading}
           onClick={fetchSecurityData}
-          className="border-slate-700 text-slate-300 hover:bg-slate-800"
-        >
-          <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} /> Refresh Telemetry
-        </Button>
-      </div>
+        />
+      </PageHeader>
 
       {/* Rate Limiting Configuration Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="bg-[#1e2438] border border-slate-800 p-6 rounded-xl space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-serif text-white flex items-center gap-2">
-              <ShieldAlert className="h-5 w-5 text-[#d99a36]" /> Auth Rate Limiter (/api/auth)
+      <div className="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2 lg:gap-6">
+        <div className="bg-white shadow-card border border-deep-purple/12 p-5 sm:p-6 rounded-2xl space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-base font-display font-extrabold text-deep-purple flex items-center gap-2">
+              <ShieldAlert className="h-5 w-5 text-vibrant-purple" /> Auth Rate Limiter (/api/auth)
             </h2>
             <Badge variant="amber">Sliding Window</Badge>
           </div>
-          <div className="grid grid-cols-2 gap-4 text-xs">
-            <div className="p-3 bg-slate-900/60 rounded-lg border border-slate-800">
-              <span className="text-slate-400 block mb-1">Window Period</span>
-              <span className="text-base font-mono font-bold text-white">
+          <div className="grid grid-cols-1 gap-3 text-xs min-[420px]:grid-cols-2 sm:gap-4">
+            <div className="p-3 bg-warm-cream/60 rounded-xl border border-deep-purple/10">
+              <span className="text-deep-purple/60 block mb-1">Window Period</span>
+              <span className="text-base font-mono font-bold text-deep-purple">
                 {data?.rateLimiting.auth.windowMinutes || 15} mins
               </span>
             </div>
-            <div className="p-3 bg-slate-900/60 rounded-lg border border-slate-800">
-              <span className="text-slate-400 block mb-1">Max Threshold</span>
-              <span className="text-base font-mono font-bold text-white">
+            <div className="p-3 bg-warm-cream/60 rounded-xl border border-deep-purple/10">
+              <span className="text-deep-purple/60 block mb-1">Max Threshold</span>
+              <span className="text-base font-mono font-bold text-deep-purple">
                 {data?.rateLimiting.auth.maxAttempts || 5} requests
               </span>
             </div>
           </div>
-          <p className="text-xs text-slate-400 leading-relaxed">
+          <p className="text-xs text-deep-purple/60 leading-relaxed">
             Protects against credential stuffing and brute-force guessing by enforcing exponential lockout and issuing HTTP 429 Retry-After headers.
           </p>
         </div>
 
-        <div className="bg-[#1e2438] border border-slate-800 p-6 rounded-xl space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-serif text-white flex items-center gap-2">
-              <Lock className="h-5 w-5 text-emerald-400" /> Contact Inquiries Rate Limiter
+        <div className="bg-white shadow-card border border-deep-purple/12 p-5 sm:p-6 rounded-2xl space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-base font-display font-extrabold text-deep-purple flex items-center gap-2">
+              <Lock className="h-5 w-5 text-emerald-700" /> Contact Inquiries Rate Limiter
             </h2>
             <Badge variant="success">Anti-Spam</Badge>
           </div>
-          <div className="grid grid-cols-2 gap-4 text-xs">
-            <div className="p-3 bg-slate-900/60 rounded-lg border border-slate-800">
-              <span className="text-slate-400 block mb-1">Window Period</span>
-              <span className="text-base font-mono font-bold text-white">
+          <div className="grid grid-cols-1 gap-3 text-xs min-[420px]:grid-cols-2 sm:gap-4">
+            <div className="p-3 bg-warm-cream/60 rounded-xl border border-deep-purple/10">
+              <span className="text-deep-purple/60 block mb-1">Window Period</span>
+              <span className="text-base font-mono font-bold text-deep-purple">
                 {data?.rateLimiting.contact.windowMinutes || 10} mins
               </span>
             </div>
-            <div className="p-3 bg-slate-900/60 rounded-lg border border-slate-800">
-              <span className="text-slate-400 block mb-1">Max Inquiries</span>
-              <span className="text-base font-mono font-bold text-white">
+            <div className="p-3 bg-warm-cream/60 rounded-xl border border-deep-purple/10">
+              <span className="text-deep-purple/60 block mb-1">Max Inquiries</span>
+              <span className="text-base font-mono font-bold text-deep-purple">
                 {data?.rateLimiting.contact.maxAttempts || 5} requests
               </span>
             </div>
           </div>
-          <p className="text-xs text-slate-400 leading-relaxed">
+          <p className="text-xs text-deep-purple/60 leading-relaxed">
             Defends public lead ingestion from automated bots and DDoS message spam without requiring intrusive third-party captchas.
           </p>
         </div>
       </div>
 
       {/* Security Posture Checklist */}
-      <div className="bg-[#1e2438] border border-slate-800 rounded-xl p-6 space-y-4">
-        <h2 className="text-lg font-serif text-white">Active Security Controls</h2>
+      <div className="bg-white shadow-card border border-deep-purple/12 rounded-2xl p-4 sm:p-5 lg:p-6 space-y-4">
+        <h2 className="text-lg font-display font-extrabold text-deep-purple">Active Security Controls</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {data?.securityPosture.map((item, idx) => (
             <div
               key={idx}
-              className="flex items-center justify-between p-3.5 bg-slate-900/60 rounded-lg border border-slate-800/80 text-xs"
+              className="flex items-center justify-between gap-2 p-3.5 bg-warm-cream/60 rounded-xl border border-deep-purple/10 text-xs"
             >
-              <div className="flex items-center gap-2 text-slate-200">
-                <CheckCircle2 className="h-4 w-4 text-emerald-400 flex-shrink-0" />
-                <span>{item.check}</span>
+              <div className="flex items-center gap-2 text-deep-purple/80">
+                <CheckCircle2 className="h-4 w-4 text-emerald-700 flex-shrink-0" />
+                <span className="min-w-0 break-words">{item.check}</span>
               </div>
-              <Badge variant="success" className="text-[10px]">
+              <Badge variant="success" className="shrink-0 text-[11px]">
                 {item.status}
               </Badge>
             </div>
@@ -188,19 +183,19 @@ export default function AdminSecurityPage() {
       </div>
 
       {/* Audit Log Stream */}
-      <div className="bg-[#1e2438] border border-slate-800 rounded-xl overflow-hidden shadow-xl">
-        <div className="p-6 border-b border-slate-800 flex items-center justify-between">
+      <div className="bg-white shadow-card border border-deep-purple/12 rounded-2xl overflow-hidden">
+        <div className="flex items-center justify-between border-b border-deep-purple/12 p-4 sm:p-5 lg:p-6">
           <div>
-            <h2 className="text-lg font-serif text-white flex items-center gap-2">
-              <Terminal className="h-5 w-5 text-[#d99a36]" /> Audit Log Stream
+            <h2 className="text-lg font-display font-extrabold text-deep-purple flex items-center gap-2">
+              <Terminal className="h-5 w-5 text-vibrant-purple" /> Audit Log Stream
             </h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-deep-purple/60">
               Chronological log of authentication attempts, rate limiting, and administrative actions
             </p>
           </div>
         </div>
 
-        <div className="p-4 sm:p-6 border-b border-slate-800">
+        <div className="border-b border-deep-purple/12 p-4 sm:p-5 lg:p-6">
           <SearchPagination
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
@@ -213,9 +208,32 @@ export default function AdminSecurityPage() {
           />
         </div>
 
-        <div className="overflow-x-auto">
+        {paginatedLogs.length === 0 ? (
+          <p className="p-6 text-center text-xs text-deep-purple/60 sm:p-8 lg:hidden">
+            {!data?.logs || data.logs.length === 0
+              ? "No security events recorded."
+              : "No logs match your search criteria."}
+          </p>
+        ) : (
+          <ul className="divide-y divide-deep-purple/10 lg:hidden">
+            {paginatedLogs.map((log) => (
+              <li key={log.id} className="space-y-2 p-4 sm:p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  {getEventBadge(log.event)}
+                  <span className="font-mono text-[11px] text-deep-purple/60">
+                    {new Date(log.timestamp).toLocaleString()}
+                  </span>
+                </div>
+                <p className="break-all font-mono text-xs text-vibrant-purple">{log.ip}</p>
+                <p className="break-words text-xs text-deep-purple/80">{log.detail}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <div className="hidden overflow-x-auto lg:block">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#131726] text-slate-400 uppercase tracking-wider border-b border-slate-800">
+            <thead className="border-b border-deep-purple/12 bg-warm-cream/90 font-mono uppercase tracking-wider text-deep-purple">
               <tr>
                 <th className="py-3 px-6">Timestamp</th>
                 <th className="py-3 px-6">Event Type</th>
@@ -223,26 +241,26 @@ export default function AdminSecurityPage() {
                 <th className="py-3 px-6">Event Details</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/60 text-slate-300 font-mono">
+            <tbody className="divide-y divide-deep-purple/10 text-deep-purple/80 font-mono">
               {paginatedLogs.map((log) => (
-                <tr key={log.id} className="hover:bg-slate-800/30">
-                  <td className="py-3.5 px-6 text-slate-400 whitespace-nowrap">
+                <tr key={log.id} className="hover:bg-soft-lavender/15">
+                  <td className="py-3.5 px-6 text-deep-purple/60 whitespace-nowrap">
                     {new Date(log.timestamp).toLocaleTimeString()} • {new Date(log.timestamp).toLocaleDateString()}
                   </td>
                   <td className="py-3.5 px-6 font-sans">
                     {getEventBadge(log.event)}
                   </td>
-                  <td className="py-3.5 px-6 text-amber-300/80">
+                  <td className="py-3.5 px-6 text-vibrant-purple">
                     {log.ip}
                   </td>
-                  <td className="py-3.5 px-6 text-slate-300 font-sans">
+                  <td className="max-w-md break-words py-3.5 px-6 text-deep-purple/80 font-sans">
                     {log.detail}
                   </td>
                 </tr>
               ))}
               {paginatedLogs.length === 0 && (
                 <tr>
-                  <td colSpan={4} className="py-8 text-center text-slate-500 font-sans">
+                  <td colSpan={4} className="py-8 text-center text-deep-purple/60 font-sans">
                     {(!data?.logs || data.logs.length === 0)
                       ? "No security events recorded."
                       : "No logs match your search criteria."}
@@ -255,7 +273,7 @@ export default function AdminSecurityPage() {
 
         {/* Bottom Pagination */}
         {totalPages > 1 && (
-          <div className="p-6 border-t border-slate-800">
+          <div className="border-t border-deep-purple/12 p-4 sm:p-5 lg:p-6">
             <SearchPagination
               searchQuery={searchQuery}
               onSearchChange={setSearchQuery}

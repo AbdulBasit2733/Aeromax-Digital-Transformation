@@ -4,19 +4,27 @@ This document provides complete guidelines for styling, typography, component st
 
 ---
 
-## 1. Color Palette & CSS Variables
+## 1. Color Palette & 60-30-10 Architecture
 
-Defined in [`app/globals.css`](file:///d:/Abdul%20Basit/Freelance/aeromax/app/globals.css) using Tailwind CSS v4 variables:
+Defined in [`app/globals.css`](file:///d:/Abdul%20Basit/Freelance/aeromax/app/globals.css) using Tailwind CSS v4 `@theme inline` variables. Aeromax uses an intentional **60-30-10 architectural color hierarchy** to balance light editorial readability with deep CAD engineering contrast:
 
-### Core Brand Colors
-| Token | Hex Value | Role & Usage |
-| :--- | :--- | :--- |
-| `--navy` | `#1d2339` | Primary corporate navy; headers, footers, dark cards |
-| `--deep` | `#131726` | Deep obsidian backdrop; modern CAD hero section, admin background |
-| `--amber` | `#d99a36` | Signature engineering gold; primary CTAs, active highlights, badges |
-| `--mist` | `#f1f5f9` | Clean architectural off-white; public section backgrounds |
-| `--graphite` | `#334155` | Secondary text, borders, structural dividers |
-| `--muted` | `#64748b` | Subtitle descriptions, metadata labels |
+### 60-30-10 Color Hierarchy
+| Ratio | Token | CSS Variable | Hex Value | Role & Semantic Classes |
+| :--- | :--- | :--- | :--- | :--- |
+| **60% Dominant Base** | Canvas / Background | `--background`, `--off` | `#FFF7F3` | Warm Alabaster Peach canvas: `bg-background`, `bg-off`, `text-foreground` |
+| | Surface Card | `--card` | `#FFFFFF` | Elevated cards on light sections: `bg-card`, `border-border` (`#EBD2C5`) |
+| | Mist Surface | `--mist`, `--secondary` | `#F8EDE6` | Alternating section bands: `bg-mist`, `bg-secondary` |
+| **30% Structural Contrast** | Primary Midnight Plum | `--navy` | `#210D35` | Deep Plum headers, hero section, public dark cards: `bg-navy`, `text-navy` |
+| | Deep Obsidian Floor | `--deep` | `#180827` | Deepest section base, footer, CAD canvas: `bg-deep`, `border-deep` |
+| | Dark Surface Card | `--plum-card` | `#2D1347` | Elevated card in dark plum sections: `bg-plum-card`, `border-plum-border` |
+| | Structural Dark Border | `--plum-border` | `#431C6B` | High-precision dividers in dark sections: `border-plum-border` |
+| | Interactive Dark Hover | `--plum-hover` | `#361756` | Hover state for dark rows/cards: `hover:bg-plum-hover` |
+| **10% Accent & Focus** | Electric Amethyst | `--accent` | `#D0ADFF` | High-visibility focus, icons, badges: `text-accent`, `bg-accent`, `border-accent` |
+| | Accent Hover | `--accent-hover` | `#DECAFF` | Hover state for accent buttons: `hover:bg-accent-hover`, `hover:text-accent-hover` |
+| | Calibrated Text Link | `--accent-accessible` | `#7A32E8` | High-contrast text & links on `#FFF7F3` (**8.1:1 WCAG AAA**): `text-accent-accessible` |
+
+> [!IMPORTANT]
+> **Strict Coding Rule**: Always use semantic Tailwind utility classes mapped to CSS variables (e.g. `bg-navy`, `text-navy`, `bg-deep`, `bg-background`, `text-accent`, `bg-plum-card`, `border-plum-border`, `text-accent-accessible`). **Never** write arbitrary bracketed hex utilities (e.g. `text-[#D0ADFF]` or `bg-[#210D35]`).
 
 ### Semantic System Tokens
 | Semantic Role | Token / Color | Usage |
@@ -25,6 +33,7 @@ Defined in [`app/globals.css`](file:///d:/Abdul%20Basit/Freelance/aeromax/app/gl
 | **Destructive / Error** | `rose-600` / `#e11d48` | System errors, rate-limit warnings, delete confirmation |
 | **Warning / Alert** | `amber-500` / `#f59e0b` | Rate-limit warnings, draft project badges |
 | **Info / Telemetry** | `blue-400` / `#60a5fa` | Pressure metrics, CAD drawing markers |
+| **Focus Ring** | `var(--ring)` / `#D0ADFF` | Accessible keyboard focus rings: `focus:ring-ring` |
 
 ---
 
@@ -41,13 +50,13 @@ graph LR
 
 - **Serif (`font-serif`)**: Expresses architectural permanence and confidence.
   - Hero Headline: `text-4xl sm:text-6xl xl:text-7xl font-serif font-normal leading-[1.08]`
-  - Section Headings: `text-3xl sm:text-5xl font-serif font-normal text-[#1d2339]`
+  - Section Headings: `text-3xl sm:text-5xl font-serif font-normal text-navy`
 - **Sans (`font-sans`)**: Clear, functional body text with tight geometric clarity.
-  - Body Copy: `text-base sm:text-lg text-slate-300 leading-relaxed`
-  - Form Labels: `text-xs font-semibold uppercase tracking-wider text-slate-700`
+  - Body Copy: `text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed`
+  - Form Labels: `text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300`
 - **Monospace (`font-mono`)**: Technical data, drawing numbers, and operational telemetry.
   - Blueprint Markers: `text-[10px] font-mono tracking-widest text-slate-500`
-  - Engineering KPIs: `text-2xl sm:text-3xl font-serif text-[#d99a36]`
+  - Engineering KPIs: `text-2xl sm:text-3xl font-serif text-accent`
 
 ---
 
@@ -58,23 +67,23 @@ To set Aeromax apart from generic corporate sites, sections incorporate technica
 1. **CAD Coordinate Grid**:
    ```css
    background-image:
-     linear-gradient(rgba(217, 154, 54, 0.25) 1px, transparent 1px),
-     linear-gradient(90deg, rgba(217, 154, 54, 0.25) 1px, transparent 1px),
+     linear-gradient(rgba(208, 173, 255, 0.25) 1px, transparent 1px),
+     linear-gradient(90deg, rgba(208, 173, 255, 0.25) 1px, transparent 1px),
      linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
      linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
    background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
    ```
 2. **Architectural Corner Brackets**:
    ```tsx
-   <div className="absolute -top-3 -left-3 w-6 h-6 border-t-2 border-l-2 border-[#d99a36] z-20 pointer-events-none" />
-   <div className="absolute -top-3 -right-3 w-6 h-6 border-t-2 border-r-2 border-[#d99a36] z-20 pointer-events-none" />
+   <div className="absolute -top-3 -left-3 w-6 h-6 border-t-2 border-l-2 border-accent z-20 pointer-events-none" />
+   <div className="absolute -top-3 -right-3 w-6 h-6 border-t-2 border-r-2 border-accent z-20 pointer-events-none" />
    ```
 3. **Pulsing Telemetry Status Pill**:
    ```tsx
-   <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-[#1e253d] border border-slate-700/80">
+   <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-plum-card border border-plum-border">
      <span className="relative flex h-2 w-2">
-       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-       <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-75" />
+       <span className="relative inline-flex rounded-full h-2 w-2 bg-accent" />
      </span>
      <span className="text-[11px] font-mono font-semibold tracking-wider text-slate-300 uppercase">
        CERTIFIED MEP & HVAC ENGINEERING
@@ -88,21 +97,22 @@ To set Aeromax apart from generic corporate sites, sections incorporate technica
 
 ### 1. Button (`components/ui/button.tsx`)
 Accessible button supporting Radix `Slot` (`asChild`):
-- `variant="default"`: Dark navy background (`bg-[#1d2339] text-white`).
-- `variant="amber"`: Signature gold background (`bg-[#d99a36] text-[#131726] hover:bg-[#e5a947]`).
-- `variant="destructive"`: Error action (`bg-rose-600 text-white`).
-- `variant="outline"`: Transparent with border (`border border-slate-700 text-white`).
+- `variant="default"`: Dark midnight plum background (`bg-navy text-white hover:bg-plum-hover`).
+- `variant="amber"`: Luminous amethyst background (`bg-accent text-navy hover:bg-accent-hover font-bold shadow-md`).
+- `variant="destructive"`: Error action (`bg-destructive text-destructive-foreground`).
+- `variant="outline"`: Transparent with border (`border border-border text-foreground dark:border-plum-border dark:text-white`).
+- `variant="link"`: Text action (`text-accent-accessible hover:underline`).
 
 ### 2. Badge (`components/ui/badge.tsx`)
-- `variant="default"`: Primary navy badge.
-- `variant="amber"`: Gold warning or in-review status badge.
+- `variant="default"`: Primary plum badge (`bg-navy text-white`).
+- `variant="amber"`: Amethyst focus badge (`border-accent/50 bg-accent/15 text-accent-accessible dark:text-accent font-semibold`).
 - `variant="success"`: Green commissioned or verified badge.
 - `variant="destructive"`: Crimson error or rejected badge.
 
 ### 3. Dialog (`components/ui/dialog.tsx`)
 Accessible `@radix-ui/react-dialog` implementation styled with Tailwind v4:
 - Backdrop with high-performance blur (`backdrop-blur-sm bg-black/80`).
-- Framed in dark slate container (`bg-[#1a2035] border border-slate-700`).
+- Framed in dark obsidian plum container (`bg-plum-card border border-plum-border`).
 
 ---
 

@@ -114,21 +114,21 @@ function ProductImageSliderDialogInner({
           onTouchEnd={handleTouchEnd}
         >
           {/* Header Bar */}
-          <div className="flex items-center justify-between pb-4 border-b border-slate-700/60 mb-4">
+          <div className="flex items-center justify-between pb-4 border-b border-white/10 mb-4">
             <div className="space-y-0.5">
-              <span className="text-[11px] font-mono uppercase tracking-wider text-[#d99a36]">
+              <span className="text-[11px] font-mono uppercase tracking-wider text-vibrant-purple font-bold">
                 {category}
               </span>
-              <DialogPrimitive.Title className="text-lg sm:text-xl font-serif text-white">
+              <DialogPrimitive.Title className="text-lg sm:text-xl font-sans font-bold text-white">
                 {productTitle}
               </DialogPrimitive.Title>
             </div>
 
             <div className="flex items-center gap-4">
-              <span className="font-mono text-xs text-slate-400">
+              <span className="font-mono text-xs text-white/70 font-semibold">
                 {currentIndex + 1} / {images.length}
               </span>
-              <DialogPrimitive.Close className="rounded-lg p-2 text-slate-400 hover:text-white hover:bg-slate-800 transition-colors">
+              <DialogPrimitive.Close className="rounded-full p-2 text-white/70 hover:text-white hover:bg-white/10 transition-colors cursor-pointer">
                 <X className="h-5 w-5" />
                 <span className="sr-only">Close gallery</span>
               </DialogPrimitive.Close>
@@ -136,7 +136,7 @@ function ProductImageSliderDialogInner({
           </div>
 
           {/* Main Photo Viewport */}
-          <div className="relative aspect-[16/10] sm:aspect-[16/9] max-h-[65vh] w-full bg-slate-950 rounded-xl overflow-hidden border border-slate-800 flex items-center justify-center">
+          <div className="relative aspect-[16/10] sm:aspect-[16/9] max-h-[65vh] w-full bg-black/90 rounded-2xl overflow-hidden border border-white/15 flex items-center justify-center">
             <Image
               src={currentImage.url}
               alt={`${productTitle} - Photo ${currentIndex + 1}`}
@@ -152,7 +152,7 @@ function ProductImageSliderDialogInner({
                   type="button"
                   onClick={goPrev}
                   aria-label="Previous photo"
-                  className="absolute left-3 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-slate-900/80 hover:bg-slate-900 text-white border border-slate-700 backdrop-blur-sm transition-all hover:scale-105 active:scale-95"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-deep-purple/80 hover:bg-vibrant-purple text-warm-cream border border-white/20 backdrop-blur-sm transition-all hover:scale-105 active:scale-95 cursor-pointer"
                 >
                   <ChevronLeft className="h-5 w-5" />
                 </button>
@@ -160,7 +160,7 @@ function ProductImageSliderDialogInner({
                   type="button"
                   onClick={goNext}
                   aria-label="Next photo"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-slate-900/80 hover:bg-slate-900 text-white border border-slate-700 backdrop-blur-sm transition-all hover:scale-105 active:scale-95"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-deep-purple/80 hover:bg-vibrant-purple text-warm-cream border border-white/20 backdrop-blur-sm transition-all hover:scale-105 active:scale-95 cursor-pointer"
                 >
                   <ChevronRight className="h-5 w-5" />
                 </button>
@@ -172,7 +172,7 @@ function ProductImageSliderDialogInner({
           {images.length > 1 && (
             <div
               ref={thumbnailStripRef}
-              className="flex items-center gap-2 sm:gap-3 mt-4 overflow-x-auto pb-2 scrollbar-thin scrollbar-thumb-slate-700"
+              className="flex items-center gap-2 sm:gap-3 mt-4 overflow-x-auto pb-2 scrollbar-none"
             >
               {images.map((img, idx) => (
                 <button
@@ -180,10 +180,10 @@ function ProductImageSliderDialogInner({
                   type="button"
                   onClick={() => setCurrentIndex(idx)}
                   className={cn(
-                    "relative flex-shrink-0 w-16 h-12 sm:w-20 sm:h-14 rounded-lg overflow-hidden border-2 transition-all",
+                    "relative flex-shrink-0 w-16 h-12 sm:w-20 sm:h-14 rounded-xl overflow-hidden border-2 transition-all cursor-pointer",
                     idx === currentIndex
-                      ? "border-[#d99a36] scale-105 ring-2 ring-[#d99a36]/30"
-                      : "border-slate-800 opacity-60 hover:opacity-100"
+                      ? "border-vibrant-purple scale-105 ring-2 ring-vibrant-purple/40"
+                      : "border-white/20 opacity-60 hover:opacity-100 hover:border-white/50"
                   )}
                   aria-label={`View photo ${idx + 1}`}
                 >

@@ -7,6 +7,7 @@ import { PublicHeader } from "@/components/public-header";
 import { PublicFooter } from "@/components/public-footer";
 import { ProductImageSliderDialog } from "@/components/product-image-slider-dialog";
 import { CoolingCalculator } from "@/components/cooling-calculator";
+import { SectionDivider } from "@/components/ui/section-divider";
 import { useFeedback } from "@/context/feedback-context";
 import { submitInquiryAction } from "@/actions/inquiries";
 import { getServicesAction } from "@/actions/services";
@@ -35,8 +36,8 @@ import {
   ChevronRight,
   Cpu,
   ShieldCheck,
+  Camera,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { CountUpStat } from "@/hooks/use-count-up";
 
 /* Services are loaded dynamically via getServicesAction in the component */
@@ -184,27 +185,27 @@ export default function Home() {
         {/* HERO SECTION: MODERN INDUSTRIAL & MEP ENGINEERING SHOWCASE */}
         <section
           id="home"
-          className="relative min-h-[820px] pt-32 pb-24 overflow-hidden bg-[#131726] text-white flex items-center"
+          className="relative min-h-[820px] pt-32 pb-24 overflow-hidden bg-warm-cream text-deep-purple flex items-center"
         >
           {/* Blueprint CAD Grid Overlay */}
           <div
-            className="absolute inset-0 opacity-[0.14] pointer-events-none"
+            className="absolute inset-0 opacity-[0.08] pointer-events-none"
             style={{
               backgroundImage:
-                "linear-gradient(rgba(217, 154, 54, 0.25) 1px, transparent 1px), linear-gradient(90deg, rgba(217, 154, 54, 0.25) 1px, transparent 1px), linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px)",
-              backgroundSize: "96px 96px, 96px 96px, 24px 24px, 24px 24px",
+                "linear-gradient(rgba(33, 13, 53, 0.25) 1px, transparent 1px), linear-gradient(90deg, rgba(33, 13, 53, 0.25) 1px, transparent 1px)",
+              backgroundSize: "64px 64px",
             }}
           />
 
           {/* Ambient Lighting Accents */}
-          <div className="absolute top-1/4  -translate-x-1/2 -translate-y-1/2 w-[680px] h-[480px] bg-[#d99a36]/10 blur-[140px] pointer-events-none rounded-full" />
-          <div className="absolute top-1/3 right-10 w-[420px] h-[340px] bg-blue-500/10 blur-[130px] pointer-events-none rounded-full" />
+          <div className="absolute top-1/4 -translate-x-1/2 -translate-y-1/2 w-[680px] h-[480px] bg-soft-lavender/35 blur-[140px] pointer-events-none rounded-full" />
+          <div className="absolute top-1/3 right-10 w-[420px] h-[340px] bg-vibrant-purple/10 blur-[130px] pointer-events-none rounded-full" />
 
-          {/* Full-Height Right-Side Background-Merged Slider Canvas (1/2 width on lg, full section height, seamless blend) */}
+          {/* Full-Height Right-Side Background-Merged Slider Canvas */}
           <div className="absolute inset-y-0 right-0 w-full lg:w-1/2 overflow-hidden pointer-events-none select-none z-0">
             {/* Ambient Volumetric Backdrop Lighting behind imagery */}
-            <div className="absolute top-1/2 right-1/4 -translate-y-1/2 w-96 h-96 bg-[#d99a36]/15 blur-[130px] rounded-full" />
-            <div className="absolute top-1/4 right-1/3 w-80 h-80 bg-blue-600/15 blur-[140px] rounded-full" />
+            <div className="absolute top-1/2 right-1/4 -translate-y-1/2 w-96 h-96 bg-soft-lavender/30 blur-[130px] rounded-full" />
+            <div className="absolute top-1/4 right-1/3 w-80 h-80 bg-vibrant-purple/15 blur-[140px] rounded-full" />
 
             {/* Slides Cross-Fade Stack */}
             {heroSlides.map((slide, idx) => (
@@ -212,7 +213,7 @@ export default function Home() {
                 key={slide.id}
                 className={`absolute inset-0 transition-all duration-1000 ease-in-out ${
                   idx === activeSlide
-                    ? "opacity-80 scale-100"
+                    ? "opacity-85 scale-100"
                     : "opacity-0 scale-105 pointer-events-none"
                 }`}
               >
@@ -222,14 +223,14 @@ export default function Home() {
                   fill
                   priority={idx === 0}
                   sizes="100vw"
-                  className="object-cover object-center filter contrast-105 brightness-95"
+                  className="object-cover object-center filter contrast-105"
                 />
                 {/* Blueprint CAD Grid Blend on Imagery */}
                 <div
-                  className="absolute inset-0 opacity-[0.22] mix-blend-overlay"
+                  className="absolute inset-0 opacity-[0.12] mix-blend-overlay"
                   style={{
                     backgroundImage:
-                      "linear-gradient(rgba(217, 154, 54, 0.4) 1px, transparent 1px), linear-gradient(90deg, rgba(217, 154, 54, 0.4) 1px, transparent 1px)",
+                      "linear-gradient(rgba(33, 13, 53, 0.4) 1px, transparent 1px), linear-gradient(90deg, rgba(33, 13, 53, 0.4) 1px, transparent 1px)",
                     backgroundSize: "48px 48px",
                   }}
                 />
@@ -237,19 +238,15 @@ export default function Home() {
             ))}
 
             {/* Mobile Contrast Dimmer (Ensures 100% text legibility on narrow screens) */}
-            <div className="absolute inset-0 bg-[#131726]/65 lg:hidden" />
+            <div className="absolute inset-0 bg-warm-cream/70 lg:hidden" />
 
-            {/* Seamless Vignette & Boundary Dissolve Gradients into #131726 */}
-            {/* Left Edge Dissolve: Wide horizontal gradient blending seamlessly into solid navy */}
-            <div className="absolute inset-y-0 left-0 w-36 sm:w-60 lg:w-80 bg-gradient-to-r from-[#131726] via-[#131726]/80 to-transparent" />
-            {/* Top Edge Dissolve: Blends under the header */}
-            <div className="absolute inset-x-0 top-0 h-36 sm:h-44 bg-gradient-to-b from-[#131726] via-[#131726]/60 to-transparent" />
-            {/* Bottom Edge Dissolve: Blends above the telemetry strip and next section */}
-            <div className="absolute inset-x-0 bottom-0 h-44 sm:h-56 bg-gradient-to-t from-[#131726] via-[#131726]/90 to-transparent" />
-            {/* Right Edge Vignette */}
-            <div className="absolute inset-y-0 right-0 w-24 sm:w-32 bg-gradient-to-l from-[#131726]/70 to-transparent" />
+            {/* Seamless Vignette & Boundary Dissolve Gradients into warm-cream */}
+            <div className="absolute inset-y-0 left-0 w-36 sm:w-60 lg:w-80 bg-gradient-to-r from-warm-cream via-warm-cream/80 to-transparent" />
+            <div className="absolute inset-x-0 top-0 h-36 sm:h-44 bg-gradient-to-b from-warm-cream via-warm-cream/60 to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 h-44 sm:h-56 bg-gradient-to-t from-warm-cream via-warm-cream/90 to-transparent" />
+            <div className="absolute inset-y-0 right-0 w-24 sm:w-32 bg-gradient-to-l from-warm-cream/70 to-transparent" />
             {/* Radial soft depth focus */}
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_35%,#131726_88%)]" />
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_35%,var(--color-warm-cream)_88%)]" />
           </div>
 
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
@@ -257,26 +254,22 @@ export default function Home() {
               {/* Left Column: Headlines & Action Hub */}
               <div className="w-full lg:col-span-7 space-y-6 lg:pr-4">
                 {/* Live Engineering Status Pill */}
-                <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-[#1e253d] border border-slate-700/80 shadow-inner">
+                <div className="theme-badge">
                   <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-vibrant-purple opacity-75" />
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-vibrant-purple" />
                   </span>
-                  <span className="text-[11px] font-mono font-semibold tracking-wider text-slate-300 uppercase">
-                    CERTIFIED MEP &amp; HVAC ENGINEERING
-                  </span>
-                  <span className="hidden sm:inline-block text-slate-600">
-                    •
-                  </span>
-                  <span className="hidden sm:inline-block text-[11px] font-mono text-[#d99a36] tracking-wider uppercase font-medium">
+                  <span>CERTIFIED MEP &amp; HVAC ENGINEERING</span>
+                  <span className="hidden sm:inline-block text-deep-purple/40">•</span>
+                  <span className="hidden sm:inline-block font-bold">
                     AURANGABAD MIDC &amp; SHENDRA DMIC
                   </span>
                 </div>
 
                 {/* Main Architectural Headline */}
-                <h1 className="text-4xl sm:text-6xl xl:text-7xl font-serif font-normal leading-[1.08] tracking-tight text-white">
+                <h1 className="text-4xl sm:text-6xl xl:text-7xl font-sans font-extrabold leading-[1.08] tracking-tight text-deep-purple">
                   Precision MEP &amp; <br />
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#e5a947] via-[#d99a36] to-[#f4d180]">
+                  <span className="text-vibrant-purple">
                     Industrial HVAC.
                   </span>
                   <br />
@@ -284,8 +277,8 @@ export default function Home() {
                 </h1>
 
                 {/* Engineering Subtitle */}
-                <p className="text-base sm:text-lg text-slate-300 max-w-xl leading-relaxed">
-                  Aeromax Engineering executes end-to-end commercial VRF climate
+                <p className="text-base sm:text-lg text-deep-purple/80 max-w-xl leading-relaxed">
+                  Aeromax Engineering executes end-to-end commercial Split AC &amp; HVAC climate
                   systems, heavy mechanical pipe routing, and industrial
                   electrical installations with thorough leak-testing and energy-saving designs.
                 </p>
@@ -294,39 +287,39 @@ export default function Home() {
                 <div className="flex flex-wrap items-center gap-4 pt-2">
                   <Link
                     href="/products"
-                    className="button button-amber flex items-center gap-2.5 shadow-lg shadow-[#d99a36]/20 group px-6 py-3.5"
+                    className="theme-btn-primary flex items-center gap-2.5 px-6 py-3.5 text-xs uppercase tracking-wider group cursor-pointer"
                   >
                     <span>Explore Products</span>
                     <ArrowUpRight className="h-4 w-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                   </Link>
                   <Link
                     href="/#contact"
-                    className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-white px-5 py-3.5 rounded bg-[#1e253d] border border-slate-700 hover:border-[#d99a36] hover:bg-[#252f4e] transition-all"
+                    className="theme-btn-outline inline-flex items-center gap-2 text-xs uppercase tracking-wider px-5 py-3.5 cursor-pointer"
                   >
-                    <Compass className="h-4 w-4 text-[#d99a36]" />
+                    <Compass className="h-4 w-4 text-vibrant-purple" />
                     <span>Get a Quote</span>
                   </Link>
                   <Link
                     href="/#services"
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400 hover:text-[#d99a36] py-2 transition-colors ml-1"
+                    className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-deep-purple/75 hover:text-vibrant-purple py-2 transition-colors ml-1"
                   >
-                    <Layers className="h-3.5 w-3.5 text-[#d99a36]" />
+                    <Layers className="h-3.5 w-3.5 text-vibrant-purple" />
                     <span>Services</span>
                   </Link>
                 </div>
 
                 {/* Micro CAD Technical Specs Bar */}
-                <div className="pt-6 border-t border-slate-800/80 flex flex-wrap items-center gap-y-2 gap-x-6 text-[11px] font-mono text-slate-400">
+                <div className="pt-6 border-t border-deep-purple/15 flex flex-wrap items-center gap-y-2 gap-x-6 text-[11px] font-mono text-deep-purple/75 font-semibold">
                   <div className="flex items-center gap-1.5">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-[#d99a36]" />
+                    <CheckCircle2 className="h-3.5 w-3.5 text-vibrant-purple" />
                     <span>Government &amp; NBC Compliant</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <Gauge className="h-3.5 w-3.5 text-blue-400" />
+                    <Gauge className="h-3.5 w-3.5 text-vibrant-purple" />
                     <span>Quality Tested &amp; Inspected</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <Zap className="h-3.5 w-3.5 text-amber-400" />
+                    <Zap className="h-3.5 w-3.5 text-vibrant-purple" />
                     <span>Energy Saving Inverter Tech</span>
                   </div>
                 </div>
@@ -336,20 +329,20 @@ export default function Home() {
               <div className="w-full lg:col-span-5 relative mt-8 lg:mt-0 min-h-[460px] sm:min-h-[500px] flex flex-col justify-between">
                 {heroSlides.length > 0 && (
                   <>
-                    {/* Top Architectural Telemetry Tag (Boundless floating HUD) */}
+                    {/* Top Architectural Telemetry Tag */}
                     {(heroSlides[activeSlide]?.dwg || heroSlides[activeSlide]?.badge) && (
                       <div className="flex items-center justify-between text-xs gap-3">
                         {heroSlides[activeSlide]?.dwg ? (
-                          <div className="bg-[#131726]/85 backdrop-blur-md px-3.5 py-1.5 rounded-lg border border-slate-700/80 flex items-center gap-2 shadow-xl">
-                            <Activity className="h-3.5 w-3.5 text-[#d99a36] animate-pulse" />
-                            <span className="font-mono text-[10px] uppercase font-bold text-slate-200 tracking-wider">
+                          <div className="bg-white/95 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-deep-purple/15 flex items-center gap-2 shadow-card">
+                            <Activity className="h-3.5 w-3.5 text-vibrant-purple animate-pulse" />
+                            <span className="font-mono text-[10px] uppercase font-bold text-deep-purple tracking-wider">
                               {heroSlides[activeSlide]?.dwg}
                             </span>
                           </div>
                         ) : <div />}
                         {heroSlides[activeSlide]?.badge ? (
-                          <div className="bg-[#d99a36] text-[#131726] font-mono text-[10px] font-bold px-3 py-1.5 rounded-md tracking-wider uppercase shadow-md flex items-center gap-1.5">
-                            <span className="h-1.5 w-1.5 rounded-full bg-[#131726] animate-ping" />
+                          <div className="theme-badge shadow-sm">
+                            <span className="h-1.5 w-1.5 rounded-full bg-deep-purple animate-ping" />
                             <span>{heroSlides[activeSlide]?.badge}</span>
                           </div>
                         ) : null}
@@ -362,16 +355,16 @@ export default function Home() {
                       <div className="my-auto py-6 space-y-4">
                         {/* Floating HUD Pill 1 (Top-Right aligned) */}
                         {heroSlides[activeSlide]?.metric1Label && heroSlides[activeSlide]?.metric1Val && (
-                          <div className="bg-[#131726]/85 backdrop-blur-md border border-slate-700/80 p-3.5 rounded-xl shadow-2xl space-y-1 max-w-[240px] ml-auto transition-all duration-500">
+                          <div className="theme-card p-3.5 shadow-card space-y-1 max-w-[240px] ml-auto transition-all duration-500">
                             <div className="flex items-center gap-2.5">
-                              <div className="p-2 rounded-lg bg-[#d99a36]/20 text-[#d99a36]">
+                              <div className="p-2 rounded-xl bg-soft-lavender text-deep-purple">
                                 <Wind className="h-4 w-4" />
                               </div>
                               <div>
-                                <div className="text-[10px] font-mono text-slate-400 uppercase tracking-wider">
+                                <div className="text-[10px] font-mono text-deep-purple/70 uppercase tracking-wider font-semibold">
                                   {heroSlides[activeSlide]?.metric1Label}
                                 </div>
-                                <div className="text-xs font-bold text-white font-mono">
+                                <div className="text-xs font-extrabold text-deep-purple font-mono">
                                   {heroSlides[activeSlide]?.metric1Val}
                                 </div>
                               </div>
@@ -381,16 +374,16 @@ export default function Home() {
 
                         {/* Floating HUD Pill 2 (Bottom-Left aligned) */}
                         {heroSlides[activeSlide]?.metric2Label && heroSlides[activeSlide]?.metric2Val && (
-                          <div className="bg-[#131726]/85 backdrop-blur-md border border-slate-700/80 p-3.5 rounded-xl shadow-2xl flex items-center gap-3 max-w-[260px] mr-auto transition-all duration-500">
-                            <div className="p-2 rounded-lg bg-blue-500/20 text-blue-400">
+                          <div className="theme-card p-3.5 shadow-card flex items-center gap-3 max-w-[260px] mr-auto transition-all duration-500">
+                            <div className="p-2 rounded-xl bg-soft-lavender text-deep-purple">
                               <Gauge className="h-4 w-4" />
                             </div>
                             <div>
-                              <div className="text-[10px] font-mono text-slate-400 uppercase tracking-wider">
-                                {heroSlides[activeSlide]?.metric2Label}
+                              <div className="text-[10px] font-mono text-deep-purple/70 uppercase tracking-wider font-semibold">
+                                  {heroSlides[activeSlide]?.metric2Label}
                               </div>
-                              <div className="text-xs font-bold text-white font-mono">
-                                {heroSlides[activeSlide]?.metric2Val}
+                              <div className="text-xs font-extrabold text-deep-purple font-mono">
+                                  {heroSlides[activeSlide]?.metric2Val}
                               </div>
                             </div>
                           </div>
@@ -399,7 +392,7 @@ export default function Home() {
                     )}
 
                     {/* Bottom Blueprint Spec Banner & Slide Controls */}
-                    <div className="bg-[#131726]/90 backdrop-blur-md border border-slate-700/80 rounded-xl p-4 shadow-2xl space-y-3">
+                    <div className="theme-card p-4 shadow-card space-y-3">
                       <div className="flex items-center justify-between text-xs gap-3">
                         {heroSlides[activeSlide]?.slug ? (
                           <Link
@@ -408,30 +401,30 @@ export default function Home() {
                                 ? `/products/${heroSlides[activeSlide]?.slug}`
                                 : `/projects/${heroSlides[activeSlide]?.slug}`
                             }
-                            className="flex items-center gap-2.5 group hover:text-[#d99a36] transition-colors min-w-0"
+                            className="flex items-center gap-2.5 group hover:text-vibrant-purple transition-colors min-w-0"
                           >
-                            <div className="h-2 w-2 rounded-full bg-[#d99a36] group-hover:scale-125 transition-transform shrink-0" />
+                            <div className="h-2 w-2 rounded-full bg-vibrant-purple group-hover:scale-125 transition-transform shrink-0" />
                             <div className="truncate">
-                              <div className="font-serif text-white font-medium text-sm sm:text-base truncate group-hover:text-[#d99a36] transition-colors">
+                              <div className="font-sans font-bold text-deep-purple text-sm sm:text-base truncate group-hover:text-vibrant-purple transition-colors">
                                 {heroSlides[activeSlide]?.title}
                               </div>
                               {heroSlides[activeSlide]?.type && (
-                                <div className="text-[11px] font-mono text-slate-400 truncate">
+                                <div className="text-[11px] font-mono text-deep-purple/70 truncate">
                                   {heroSlides[activeSlide]?.type}
                                 </div>
                               )}
                             </div>
-                            <ArrowUpRight className="h-3.5 w-3.5 text-[#d99a36] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform shrink-0 ml-1" />
+                            <ArrowUpRight className="h-3.5 w-3.5 text-vibrant-purple group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform shrink-0 ml-1" />
                           </Link>
                         ) : (
                           <div className="flex items-center gap-2.5 min-w-0">
-                            <div className="h-2 w-2 rounded-full bg-[#d99a36] shrink-0" />
+                            <div className="h-2 w-2 rounded-full bg-vibrant-purple shrink-0" />
                             <div className="truncate">
-                              <div className="font-serif text-white font-medium text-sm sm:text-base truncate">
+                              <div className="font-sans font-bold text-deep-purple text-sm sm:text-base truncate">
                                 {heroSlides[activeSlide]?.title}
                               </div>
                               {heroSlides[activeSlide]?.type && (
-                                <div className="text-[11px] font-mono text-slate-400 truncate">
+                                <div className="text-[11px] font-mono text-deep-purple/70 truncate">
                                   {heroSlides[activeSlide]?.type}
                                 </div>
                               )}
@@ -440,7 +433,7 @@ export default function Home() {
                         )}
 
                         <div className="flex items-center gap-1.5 shrink-0">
-                          <span className="text-[11px] font-mono text-slate-400 mr-1.5">
+                          <span className="text-[11px] font-mono text-deep-purple/70 mr-1.5 font-bold">
                             {heroSlides[activeSlide]?.id} / 0{heroSlides.length}
                           </span>
                           <button
@@ -453,7 +446,7 @@ export default function Home() {
                               )
                             }
                             aria-label="Previous Slide"
-                            className="p-1.5 rounded-lg bg-[#1e253d] hover:bg-[#252f4e] text-slate-300 hover:text-white transition-colors"
+                            className="p-1.5 rounded-full border border-deep-purple/20 text-deep-purple hover:border-vibrant-purple hover:text-vibrant-purple hover:bg-soft-lavender/30 transition-all cursor-pointer"
                           >
                             <ChevronLeft className="h-4 w-4" />
                           </button>
@@ -465,7 +458,7 @@ export default function Home() {
                               )
                             }
                             aria-label="Next Slide"
-                            className="p-1.5 rounded-lg bg-[#1e253d] hover:bg-[#252f4e] text-slate-300 hover:text-white transition-colors"
+                            className="p-1.5 rounded-full border border-deep-purple/20 text-deep-purple hover:border-vibrant-purple hover:text-vibrant-purple hover:bg-soft-lavender/30 transition-all cursor-pointer"
                           >
                             <ChevronRight className="h-4 w-4" />
                           </button>
@@ -483,10 +476,10 @@ export default function Home() {
                             aria-label={`Jump to slide ${slide.id}: ${slide.title}`}
                           >
                             <div
-                              className={`h-1 rounded-full transition-all duration-300 ${
+                              className={`h-1.5 rounded-full transition-all duration-300 ${
                                 idx === activeSlide
-                                  ? "bg-[#d99a36] shadow-sm shadow-[#d99a36]/50"
-                                  : "bg-slate-700/80 group-hover:bg-slate-600"
+                                  ? "bg-vibrant-purple shadow-sm shadow-vibrant-purple/50"
+                                  : "bg-deep-purple/15 group-hover:bg-deep-purple/30"
                               }`}
                             />
                           </button>
@@ -499,19 +492,19 @@ export default function Home() {
             </div>
 
             {/* Bottom Engineering Performance Telemetry Strip */}
-            <div className="mt-16 pt-8 border-t border-slate-800/80 grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
+            <div className="mt-16 pt-8 border-t border-deep-purple/15 grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
               <div className="space-y-1">
                 <div className="flex items-baseline gap-2">
                   <CountUpStat
                     end={230}
                     suffix="+ HP"
-                    className="text-2xl sm:text-3xl font-serif text-[#d99a36]"
+                    className="text-2xl sm:text-3xl font-sans font-extrabold text-vibrant-purple"
                   />
                 </div>
-                <div className="text-xs font-semibold text-white">
-                  Delivered VRF Capacity
+                <div className="text-xs font-bold text-deep-purple">
+                  Delivered HVAC Capacity
                 </div>
-                <p className="text-[11px] text-slate-400 leading-normal">
+                <p className="text-[11px] text-deep-purple/70 leading-normal">
                   Chikaltha MIDC &amp; Shendra DMIC commercial installations
                 </p>
               </div>
@@ -521,13 +514,13 @@ export default function Home() {
                   <CountUpStat
                     end={100}
                     suffix="%"
-                    className="text-2xl sm:text-3xl font-serif text-[#d99a36]"
+                    className="text-2xl sm:text-3xl font-sans font-extrabold text-vibrant-purple"
                   />
                 </div>
-                <div className="text-xs font-semibold text-white">
+                <div className="text-xs font-bold text-deep-purple">
                   Quality Tested &amp; Inspected
                 </div>
-                <p className="text-[11px] text-slate-400 leading-normal">
+                <p className="text-[11px] text-deep-purple/70 leading-normal">
                   Complete pressure testing &amp; zero-leak assurance on all pipelines
                 </p>
               </div>
@@ -537,13 +530,13 @@ export default function Home() {
                   <CountUpStat
                     end={100}
                     suffix="%"
-                    className="text-2xl sm:text-3xl font-serif text-[#d99a36]"
+                    className="text-2xl sm:text-3xl font-sans font-extrabold text-vibrant-purple"
                   />
                 </div>
-                <div className="text-xs font-semibold text-white">
+                <div className="text-xs font-bold text-deep-purple">
                   On-Time Commissioning
                 </div>
-                <p className="text-[11px] text-slate-400 leading-normal">
+                <p className="text-[11px] text-deep-purple/70 leading-normal">
                   Turnaround on schedule with manufacturer-certified sign-off
                 </p>
               </div>
@@ -555,13 +548,13 @@ export default function Home() {
                     decimals={1}
                     prefix="<"
                     suffix=" mm"
-                    className="text-2xl sm:text-3xl font-serif text-[#d99a36]"
+                    className="text-2xl sm:text-3xl font-sans font-extrabold text-vibrant-purple"
                   />
                 </div>
-                <div className="text-xs font-semibold text-white">
+                <div className="text-xs font-bold text-deep-purple">
                   Structural Alignment
                 </div>
-                <p className="text-[11px] text-slate-400 leading-normal">
+                <p className="text-[11px] text-deep-purple/70 leading-normal">
                   Vibration isolation and precision leveling on heavy rooftops
                 </p>
               </div>
@@ -569,28 +562,36 @@ export default function Home() {
           </div>
         </section>
 
+        {/* DIVIDER 01: HERO -> ABOUT */}
+        <SectionDivider
+          sectionNumber="01"
+          label="Corporate Overview"
+          icon={Compass}
+          subText="Precision MEP Engineering"
+        />
+
         {/* SECTION 01: ABOUT US */}
         <section
           id="about"
-          className="section-light section-pad bg-white relative overflow-hidden"
+          className="section-pad bg-warm-cream text-deep-purple relative overflow-hidden"
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="section-label text-[#d99a36] mb-4">
+            <div className="theme-badge mb-4">
               About Aeromax
             </div>
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
               <div className="lg:col-span-5 space-y-4">
-                <h2 className="text-3xl sm:text-5xl font-serif font-normal text-[#1d2339] leading-tight">
+                <h2 className="text-3xl sm:text-5xl font-sans font-extrabold text-deep-purple leading-tight">
                   Engineering with <br />
-                  <span className="text-slate-500">intention.</span>
+                  <span className="text-deep-purple/60">intention.</span>
                 </h2>
-                <div className="pt-2 text-xs font-mono text-slate-500 uppercase tracking-wider flex items-center gap-2">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#d99a36]" />
+                <div className="pt-2 text-xs font-mono text-deep-purple/70 uppercase tracking-wider flex items-center gap-2 font-semibold">
+                  <span className="h-1.5 w-1.5 rounded-full bg-vibrant-purple" />
                   <span>Built to National Building Code (NBC) &amp; Industry Standards</span>
                 </div>
               </div>
-              <div className="lg:col-span-7 space-y-6 text-slate-600 leading-relaxed text-base sm:text-lg">
-                <p className="text-slate-800 font-medium leading-relaxed font-sans">
+              <div className="lg:col-span-7 space-y-6 text-deep-purple/80 leading-relaxed text-base sm:text-lg">
+                <p className="text-deep-purple font-semibold leading-relaxed font-sans">
                   We believe the best engineering is felt before it is seen. It
                   is the confidence in a structure, the ease of climate control,
                   and the quiet assurance that every single detail has been
@@ -604,16 +605,16 @@ export default function Home() {
                   time.
                 </p>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-100 text-xs font-mono text-slate-700">
-                  <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200/80 flex items-start gap-2.5">
-                    <span className="text-[#d99a36] font-bold">[01]</span>
-                    <span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-deep-purple/15 text-xs font-mono text-deep-purple/90">
+                  <div className="theme-card p-4 flex items-start gap-3">
+                    <span className="text-vibrant-purple font-bold">[01]</span>
+                    <span className="font-medium">
                       Accurate cooling load calculation &amp; airflow design
                     </span>
                   </div>
-                  <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200/80 flex items-start gap-2.5">
-                    <span className="text-[#d99a36] font-bold">[02]</span>
-                    <span>
+                  <div className="theme-card p-4 flex items-start gap-3">
+                    <span className="text-vibrant-purple font-bold">[02]</span>
+                    <span className="font-medium">
                       Thorough leak-proof testing &amp; quality sign-off
                     </span>
                   </div>
@@ -622,10 +623,10 @@ export default function Home() {
                 <div className="pt-2">
                   <Link
                     href="/#approach"
-                    className="inline-flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-widest text-[#1d2339] border-b-2 border-[#d99a36] pb-1 hover:text-[#d99a36] transition-colors group"
+                    className="inline-flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-widest text-deep-purple border-b-2 border-vibrant-purple pb-1 hover:text-vibrant-purple transition-colors group"
                   >
                     <span>Our Approach</span>
-                    <ArrowUpRight className="h-4 w-4 text-[#d99a36] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                    <ArrowUpRight className="h-4 w-4 text-vibrant-purple group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                   </Link>
                 </div>
               </div>
@@ -633,23 +634,31 @@ export default function Home() {
           </div>
         </section>
 
+        {/* DIVIDER 02: ABOUT -> SERVICES */}
+        <SectionDivider
+          sectionNumber="02"
+          label="Core Capabilities"
+          icon={Layers}
+          subText="Turnkey Solutions"
+        />
+
         {/* SECTION 02: SERVICES */}
         <section
           id="services"
-          className="section-mist section-pad bg-[#f1f5f9] relative"
+          className="section-pad bg-warm-cream text-deep-purple relative"
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col md:flex-row md:items-end justify-between mb-12">
               <div>
-                <div className="section-label text-[#d99a36] mb-2">
+                <div className="theme-badge mb-2">
                   Our Services
                 </div>
-                <h2 className="text-3xl sm:text-5xl font-serif font-normal text-[#1d2339]">
+                <h2 className="text-3xl sm:text-5xl font-sans font-extrabold text-deep-purple">
                   Expertise that <br />
-                  <span className="text-slate-500">moves you forward.</span>
+                  <span className="text-deep-purple/60">moves you forward.</span>
                 </h2>
               </div>
-              <p className="text-sm text-slate-500 max-w-sm mt-4 md:mt-0 leading-relaxed font-sans">
+              <p className="text-sm text-deep-purple/70 max-w-sm mt-4 md:mt-0 leading-relaxed font-sans">
                 Integrated mechanical, electrical, and HVAC services engineered
                 for peak energy efficiency, durability, and full code
                 compliance.
@@ -661,27 +670,27 @@ export default function Home() {
                 <Link
                   key={service.number}
                   href={`/services/${service.slug}`}
-                  className="bg-white p-8 rounded-xl border border-slate-200 hover:border-[#d99a36] hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group relative overflow-hidden"
+                  className="theme-card p-8 flex flex-col justify-between group relative overflow-hidden"
                 >
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-mono font-bold text-[#d99a36] tracking-widest">
+                      <span className="text-xs font-mono font-bold text-vibrant-purple tracking-widest">
                         Service {service.number}
                       </span>
-                      <div className="p-2.5 rounded-lg bg-amber-500/10 text-[#d99a36] group-hover:bg-[#d99a36] group-hover:text-[#131726] transition-colors">
+                      <div className="p-3 rounded-2xl bg-warm-cream border border-deep-purple/15 text-deep-purple group-hover:bg-vibrant-purple group-hover:text-warm-cream transition-colors shadow-sm">
                         {getServiceIcon(service.slug)}
                       </div>
                     </div>
-                    <h3 className="text-2xl font-serif font-normal text-[#1d2339] group-hover:text-[#d99a36] transition-colors">
+                    <h3 className="text-2xl font-sans font-bold text-deep-purple group-hover:text-vibrant-purple transition-colors">
                       {service.title}
                     </h3>
-                    <p className="text-sm text-slate-600 leading-relaxed font-sans">
+                    <p className="text-sm text-deep-purple/75 leading-relaxed font-sans">
                       {service.text}
                     </p>
                   </div>
-                  <div className="pt-6 border-t border-slate-100 flex items-center justify-between text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-400 group-hover:text-[#1d2339] transition-colors">
+                  <div className="pt-6 border-t border-deep-purple/10 flex items-center justify-between text-[11px] font-mono font-bold uppercase tracking-wider text-deep-purple/70 group-hover:text-deep-purple transition-colors">
                     <span>View Details</span>
-                    <ArrowUpRight className="h-4 w-4 text-[#d99a36] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                    <ArrowUpRight className="h-4 w-4 text-vibrant-purple group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                   </div>
                 </Link>
               ))}
@@ -689,85 +698,106 @@ export default function Home() {
           </div>
         </section>
 
-                {/* SECTION 03: COMMERCIAL PRODUCTS */}
+        {/* DIVIDER 03: SERVICES -> PRODUCTS */}
+        <SectionDivider
+          sectionNumber="03"
+          label="Engineered Systems"
+          icon={Cpu}
+          subText="Commercial Equipment"
+        />
+
+        {/* SECTION 03: COMMERCIAL PRODUCTS */}
         <section
           id="products"
-          className="section-dark section-pad bg-[#1d2339] text-white relative"
+          className="section-pad bg-warm-cream text-deep-purple relative"
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-12">
               <div>
-                <div className="section-label text-[#d99a36] mb-2">
+                <div className="theme-badge mb-2">
                   Our Products
                 </div>
-                <h2 className="text-3xl sm:text-5xl font-serif font-normal">
+                <h2 className="text-3xl sm:text-5xl font-sans font-extrabold text-deep-purple">
                   Engineered for performance.
                 </h2>
               </div>
               <Link
                 href="/products"
-                className="inline-flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-wider text-[#d99a36] hover:text-[#f4d180] transition-colors mt-4 sm:mt-0"
+                className="theme-btn-outline px-4 py-2 text-xs uppercase tracking-wider mt-4 sm:mt-0"
               >
                 <span>View All Products</span>
                 <ArrowUpRight className="h-4 w-4" />
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 lg:gap-8">
               {commercialProducts.map((product, idx) => {
                 const hasMultipleImages = (product.images?.length ?? 0) > 1;
                 return (
                   <div
                     key={product.slug}
-                    className="group bg-[#252d49] rounded-xl overflow-hidden border border-slate-700/80 hover:border-[#d99a36] transition-all duration-300 flex flex-col hover:-translate-y-1 shadow-xl"
+                    className="theme-card overflow-hidden flex flex-col group min-w-0 h-full"
                   >
                     <div
-                      className="relative h-64 w-full overflow-hidden bg-slate-900 cursor-pointer"
+                      className="relative h-52 sm:h-60 md:h-64 w-full overflow-hidden bg-warm-cream cursor-pointer"
                       onClick={() => setSliderProduct(product)}
                     >
                       <Image
                         src={product.image}
                         alt={product.title}
                         fill
-                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                         className="object-cover group-hover:scale-105 transition-transform duration-500"
                       />
-                      <div className="absolute top-4 left-4 bg-[#131726]/85 backdrop-blur-sm border border-slate-700/80 px-2.5 py-1 rounded text-[10px] font-mono uppercase tracking-wider text-[#d99a36]">
-                        Product #{idx + 1}
+
+                      {/* Top Overlay Badges: Single flex container preventing overlap or overflow */}
+                      <div className="absolute top-3 sm:top-4 inset-x-3 sm:inset-x-4 flex items-center justify-between gap-2 pointer-events-none z-10">
+                        <span className="bg-white/95 backdrop-blur-md border border-deep-purple/15 px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-deep-purple font-bold shadow-sm shrink-0">
+                          Product #{idx + 1}
+                        </span>
+                        {product.brand && (
+                          <span className="theme-badge !py-1 !px-2.5 text-[10px] sm:text-[11px] font-mono shadow-sm truncate max-w-[55%]">
+                            {product.brand}
+                          </span>
+                        )}
                       </div>
-                      <div className="absolute top-4 right-4 bg-[#d99a36] text-[#131726] font-mono text-[10px] font-bold px-2 py-0.5 rounded shadow">
-                        {product.brand}
-                      </div>
+
                       {hasMultipleImages && (
-                        <div className="absolute bottom-3 right-3 bg-[#131726]/85 backdrop-blur-sm border border-slate-700/80 px-2 py-1 rounded-full text-[10px] font-mono text-[#d99a36] flex items-center gap-1">
-                          {product.images!.length} Photos
+                        <div className="absolute bottom-3 right-3 bg-white/95 backdrop-blur-md border border-deep-purple/15 px-2.5 py-1 rounded-full text-[10px] font-mono text-deep-purple font-bold flex items-center gap-1 shadow-sm z-10">
+                          <Camera className="h-3 w-3 text-vibrant-purple" />
+                          <span>{product.images!.length} Photos</span>
                         </div>
                       )}
                     </div>
                     <Link
                       href={`/products/${product.slug}`}
-                      className="p-6 flex-1 flex flex-col justify-between space-y-4"
+                      className="p-4 sm:p-5 md:p-6 min-w-0 flex-1 flex flex-col justify-between space-y-4"
                     >
-                      <div>
-                        <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[#d99a36]">
+                      <div className="space-y-1.5 min-w-0">
+                        <span className="text-[11px] sm:text-xs font-mono font-bold uppercase tracking-wider text-vibrant-purple truncate block">
                           {product.category}
                         </span>
-                        <h3 className="text-xl font-serif font-normal text-white mt-1 group-hover:text-[#d99a36] transition-colors">
+                        <h3 className="text-lg sm:text-xl font-sans font-bold text-deep-purple group-hover:text-vibrant-purple transition-colors line-clamp-2 leading-snug break-words">
                           {product.title}
                         </h3>
-                        <div className="flex items-center gap-1.5 text-xs text-slate-400 mt-2 font-sans">
-                          <Cpu className="h-3.5 w-3.5 text-slate-500 flex-shrink-0" />
-                          <span>{product.capacity}</span>
+                        {product.description && (
+                          <p className="text-xs sm:text-[13px] text-deep-purple/75 line-clamp-2 leading-relaxed font-sans pt-1 break-words">
+                            {product.description}
+                          </p>
+                        )}
+                        <div className="flex items-center gap-1.5 text-xs text-deep-purple/70 pt-1 font-sans font-medium truncate min-w-0">
+                          <Cpu className="h-3.5 w-3.5 text-vibrant-purple flex-shrink-0" />
+                          <span className="truncate">{product.capacity}</span>
                         </div>
                       </div>
-                      <div className="pt-4 border-t border-slate-700/60 flex items-center justify-between text-[11px] font-mono text-slate-300">
-                        <span className="flex items-center gap-1 text-emerald-400">
-                          <ShieldCheck className="h-3.5 w-3.5" />
-                          <span>{product.warranty}</span>
+                      <div className="pt-4 border-t border-deep-purple/10 flex items-center justify-between gap-2 text-[11px] font-mono text-deep-purple/80 min-w-0">
+                        <span className="flex items-center gap-1 text-emerald-700 font-semibold truncate min-w-0">
+                          <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
+                          <span className="truncate">{product.warranty}</span>
                         </span>
-                        <span className="flex items-center gap-1 text-[#d99a36] group-hover:translate-x-0.5 transition-transform">
+                        <span className="flex items-center gap-1 text-deep-purple font-bold group-hover:text-vibrant-purple group-hover:translate-x-0.5 transition-all shrink-0">
                           <span>View Details</span>
-                          <ArrowUpRight className="h-4 w-4" />
+                          <ArrowUpRight className="h-3.5 w-3.5 text-vibrant-purple shrink-0" />
                         </span>
                       </div>
                     </Link>
@@ -799,24 +829,40 @@ export default function Home() {
           </div>
         </section>
 
+        {/* DIVIDER 04: PRODUCTS -> 3D HVAC CALCULATOR */}
+        <SectionDivider
+          sectionNumber="04"
+          label="3D System Simulator"
+          icon={Wind}
+          subText="Interactive CAD Load Engine"
+        />
+
         {/* SECTION: INTERACTIVE COOLING & TONNAGE CALCULATOR */}
         <CoolingCalculator onApplyEstimate={handleApplyEstimate} />
 
+        {/* DIVIDER 05: 3D HVAC CALCULATOR -> APPROACH */}
+        <SectionDivider
+          sectionNumber="05"
+          label="Engineering Methodology"
+          icon={Gauge}
+          subText="Disciplined Quality Checks"
+        />
+
         {/* SECTION 04: OUR APPROACH */}
-        <section id="approach" className="section-light section-pad bg-white">
+        <section id="approach" className="section-pad bg-warm-cream text-deep-purple relative">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="section-label text-[#d99a36] mb-4">
+            <div className="theme-badge mb-4">
               How We Work
             </div>
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start mb-12">
               <div className="lg:col-span-5">
-                <h2 className="text-3xl sm:text-5xl font-serif font-normal text-[#1d2339] leading-tight">
+                <h2 className="text-3xl sm:text-5xl font-sans font-extrabold text-deep-purple leading-tight">
                   Clear thinking. <br />
-                  <span className="text-slate-500">Rigorous outcomes.</span>
+                  <span className="text-deep-purple/60">Rigorous outcomes.</span>
                 </h2>
               </div>
               <div className="lg:col-span-7">
-                <p className="text-base sm:text-lg text-slate-600 leading-relaxed font-sans">
+                <p className="text-base sm:text-lg text-deep-purple/75 leading-relaxed font-sans">
                   Engineering excellence requires an uncompromising commitment
                   to listening, thermodynamic and fluid dynamic modeling, and
                   disciplined on-site verification.
@@ -824,52 +870,51 @@ export default function Home() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-8 border-t border-slate-200">
-              <div className="p-6 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3 relative group hover:border-[#d99a36] transition-colors">
-                <div className="flex items-center justify-between pb-3 border-b border-slate-200">
-                  <span className="text-xs font-mono font-bold text-[#d99a36] tracking-widest">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-8 border-t border-deep-purple/10">
+              <div className="theme-card p-6 space-y-3 relative group">
+                <div className="flex items-center justify-between pb-3 border-b border-deep-purple/10">
+                  <span className="text-xs font-mono font-bold text-vibrant-purple tracking-widest">
                     STEP 01 // SITE VISIT &amp; AUDIT
                   </span>
-                  <div className="h-2 w-2 rounded-full bg-[#d99a36]" />
+                  <div className="h-2 w-2 rounded-full bg-vibrant-purple" />
                 </div>
-                <h3 className="text-xl font-serif text-[#1d2339]">
+                <h3 className="text-xl font-sans font-bold text-deep-purple">
                   Listen &amp; Model
                 </h3>
-                <p className="text-sm text-slate-600 leading-relaxed font-sans">
+                <p className="text-sm text-deep-purple/75 leading-relaxed font-sans">
                   Every installation begins with understanding architectural
                   constraints, occupancy loads, and heat gain calculations with
                   certified Carrier E20-II modeling.
                 </p>
               </div>
 
-              <div className="p-6 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3 relative group hover:border-[#d99a36] transition-colors">
-                <div className="flex items-center justify-between pb-3 border-b border-slate-200">
-                  <span className="text-xs font-mono font-bold text-[#d99a36] tracking-widest">
+              <div className="theme-card p-6 space-y-3 relative group">
+                <div className="flex items-center justify-between pb-3 border-b border-deep-purple/10">
+                  <span className="text-xs font-mono font-bold text-vibrant-purple tracking-widest">
                     STEP 02 // DESIGN &amp; PLANNING
                   </span>
-                  <div className="h-2 w-2 rounded-full bg-[#d99a36]" />
+                  <div className="h-2 w-2 rounded-full bg-vibrant-purple" />
                 </div>
-                <h3 className="text-xl font-serif text-[#1d2339]">
+                <h3 className="text-xl font-sans font-bold text-deep-purple">
                   Calculate &amp; Route
                 </h3>
-                <p className="text-sm text-slate-600 leading-relaxed font-sans">
+                <p className="text-sm text-deep-purple/75 leading-relaxed font-sans">
                   We prepare detailed layout plans, refrigerant piping routes,
                   and equipment mounting designs before starting work on site.
-
                 </p>
               </div>
 
-              <div className="p-6 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3 relative group hover:border-[#d99a36] transition-colors">
-                <div className="flex items-center justify-between pb-3 border-b border-slate-200">
-                  <span className="text-xs font-mono font-bold text-[#d99a36] tracking-widest">
+              <div className="theme-card p-6 space-y-3 relative group">
+                <div className="flex items-center justify-between pb-3 border-b border-deep-purple/10">
+                  <span className="text-xs font-mono font-bold text-vibrant-purple tracking-widest">
                     STEP 03 // INSTALLATION &amp; TESTING
                   </span>
-                  <div className="h-2 w-2 rounded-full bg-[#d99a36]" />
+                  <div className="h-2 w-2 rounded-full bg-vibrant-purple" />
                 </div>
-                <h3 className="text-xl font-serif text-[#1d2339]">
+                <h3 className="text-xl font-sans font-bold text-deep-purple">
                   Commission &amp; Sign-off
                 </h3>
-                <p className="text-sm text-slate-600 leading-relaxed font-sans">
+                <p className="text-sm text-deep-purple/75 leading-relaxed font-sans">
                   We test all pipelines and units thoroughly, check noise and
                   cooling levels, and complete final handover with official
                   manufacturer warranty.
@@ -879,249 +924,260 @@ export default function Home() {
           </div>
         </section>
 
+        {/* DIVIDER 06: APPROACH -> CONTACT DESK */}
+        <SectionDivider
+          sectionNumber="06"
+          label="Project Consultation"
+          icon={ShieldCheck}
+          subText="Technical RFQ Desk"
+        />
+
         {/* SECTION 05: INTERACTIVE CONTACT & INQUIRY FORM */}
         <section
           id="contact"
-          className="section-pad bg-[#131726] text-white relative overflow-hidden border-t border-slate-800"
+          className="py-12 sm:py-16 md:py-20 lg:py-24 bg-warm-cream text-deep-purple relative overflow-hidden"
         >
-          {/* Blueprint CAD Grid Overlay */}
-          <div
-            className="absolute inset-0 opacity-[0.08] pointer-events-none"
-            style={{
-              backgroundImage:
-                "linear-gradient(rgba(217, 154, 54, 0.25) 1px, transparent 1px), linear-gradient(90deg, rgba(217, 154, 54, 0.25) 1px, transparent 1px)",
-              backgroundSize: "64px 64px",
-            }}
-          />
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="relative rounded-[2rem] sm:rounded-[2.5rem] lg:rounded-[3rem] bg-soft-lavender/35 border border-deep-purple/15 p-6 sm:p-8 md:p-10 lg:p-12 overflow-hidden shadow-card">
+              {/* Blueprint CAD Grid Overlay */}
+              <div
+                className="absolute inset-0 opacity-[0.05] pointer-events-none"
+                style={{
+                  backgroundImage:
+                    "linear-gradient(rgba(33, 13, 53, 0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(33, 13, 53, 0.3) 1px, transparent 1px)",
+                  backgroundSize: "48px 48px",
+                }}
+              />
+              {/* Ambient Glows */}
+              <div className="absolute -top-24 -left-24 w-80 h-80 bg-soft-lavender/40 blur-[120px] rounded-full pointer-events-none" />
+              <div className="absolute -bottom-24 -right-24 w-80 h-80 bg-vibrant-purple/10 blur-[120px] rounded-full pointer-events-none" />
 
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-              {/* Left Column: Heading & Contact Meta */}
-              <div className="w-full lg:col-span-5 space-y-6">
-                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#1e253d] border border-slate-700/80 text-[11px] font-mono uppercase tracking-widest font-bold text-[#d99a36]">
-                  Get In Touch
-                </div>
-                <h2 className="text-4xl sm:text-5xl lg:text-6xl font-serif font-normal text-white leading-tight">
-                  Let&apos;s build <br />
-                  something{" "}
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#e5a947] via-[#d99a36] to-[#f4d180]">
-                    lasting.
-                  </span>
-                </h2>
-                <p className="text-base text-slate-300 leading-relaxed max-w-xl font-sans">
-                  Have an industrial MEP or VRF HVAC project in mind, or want to
-                  audit your existing facility&apos;s energy footprint? Submit
-                  your specifications directly to our engineering desk.
-                </p>
-
-                {/* Contact Meta Cards */}
-                <div className="w-full space-y-3 pt-2">
-                  <div className="flex items-start gap-3.5 p-4 rounded-xl bg-[#1d2339]/90 border border-slate-700/80 hover:border-[#d99a36]/50 transition-colors">
-                    <div className="p-2.5 rounded-lg bg-[#252d49] text-[#d99a36] shrink-0 mt-0.5">
-                      <MapPin className="h-4 w-4" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="text-[10px] font-mono uppercase font-bold tracking-wider text-slate-400">
-                        Operational Facilities
-                      </div>
-                      <div className="text-sm font-semibold text-white leading-snug mt-0.5 font-sans">
-                        Shendra DMIC &amp; Chikaltha MIDC, Aurangabad, MH, India
-                      </div>
-                    </div>
+              <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+                {/* Left Column: Heading & Contact Channels */}
+                <div className="w-full lg:col-span-5 space-y-6">
+                  <div className="theme-badge bg-white text-deep-purple border-deep-purple/20 shadow-sm">
+                    Get In Touch // Engineering Desk
                   </div>
+                  <h2 className="text-3xl sm:text-4xl lg:text-5xl font-sans font-extrabold text-deep-purple leading-tight tracking-tight">
+                    Let&apos;s build <br className="hidden sm:inline" />
+                    something{" "}
+                    <span className="text-vibrant-purple">
+                      lasting.
+                    </span>
+                  </h2>
+                  <p className="text-sm sm:text-base text-deep-purple/80 leading-relaxed max-w-xl font-sans">
+                    Have an industrial MEP, Split AC, or commercial HVAC project in mind, or want to
+                    audit your existing facility&apos;s energy footprint? Submit
+                    your specifications directly to our engineering desk.
+                  </p>
 
-                  <a
-                    href={`mailto:${SITE_CONFIG.email}`}
-                    className="flex items-start gap-3.5 p-4 rounded-xl bg-[#1d2339]/90 border border-slate-700/80 hover:border-[#d99a36] transition-colors group block"
-                  >
-                    <div className="p-2.5 rounded-lg bg-[#252d49] text-[#d99a36] shrink-0 mt-0.5 group-hover:scale-105 transition-transform">
-                      <Mail className="h-4 w-4" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="text-[10px] font-mono uppercase font-bold tracking-wider text-slate-400">
-                        Engineering Inquiries
+                  {/* Contact Meta Grid: Responsive (1-col on mobile, 2-col on tablet, 1-col on desktop) */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3 sm:gap-3.5 pt-1">
+                    <a
+                      href={`tel:${SITE_CONFIG.phone.replace(/[^0-9+]/g, "")}`}
+                      className="theme-card p-3.5 sm:p-4 flex items-start gap-3 bg-white border border-deep-purple/15 hover:border-vibrant-purple transition-all group block shadow-card"
+                    >
+                      <div className="p-2 sm:p-2.5 rounded-xl bg-warm-cream border border-deep-purple/15 text-vibrant-purple shrink-0 mt-0.5 group-hover:scale-105 transition-transform">
+                        <Phone className="h-4 w-4" />
                       </div>
-                      <div className="text-sm font-semibold text-white group-hover:text-[#d99a36] truncate mt-0.5 flex items-center gap-1.5 font-sans">
-                        <span>{SITE_CONFIG.email}</span>
-                        <ArrowUpRight className="h-3.5 w-3.5 text-[#d99a36] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                      <div className="min-w-0 flex-1">
+                        <div className="text-[10px] font-mono uppercase font-bold tracking-wider text-deep-purple/70">
+                          Direct Phone Consultation
+                        </div>
+                        <div className="text-xs sm:text-sm font-bold text-deep-purple group-hover:text-vibrant-purple mt-0.5 flex items-center gap-1.5 font-sans transition-colors truncate">
+                          <span>{SITE_CONFIG.phone}</span>
+                          <ArrowUpRight className="h-3.5 w-3.5 text-vibrant-purple group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform shrink-0" />
+                        </div>
                       </div>
-                    </div>
-                  </a>
+                    </a>
 
-                  <a
-                    href={`tel:${SITE_CONFIG.phone}`}
-                    className="flex items-start gap-3.5 p-4 rounded-xl bg-[#1d2339]/90 border border-slate-700/80 hover:border-[#d99a36] transition-colors group block"
-                  >
-                    <div className="p-2.5 rounded-lg bg-[#252d49] text-[#d99a36] shrink-0 mt-0.5 group-hover:scale-105 transition-transform">
-                      <Phone className="h-4 w-4" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="text-[10px] font-mono uppercase font-bold tracking-wider text-slate-400">
-                        Direct Consultation Line
+                    <a
+                      href={`mailto:${SITE_CONFIG.email}`}
+                      className="theme-card p-3.5 sm:p-4 flex items-start gap-3 bg-white border border-deep-purple/15 hover:border-vibrant-purple transition-all group block shadow-card"
+                    >
+                      <div className="p-2 sm:p-2.5 rounded-xl bg-warm-cream border border-deep-purple/15 text-vibrant-purple shrink-0 mt-0.5 group-hover:scale-105 transition-transform">
+                        <Mail className="h-4 w-4" />
                       </div>
-                      <div className="text-sm font-semibold text-white group-hover:text-[#d99a36] mt-0.5 flex items-center gap-1.5 font-sans">
-                        <span>{SITE_CONFIG.phone}</span>
-                        <ArrowUpRight className="h-3.5 w-3.5 text-[#d99a36] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                      <div className="min-w-0 flex-1">
+                        <div className="text-[10px] font-mono uppercase font-bold tracking-wider text-deep-purple/70">
+                          Engineering Inquiries
+                        </div>
+                        <div className="text-xs sm:text-sm font-bold text-deep-purple group-hover:text-vibrant-purple truncate mt-0.5 flex items-center gap-1.5 font-sans transition-colors">
+                          <span className="truncate">{SITE_CONFIG.email}</span>
+                          <ArrowUpRight className="h-3.5 w-3.5 text-vibrant-purple group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform shrink-0" />
+                        </div>
+                      </div>
+                    </a>
+
+                    <div className="theme-card p-3.5 sm:p-4 flex items-start gap-3 bg-white border border-deep-purple/15 hover:border-vibrant-purple transition-all shadow-card">
+                      <div className="p-2 sm:p-2.5 rounded-xl bg-warm-cream border border-deep-purple/15 text-vibrant-purple shrink-0 mt-0.5">
+                        <MapPin className="h-4 w-4" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="text-[10px] font-mono uppercase font-bold tracking-wider text-deep-purple/70">
+                          Operational Facilities
+                        </div>
+                        <div className="text-xs sm:text-sm font-bold text-deep-purple leading-snug mt-0.5 font-sans">
+                          Shendra DMIC &amp; Chikaltha MIDC, Aurangabad, MH
+                        </div>
                       </div>
                     </div>
-                  </a>
 
-                  <div className="flex items-start gap-3.5 p-4 rounded-xl bg-[#1d2339]/90 border border-slate-700/80 hover:border-[#d99a36]/50 transition-colors">
-                    <div className="p-2.5 rounded-lg bg-[#252d49] text-[#d99a36] shrink-0 mt-0.5">
-                      <Clock className="h-4 w-4" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="text-[10px] font-mono uppercase font-bold tracking-wider text-slate-400">
-                        Guaranteed Turnaround
+                    <div className="theme-card p-3.5 sm:p-4 flex items-start gap-3 bg-white border border-deep-purple/15 hover:border-vibrant-purple transition-all shadow-card">
+                      <div className="p-2 sm:p-2.5 rounded-xl bg-warm-cream border border-deep-purple/15 text-vibrant-purple shrink-0 mt-0.5">
+                        <Clock className="h-4 w-4" />
                       </div>
-                      <div className="text-sm font-semibold text-white leading-snug mt-0.5 font-sans">
-                        Quick reply &amp; consultation within 24 hours
-
+                      <div className="min-w-0 flex-1">
+                        <div className="text-[10px] font-mono uppercase font-bold tracking-wider text-deep-purple/70">
+                          Guaranteed Turnaround
+                        </div>
+                        <div className="text-xs sm:text-sm font-bold text-deep-purple leading-snug mt-0.5 font-sans">
+                          Fast reply &amp; technical review within 24 hours
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Right Column: Inquiry Form Card */}
-              <div className="w-full lg:col-span-7 bg-white p-6 sm:p-8 md:p-10 rounded-2xl shadow-2xl border border-slate-200 text-slate-900">
-                <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-6">
-                  <div>
-                    <h3 className="text-2xl sm:text-3xl font-serif font-normal text-[#1d2339]">
-                      Engineering Consultation
-                    </h3>
-                    <p className="text-xs text-slate-500 mt-1">
-                      Fill out the form below and our team will get in touch shortly.
-
-                    </p>
-                  </div>
-                  <div className="hidden sm:block text-[10px] font-mono text-[#d99a36] border border-[#d99a36]/40 px-2 py-1 rounded">
-                    100% Secure &amp; Confidential
                   </div>
                 </div>
 
-                <form onSubmit={handleSubmit} className="space-y-4">
-                  {/* Anti-spam Bot Honeypot */}
-                  <div className="hidden" aria-hidden="true" style={{ display: "none" }}>
-                    <label htmlFor="website_hp">Leave this field empty</label>
-                    <input
-                      id="website_hp"
-                      name="website_hp"
-                      type="text"
-                      tabIndex={-1}
-                      autoComplete="off"
-                      value={formData.website_hp}
-                      onChange={(e) => setFormData({ ...formData, website_hp: e.target.value })}
-                    />
+                {/* Right Column: Inquiry Form Card */}
+                <div className="w-full lg:col-span-7 bg-warm-cream p-5 sm:p-7 md:p-9 rounded-[1.75rem] sm:rounded-[2rem] shadow-card border-2 border-deep-purple text-deep-purple">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-deep-purple/15 mb-6">
+                    <div>
+                      <h3 className="text-xl sm:text-2xl md:text-3xl font-sans font-bold text-deep-purple">
+                        Engineering Consultation
+                      </h3>
+                      <p className="text-xs text-deep-purple/70 mt-1 font-sans">
+                        Fill out your parameters below and our engineering desk will respond promptly.
+                      </p>
+                    </div>
+                    <div className="self-start sm:self-auto theme-badge text-[10px] shadow-sm">
+                      100% Confidential
+                    </div>
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="space-y-1.5">
-                      <label className="text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-700">
-                        Full Name *
-                      </label>
+
+                  <form onSubmit={handleSubmit} className="space-y-4">
+                    {/* Anti-spam Bot Honeypot */}
+                    <div className="hidden" aria-hidden="true" style={{ display: "none" }}>
+                      <label htmlFor="website_hp">Leave this field empty</label>
                       <input
+                        id="website_hp"
+                        name="website_hp"
                         type="text"
+                        tabIndex={-1}
+                        autoComplete="off"
+                        value={formData.website_hp}
+                        onChange={(e) => setFormData({ ...formData, website_hp: e.target.value })}
+                      />
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
+                      <div className="space-y-1.5">
+                        <label className="text-[11px] font-mono font-bold uppercase tracking-wider text-deep-purple">
+                          Full Name *
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={formData.name}
+                          onChange={(e) =>
+                            setFormData({ ...formData, name: e.target.value })
+                          }
+                          placeholder="e.g. Sunil Deshmukh"
+                          className="w-full h-11 px-3.5 text-sm bg-white border border-deep-purple/20 rounded-xl text-deep-purple placeholder:text-deep-purple/40 focus:outline-none focus:border-vibrant-purple focus:ring-2 focus:ring-vibrant-purple/20 transition-all font-sans"
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <label className="text-[11px] font-mono font-bold uppercase tracking-wider text-deep-purple">
+                          Corporate Email *
+                        </label>
+                        <input
+                          type="email"
+                          required
+                          value={formData.email}
+                          onChange={(e) =>
+                            setFormData({ ...formData, email: e.target.value })
+                          }
+                          placeholder="e.g. s.deshmukh@company.com"
+                          className="w-full h-11 px-3.5 text-sm bg-white border border-deep-purple/20 rounded-xl text-deep-purple placeholder:text-deep-purple/40 focus:outline-none focus:border-vibrant-purple focus:ring-2 focus:ring-vibrant-purple/20 transition-all font-sans"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
+                      <div className="space-y-1.5">
+                        <label className="text-[11px] font-mono font-bold uppercase tracking-wider text-deep-purple">
+                          Contact Number
+                        </label>
+                        <input
+                          type="tel"
+                          value={formData.phone}
+                          onChange={(e) =>
+                            setFormData({ ...formData, phone: e.target.value })
+                          }
+                          placeholder="+91 98000 00000"
+                          className="w-full h-11 px-3.5 text-sm bg-white border border-deep-purple/20 rounded-xl text-deep-purple placeholder:text-deep-purple/40 focus:outline-none focus:border-vibrant-purple focus:ring-2 focus:ring-vibrant-purple/20 transition-all font-sans"
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <label className="text-[11px] font-mono font-bold uppercase tracking-wider text-deep-purple">
+                          Primary Service
+                        </label>
+                        <select
+                          value={formData.service}
+                          onChange={(e) =>
+                            setFormData({ ...formData, service: e.target.value })
+                          }
+                          className="w-full h-11 px-3.5 text-sm bg-white border border-deep-purple/20 rounded-xl text-deep-purple focus:outline-none focus:border-vibrant-purple focus:ring-2 focus:ring-vibrant-purple/20 transition-all font-sans cursor-pointer"
+                        >
+                          <option value="HVAC">HVAC &amp; Split AC Systems</option>
+                          <option value="Cleanrooms">Industrial Cleanrooms &amp; AHU</option>
+                          <option value="Mechanical">
+                            Mechanical Engineering
+                          </option>
+                          <option value="Electrical">
+                            Electrical Installations
+                          </option>
+                          <option value="Plumbing">
+                            Plumbing &amp; Water Systems
+                          </option>
+                          <option value="Green Environment Solutions">
+                            Green Energy Solutions
+                          </option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label className="text-[11px] font-mono font-bold uppercase tracking-wider text-deep-purple">
+                        Project Scope &amp; Location *
+                      </label>
+                      <textarea
                         required
-                        value={formData.name}
+                        rows={4}
+                        value={formData.message}
                         onChange={(e) =>
-                          setFormData({ ...formData, name: e.target.value })
+                          setFormData({ ...formData, message: e.target.value })
                         }
-                        placeholder="e.g. Sunil Deshmukh"
-                        className="w-full h-11 px-3 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#d99a36] transition-all font-sans"
+                        placeholder="Outline your building size, location (e.g. Shendra DMIC), tonnage/HP requirement, or project timeline..."
+                        className="w-full p-3.5 text-sm bg-white border border-deep-purple/20 rounded-xl text-deep-purple placeholder:text-deep-purple/40 focus:outline-none focus:border-vibrant-purple focus:ring-2 focus:ring-vibrant-purple/20 transition-all font-sans resize-y min-h-[96px]"
                       />
                     </div>
-                    <div className="space-y-1.5">
-                      <label className="text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-700">
-                        Corporate Email *
-                      </label>
-                      <input
-                        type="email"
-                        required
-                        value={formData.email}
-                        onChange={(e) =>
-                          setFormData({ ...formData, email: e.target.value })
-                        }
-                        placeholder="e.g. s.deshmukh@company.com"
-                        className="w-full h-11 px-3 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#d99a36] transition-all font-sans"
-                      />
-                    </div>
-                  </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="space-y-1.5">
-                      <label className="text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-700">
-                        Contact Number
-                      </label>
-                      <input
-                        type="tel"
-                        value={formData.phone}
-                        onChange={(e) =>
-                          setFormData({ ...formData, phone: e.target.value })
-                        }
-                        placeholder="+91 98000 00000"
-                        className="w-full h-11 px-3 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#d99a36] transition-all font-sans"
-                      />
-                    </div>
-                    <div className="space-y-1.5">
-                      <label className="text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-700">
-                        Primary Service
-                      </label>
-                      <select
-                        value={formData.service}
-                        onChange={(e) =>
-                          setFormData({ ...formData, service: e.target.value })
-                        }
-                        className="w-full h-11 px-3 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#d99a36] transition-all font-sans"
-                      >
-                        <option value="HVAC">HVAC &amp; VRF Systems</option>
-                        <option value="Mechanical">
-                          Mechanical Engineering
-                        </option>
-                        <option value="Electrical">
-                          Electrical Installations
-                        </option>
-                        <option value="Plumbing">
-                          Plumbing &amp; Water Systems
-                        </option>
-                        <option value="Green Environment Solutions">
-                          Green Energy Solutions
-                        </option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-700">
-                      Project Scope &amp; Location *
-                    </label>
-                    <textarea
-                      required
-                      rows={4}
-                      value={formData.message}
-                      onChange={(e) =>
-                        setFormData({ ...formData, message: e.target.value })
-                      }
-                      placeholder="Outline your building size, location (e.g. Shendra DMIC), tonnage/HP requirement, or project timeline..."
-                      className="w-full p-3 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#d99a36] transition-all font-sans"
-                    />
-                  </div>
-
-                  <Button
-                    type="submit"
-                    disabled={isSubmitting}
-                    variant="default"
-                    className="w-full h-12  bg-[#1d2339] text-white hover:bg-[#252f49] text-xs font-mono font-bold tracking-widest uppercase flex items-center justify-center gap-2 rounded-lg cursor-pointer transition-colors shadow-md group"
-                  >
-                    {isSubmitting ? (
-                      "Sending Inquiry..."
-                    ) : (
-                      <>
-                        <Send className="sm:h-4 sm:w-4 h-8 w-8 text-[#d99a36] group-hover:translate-x-0.5 transition-transform" />
-                        <span className=" text-wrap">Send Inquiry</span>
-                      </>
-                    )}
-                  </Button>
-                </form>
+                    <button
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="theme-btn-primary w-full h-12 text-xs sm:text-sm font-bold tracking-widest uppercase flex items-center justify-center gap-2 cursor-pointer transition-all shadow-pill group disabled:opacity-50"
+                    >
+                      {isSubmitting ? (
+                        "Sending Inquiry..."
+                      ) : (
+                        <>
+                          <Send className="sm:h-4 sm:w-4 h-5 w-5 text-warm-cream group-hover:translate-x-0.5 transition-transform" />
+                          <span>Send Inquiry</span>
+                        </>
+                      )}
+                    </button>
+                  </form>
+                </div>
               </div>
             </div>
           </div>

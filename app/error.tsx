@@ -17,14 +17,14 @@ export default function GlobalError({
   }, [error]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#1d2339] text-white px-4">
-      <div className="max-w-md w-full text-center space-y-6 p-8 bg-[#252d49] border border-slate-700 rounded-xl shadow-2xl">
+    <div className="min-h-screen flex items-center justify-center bg-deep text-white px-4">
+      <div className="max-w-md w-full text-center space-y-6 p-8 bg-plum-card border border-plum-border rounded-xl shadow-2xl">
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-red-500/10 text-red-400 border border-red-500/20">
           <AlertCircle className="h-8 w-8" />
         </div>
 
         <div className="space-y-2">
-          <p className="text-xs uppercase tracking-widest text-[#d99a36] font-semibold">
+          <p className="text-xs uppercase tracking-widest text-accent font-semibold">
             System Notice
           </p>
           <h1 className="text-2xl font-serif text-white">An unexpected error occurred</h1>
@@ -32,7 +32,7 @@ export default function GlobalError({
             {error.message || "We encountered an issue processing your request. Please try again or return to the main portal."}
           </p>
           {error.digest && (
-            <p className="text-xs font-mono text-slate-500">Digest: {error.digest}</p>
+            <p className="text-xs font-mono text-slate-400">Digest: {error.digest}</p>
           )}
         </div>
 
@@ -47,7 +47,7 @@ export default function GlobalError({
           <Button
             variant="outline"
             asChild
-            className="border-slate-600 text-white hover:bg-slate-800"
+            className="border-plum-border text-white hover:bg-plum-hover"
           >
             <Link href="/" className="flex items-center justify-center gap-2">
               <Home className="h-4 w-4" /> Return Home

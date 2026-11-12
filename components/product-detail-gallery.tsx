@@ -36,22 +36,22 @@ export function ProductDetailGallery({ images, productTitle, category }: Product
       {/* Main Architectural Viewport (No heavy card container, clean hairline frame with CAD crosshairs) */}
       <div className="relative group">
         {/* Architectural CAD Crosshairs at the 4 corners */}
-        <span className="absolute -top-1 -left-1 text-slate-600 font-mono text-[10px] leading-none pointer-events-none z-20 select-none">
+        <span className="absolute -top-1 -left-1 text-deep-purple/30 font-mono text-[10px] leading-none pointer-events-none z-20 select-none">
           +
         </span>
-        <span className="absolute -top-1 -right-1 text-slate-600 font-mono text-[10px] leading-none pointer-events-none z-20 select-none">
+        <span className="absolute -top-1 -right-1 text-deep-purple/30 font-mono text-[10px] leading-none pointer-events-none z-20 select-none">
           +
         </span>
-        <span className="absolute -bottom-1 -left-1 text-slate-600 font-mono text-[10px] leading-none pointer-events-none z-20 select-none">
+        <span className="absolute -bottom-1 -left-1 text-deep-purple/30 font-mono text-[10px] leading-none pointer-events-none z-20 select-none">
           +
         </span>
-        <span className="absolute -bottom-1 -right-1 text-slate-600 font-mono text-[10px] leading-none pointer-events-none z-20 select-none">
+        <span className="absolute -bottom-1 -right-1 text-deep-purple/30 font-mono text-[10px] leading-none pointer-events-none z-20 select-none">
           +
         </span>
 
         {/* Viewport Frame */}
         <div
-          className="relative w-full aspect-[4/3] sm:aspect-[16/11] overflow-hidden border border-slate-800 bg-[#0f1320] cursor-pointer"
+          className="relative w-full aspect-[4/3] sm:aspect-[16/11] overflow-hidden border border-deep-purple/15 bg-white rounded-2xl shadow-card cursor-pointer"
           onClick={() => openSlider(activeImageIndex)}
         >
           <Image
@@ -65,21 +65,21 @@ export function ProductDetailGallery({ images, productTitle, category }: Product
 
           {/* Blueprint Grid Blend Overlay */}
           <div
-            className="absolute inset-0 opacity-[0.14] pointer-events-none mix-blend-overlay"
+            className="absolute inset-0 opacity-[0.06] pointer-events-none mix-blend-overlay"
             style={{
               backgroundImage:
-                "linear-gradient(rgba(217, 154, 54, 0.4) 1px, transparent 1px), linear-gradient(90deg, rgba(217, 154, 54, 0.4) 1px, transparent 1px)",
+                "linear-gradient(rgba(33, 13, 53, 0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(33, 13, 53, 0.3) 1px, transparent 1px)",
               backgroundSize: "32px 32px",
             }}
           />
 
           {/* Vignette Gradients */}
-          <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0f1320]/80 to-transparent pointer-events-none" />
+          <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-deep-purple/30 to-transparent pointer-events-none" />
 
           {/* Image Counter & Tag Badge */}
           {hasMultiple && (
-            <div className="absolute bottom-3 left-3 bg-[#131726]/90 backdrop-blur-md border border-slate-700/80 px-2.5 py-1 text-[11px] font-mono text-[#d99a36] flex items-center gap-1.5 shadow-lg select-none">
-              <Camera className="h-3.5 w-3.5" />
+            <div className="absolute bottom-3 left-3 bg-white/95 backdrop-blur-md border border-deep-purple/15 px-3 py-1 rounded-full text-[11px] font-mono font-bold text-deep-purple flex items-center gap-1.5 shadow-card select-none">
+              <Camera className="h-3.5 w-3.5 text-vibrant-purple" />
               <span>
                 {activeImageIndex + 1} / {sorted.length} Photos
               </span>
@@ -93,7 +93,7 @@ export function ProductDetailGallery({ images, productTitle, category }: Product
               e.stopPropagation();
               openSlider(activeImageIndex);
             }}
-            className="absolute top-3 right-3 p-2 bg-[#131726]/85 backdrop-blur-md border border-slate-700/80 text-slate-300 hover:text-[#d99a36] hover:border-[#d99a36]/60 transition-colors shadow-lg"
+            className="absolute top-3 right-3 p-2 bg-white/95 backdrop-blur-md border border-deep-purple/15 rounded-full text-deep-purple hover:text-vibrant-purple hover:border-vibrant-purple transition-colors shadow-card"
             aria-label="Open full screen CAD photo lightbox"
           >
             <Expand className="h-4 w-4" />
@@ -101,7 +101,7 @@ export function ProductDetailGallery({ images, productTitle, category }: Product
         </div>
       </div>
 
-      {/* Filmstrip Thumbnails (Ruled minimal strip, not a card) */}
+      {/* Filmstrip Thumbnails */}
       {hasMultiple && (
         <div className="flex items-center gap-2 overflow-x-auto pt-1 pb-2 scrollbar-none">
           {sorted.map((img, idx) => {
@@ -111,10 +111,10 @@ export function ProductDetailGallery({ images, productTitle, category }: Product
                 key={img.id}
                 type="button"
                 onClick={() => setActiveImageIndex(idx)}
-                className={`relative w-16 h-14 sm:w-20 sm:h-16 shrink-0 overflow-hidden border transition-all cursor-pointer ${
+                className={`relative w-16 h-14 sm:w-20 sm:h-16 shrink-0 overflow-hidden rounded-xl border transition-all cursor-pointer ${
                   isActive
-                    ? "border-[#d99a36] ring-1 ring-[#d99a36]/50 opacity-100"
-                    : "border-slate-800 opacity-60 hover:opacity-100 hover:border-slate-600"
+                    ? "border-2 border-vibrant-purple opacity-100 shadow-sm"
+                    : "border border-deep-purple/15 opacity-60 hover:opacity-100 hover:border-vibrant-purple"
                 }`}
                 aria-label={`View photo ${idx + 1}`}
               >
@@ -126,7 +126,7 @@ export function ProductDetailGallery({ images, productTitle, category }: Product
                   className="object-cover"
                 />
                 {isActive && (
-                  <div className="absolute inset-0 bg-[#d99a36]/10 pointer-events-none" />
+                  <div className="absolute inset-0 bg-soft-lavender/20 pointer-events-none" />
                 )}
               </button>
             );

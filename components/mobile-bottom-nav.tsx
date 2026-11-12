@@ -166,7 +166,7 @@ export function MobileBottomNav({
   return (
     <nav
       aria-label="Mobile Navigation Tabs"
-      className="fixed bottom-0 left-0 right-0 z-40 lg:hidden bg-[#131726]/98 backdrop-blur-xl border-t border-slate-800/90 shadow-[0_-8px_25px_rgba(0,0,0,0.5)] text-slate-300 pb-[max(0.5rem,env(safe-area-inset-bottom,0px))] pt-1 px-2 select-none"
+      className="fixed bottom-0 left-0 right-0 z-40 lg:hidden bg-warm-cream/95 backdrop-blur-xl border-t border-deep-purple/10 shadow-2xl text-deep-purple pb-[max(0.5rem,env(safe-area-inset-bottom,0px))] pt-1 px-2 select-none"
     >
       <div className="max-w-md sm:max-w-lg md:max-w-xl mx-auto grid grid-cols-5 items-center">
         {navItems.map((item) => {
@@ -178,33 +178,33 @@ export function MobileBottomNav({
               onClick={item.onClick}
               className={`flex flex-col items-center justify-center py-1.5 sm:py-2 px-1 sm:px-2 rounded-lg transition-all duration-150 active:scale-95 relative group ${
                 item.isActive
-                  ? "!text-[#d99a36] text-[#d99a36]"
-                  : "!text-slate-300 text-slate-300 hover:!text-white hover:text-white"
+                  ? "!text-deep-purple text-deep-purple font-bold"
+                  : "!text-deep-purple/70 text-deep-purple/70 hover:!text-deep-purple hover:text-deep-purple"
               }`}
             >
               {item.isActive && (
-                <span className="absolute top-0 w-8 sm:w-10 h-[2px] bg-[#d99a36] rounded-full shadow-[0_0_8px_rgba(217,154,54,0.7)]" />
+                <span className="absolute top-0 w-8 sm:w-10 h-[2px] bg-vibrant-purple rounded-full shadow-[0_0_8px_var(--color-vibrant-purple)]" />
               )}
               <div
-                className={`p-1.5 rounded-md transition-all duration-200 ${
+                className={`p-1.5 rounded-xl transition-all duration-200 ${
                   item.isActive
-                    ? "bg-[#d99a36]/20 text-[#d99a36]"
-                    : "text-slate-300 group-hover:text-white group-hover:bg-slate-800/60"
+                    ? "bg-soft-lavender text-deep-purple"
+                    : "text-deep-purple/70 group-hover:text-deep-purple group-hover:bg-soft-lavender/30"
                 }`}
               >
                 <Icon
                   className={`h-5 w-5 transition-colors duration-200 ${
                     item.isActive
-                      ? "!text-[#d99a36] text-[#d99a36] stroke-[#d99a36]"
-                      : "!text-slate-300 text-slate-300 group-hover:!text-white group-hover:text-white stroke-current"
+                      ? "!text-vibrant-purple text-vibrant-purple stroke-vibrant-purple"
+                      : "!text-deep-purple/70 text-deep-purple/70 group-hover:!text-deep-purple group-hover:text-deep-purple stroke-current"
                   }`}
                 />
               </div>
               <span
                 className={`text-[10px] sm:text-[11px] font-mono tracking-wider transition-colors duration-200 ${
                   item.isActive
-                    ? "font-bold !text-[#d99a36] text-[#d99a36]"
-                    : "font-medium !text-slate-300 text-slate-300 group-hover:!text-white group-hover:text-white"
+                    ? "font-bold !text-deep-purple text-deep-purple"
+                    : "font-medium !text-deep-purple/70 text-deep-purple/70 group-hover:!text-deep-purple group-hover:text-deep-purple"
                 }`}
               >
                 {item.label}

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import Image from "next/image";
@@ -140,12 +140,12 @@ export function ProjectImageGallery({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <label className="block text-sm font-medium text-[var(--foreground)]">
+        <label className="block text-sm font-medium text-deep-purple">
           Project Images ({images.length}/5)
         </label>
         {images.length < 5 && (
           <label
-            className="cursor-pointer inline-flex items-center gap-2 px-3 py-1.5 bg-[var(--amber)] text-[var(--navy)] text-xs font-semibold rounded hover:bg-[var(--amber-hover)] transition-colors"
+            className="cursor-pointer inline-flex items-center gap-2 px-3 py-1.5 bg-deep-purple text-warm-cream text-xs font-semibold rounded hover:bg-vibrant-purple transition-colors"
           >
             <Upload className="h-3.5 w-3.5" />
             Upload Image
@@ -165,10 +165,10 @@ export function ProjectImageGallery({
         {images.map((image) => (
           <div
             key={image.id}
-            className="relative bg-[var(--card)] rounded-xl overflow-hidden border border-[var(--border)] flex flex-col shadow-md"
+            className="relative bg-white rounded-2xl overflow-hidden border border-deep-purple/15 flex flex-col"
           >
             {/* Image */}
-            <div className="relative aspect-[4/3] bg-slate-950">
+            <div className="relative aspect-[4/3] bg-deep-purple/10">
               <Image
                 src={image.url}
                 alt="Project image"
@@ -178,7 +178,7 @@ export function ProjectImageGallery({
                 sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 20vw"
               />
               {image.isPrimary && (
-                <div className="absolute top-2 left-2 z-10 bg-[var(--amber)] text-[var(--navy)] px-2 py-0.5 rounded text-[10px] font-bold flex items-center gap-1 shadow">
+                <div className="absolute top-2 left-2 z-10 bg-deep-purple text-warm-cream px-2 py-0.5 rounded text-[11px] font-bold flex items-center gap-1 shadow">
                   <Star className="h-3 w-3 fill-current" />
                   Primary
                 </div>
@@ -188,7 +188,7 @@ export function ProjectImageGallery({
                 type="button"
                 onClick={() => handleDelete(image.id)}
                 disabled={deletingId === image.id}
-                className="absolute top-2 right-2 z-10 h-7 w-7 rounded-full bg-red-600/90 hover:bg-red-600 text-white flex items-center justify-center shadow-md active:scale-90 transition-all disabled:opacity-50 cursor-pointer"
+                className="absolute top-2 right-2 z-10 h-9 w-9 rounded-full bg-red-600/90 hover:bg-red-600 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white flex items-center justify-center shadow-md active:scale-90 transition-all disabled:opacity-50 cursor-pointer"
                 title="Delete image"
                 aria-label="Delete image"
               >
@@ -201,12 +201,12 @@ export function ProjectImageGallery({
             </div>
 
             {/* Action Toolbar */}
-            <div className="p-2 bg-slate-900/90 border-t border-[var(--border)] flex items-center justify-between gap-1">
+            <div className="p-2 bg-deep-purple/90 text-warm-cream border-t border-deep-purple/15 flex items-center justify-between gap-1">
               {!image.isPrimary ? (
                 <button
                   type="button"
                   onClick={() => handleSetPrimary(image.id)}
-                  className="px-2.5 py-1 bg-[var(--amber)] text-[var(--navy)] rounded text-xs font-semibold hover:opacity-90 transition-opacity flex items-center gap-1 cursor-pointer"
+                  className="min-h-9 px-3 py-1 bg-soft-lavender text-deep-purple rounded-lg text-xs font-bold hover:bg-soft-lavender/80 transition-opacity flex items-center gap-1 cursor-pointer"
                   title="Set as primary"
                   aria-label="Set as primary image"
                 >
@@ -214,7 +214,7 @@ export function ProjectImageGallery({
                   <span>Set as Main</span>
                 </button>
               ) : (
-                <span className="text-xs text-[var(--amber)] font-mono font-semibold px-1">
+                <span className="text-xs text-soft-lavender font-mono font-semibold px-1">
                   Active Cover
                 </span>
               )}
@@ -225,19 +225,19 @@ export function ProjectImageGallery({
         {/* Empty Slots */}
         {images.length < 5 && (
           <label
-            className={`relative aspect-[4/3] border-2 border-dashed border-[var(--border)] rounded-lg flex flex-col items-center justify-center gap-2 cursor-pointer hover:border-[var(--amber)] hover:bg-[var(--muted-bg)] transition-colors ${
+            className={`relative aspect-[4/3] border-2 border-dashed border-deep-purple/15 rounded-lg flex flex-col items-center justify-center gap-2 cursor-pointer hover:border-vibrant-purple hover:bg-soft-lavender/20 transition-colors ${
               uploading ? "opacity-50 cursor-not-allowed" : ""
             }`}
           >
             {uploading ? (
               <>
-                <Loader2 className="h-6 w-6 text-[var(--amber)] animate-spin" />
-                <span className="text-xs text-[var(--muted)]">Uploading...</span>
+                <Loader2 className="h-6 w-6 text-soft-lavender animate-spin" />
+                <span className="text-xs text-deep-purple/60">Uploading...</span>
               </>
             ) : (
               <>
-                <Upload className="h-6 w-6 text-[var(--muted)]" />
-                <span className="text-xs text-[var(--muted)]">Add Image</span>
+                <Upload className="h-6 w-6 text-deep-purple/60" />
+                <span className="text-xs text-deep-purple/60">Add Image</span>
               </>
             )}
             <input
@@ -252,13 +252,13 @@ export function ProjectImageGallery({
       </div>
 
       {images.length === 0 && (
-        <div className="text-center py-8 text-[var(--muted)]">
+        <div className="text-center py-8 text-deep-purple/60">
           <p className="text-sm">No images yet. Upload your first image to get started.</p>
         </div>
       )}
 
       {images.length >= 5 && (
-        <div className="text-center py-2 text-xs text-[var(--amber)] font-medium">
+        <div className="text-center py-2 text-xs text-soft-lavender font-medium">
           Maximum image limit reached (5/5)
         </div>
       )}

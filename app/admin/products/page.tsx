@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
@@ -29,8 +29,14 @@ import {
   ArrowRight,
   Camera,
   Package,
+  X,
+  Save,
+  EyeOff,
+  CheckCircle2,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/admin/icon-button";
+import { PageHeader } from "@/components/admin/page-header";
+import { SkeletonCards, StateCard } from "@/components/admin/state-card";
 import { Badge } from "@/components/ui/badge";
 import {
   Dialog,
@@ -49,6 +55,8 @@ export default function AdminProductsPage() {
   const [dialogMode, setDialogMode] = useState<"create" | "edit" | null>(null);
   const [editingSlug, setEditingSlug] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
 
   const [formData, setFormData] = useState({
     title: "",
@@ -94,6 +102,10 @@ export default function AdminProductsPage() {
     getProductsAction().then((res) => {
       if (!ignore && res.success && res.data) {
         setProducts(res.data);
+      }
+      if (!ignore) {
+        if (!res.success) setFailed(true);
+        setLoading(false);
       }
     });
     return () => {
@@ -391,27 +403,39 @@ export default function AdminProductsPage() {
     }
   };
 
-  return (
-    <div className="space-y-8 max-w-7xl mx-auto">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-800">
-        <div>
-          <span className="text-xs uppercase font-mono tracking-widest text-[#d99a36] font-semibold">
-            Product Management
-          </span>
-          <h1 className="text-3xl font-serif text-white mt-1">
-            Commercial Products
-          </h1>
-        </div>
+  const retryLoad = async () => {
+    setFailed(false);
+    setLoading(true);
+    try {
+      const res = await getProductsAction();
+      if (res.success && res.data) {
+        setProducts(res.data);
+      } else {
+        setFailed(true);
+      }
+    } catch {
+      setFailed(true);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-        <Button
-          variant="amber"
+  return (
+    <div className="w-full min-w-0 space-y-5 sm:space-y-6 lg:space-y-8">
+      {/* Header */}
+      <PageHeader
+        eyebrow="Product Management"
+        title="Commercial Products"
+        description="Manage the commercial product catalog shown on the website."
+      >
+        <IconButton
+          icon={Plus}
+          label="Add new product"
+          showLabel
+          tone="primary"
           onClick={handleOpenCreate}
-          className="flex items-center gap-2"
-        >
-          <Plus className="h-4 w-4" /> Add New Product
-        </Button>
-      </div>
+        />
+      </PageHeader>
 
       {/* Search & Pagination */}
       <SearchPagination
@@ -426,11 +450,20 @@ export default function AdminProductsPage() {
       />
 
       {/* Products Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {loading && <SkeletonCards count={6} />}
+      {!loading && failed && (
+        <StateCard
+          variant="error"
+          title="Couldn't load products"
+          message="Check your connection and try again."
+          onRetry={retryLoad}
+        />
+      )}
+      <div className="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
         {paginatedProducts.map((product) => (
           <div
             key={product.slug}
-            className="bg-[#1e2438] border border-slate-800 rounded-xl overflow-hidden shadow-xl flex flex-col justify-between"
+            className="flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-deep-purple/12 bg-white shadow-card transition-all hover:border-vibrant-purple/40 hover:shadow-card-hover motion-reduce:transition-none"
           >
             <div>
               <div className="relative h-48 w-full">
@@ -444,7 +477,7 @@ export default function AdminProductsPage() {
                 />
                 <div className="absolute top-3 left-3">
                   {(product.images?.length ?? 0) > 0 && (
-                    <span className="bg-[#131726]/85 backdrop-blur-sm border border-slate-700/80 px-2 py-1 rounded-full text-[10px] font-mono text-[#d99a36] flex items-center gap-1">
+                    <span className="bg-warm-cream/85 backdrop-blur-sm border border-deep-purple/20 px-2 py-1 rounded-full text-[10px] font-mono text-vibrant-purple flex items-center gap-1">
                       <Camera className="h-3 w-3" /> {product.images!.length} Photos
                     </span>
                   )}
@@ -459,90 +492,79 @@ export default function AdminProductsPage() {
                 </div>
               </div>
 
-              <div className="p-5 space-y-3">
+              <div className="space-y-3 p-4 sm:p-5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#d99a36] block">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-vibrant-purple block">
                     {product.category}
                   </span>
                   {product.modelNumber && (
-                    <span className="font-mono text-[10px] text-cyan-400 bg-cyan-950/60 border border-cyan-500/30 px-1.5 py-0.5 rounded">
+                    <span className="font-mono text-[10px] text-deep-purple/80 bg-warm-cream border border-deep-purple/15 px-2 py-0.5 rounded">
                       {product.modelNumber}
                     </span>
                   )}
                 </div>
 
-                <h3 className="text-xl font-serif text-white">{product.title}</h3>
+                <h3 className="break-words text-lg font-display font-extrabold text-deep-purple sm:text-xl">{product.title}</h3>
 
-                <div className="flex flex-wrap items-center gap-3 text-xs text-slate-400">
+                <div className="flex flex-wrap items-center gap-3 text-xs text-deep-purple/60">
                   <div className="flex items-center gap-1">
-                    <Cpu className="h-3.5 w-3.5 text-[#d99a36]" />
+                    <Cpu className="h-3.5 w-3.5 text-vibrant-purple" />
                     <span>{product.capacity}</span>
                   </div>
                   <span>•</span>
                   <div className="flex items-center gap-1">
-                    <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
+                    <ShieldCheck className="h-3.5 w-3.5 text-emerald-700" />
                     <span>{product.warranty}</span>
                   </div>
                 </div>
 
-                <p className="text-xs text-slate-400 line-clamp-2 leading-relaxed">
+                <p className="text-xs text-deep-purple/60 line-clamp-2 leading-relaxed">
                   {product.description}
                 </p>
               </div>
             </div>
 
-            <div className="p-5 pt-0 border-t border-slate-800/80 mt-4 flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1">
-                <Button
-                  variant="ghost"
-                  size="sm"
+            <div className="mt-4 flex items-center justify-between gap-2 border-t border-deep-purple/10 p-4 sm:p-5">
+              <div className="flex items-center gap-2">
+                <IconButton
+                  icon={Pencil}
+                  label="Edit product"
                   onClick={() => handleOpenEdit(product)}
-                  className="h-8 px-2.5 text-xs text-slate-300 hover:text-white"
-                >
-                  <Pencil className="h-3.5 w-3.5 mr-1" /> Edit
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
+                />
+                <IconButton
+                  icon={product.published ? EyeOff : CheckCircle2}
+                  label={product.published ? "Unpublish (set to draft)" : "Publish product"}
+                  tone={product.published ? "success" : "default"}
                   onClick={() => handleTogglePublished(product.slug, product.published)}
-                  className={`h-8 px-2.5 text-xs ${
-                    product.published
-                      ? "text-emerald-400 hover:text-emerald-300"
-                      : "text-slate-400 hover:text-slate-300"
-                  }`}
-                >
-                  {product.published ? "Active" : "Draft"}
-                </Button>
+                />
               </div>
 
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-2">
                 <Link
                   href={`/products/${product.slug}`}
                   target="_blank"
-                  className="p-2 text-slate-400 hover:text-white transition-colors"
                   title="View live product"
+                  aria-label="View live product"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-deep-purple/15 bg-white text-deep-purple/80 transition-all hover:border-vibrant-purple hover:bg-soft-lavender/20 hover:text-vibrant-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vibrant-purple/40 sm:h-9 sm:w-9"
                 >
-                  <ExternalLink className="h-4 w-4" />
+                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
                 </Link>
-                <Button
-                  variant="ghost"
-                  size="sm"
+                <IconButton
+                  icon={Trash2}
+                  label="Delete product"
+                  tone="danger"
                   onClick={() => handleDeleteProduct(product)}
-                  className="h-8 w-8 p-0 text-red-400 hover:text-red-300 hover:bg-red-950/40"
-                  title="Delete product"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
+                />
               </div>
             </div>
           </div>
         ))}
       </div>
 
-      {paginatedProducts.length === 0 && (
-        <div className="p-12 text-center bg-[#1e2438] border border-slate-800 rounded-xl space-y-3">
-          <Package className="h-10 w-10 text-slate-600 mx-auto" />
-          <p className="text-slate-400 text-sm">
+      {!loading && !failed && paginatedProducts.length === 0 && (
+        <div className="p-12 text-center bg-white shadow-card border border-deep-purple/15 rounded-2xl space-y-3">
+          <Package className="h-10 w-10 text-deep-purple/40 mx-auto" />
+          <p className="text-deep-purple/60 text-sm">
             {searchQuery
               ? `No products match "${searchQuery}". Try a different keyword.`
               : "No commercial products found. Click \"Add New Product\" to add one."}
@@ -560,138 +582,138 @@ export default function AdminProductsPage() {
           }
         }}
       >
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto bg-[#171c2e] border-slate-700 text-white p-6">
+        <DialogContent className="w-[calc(100vw-1.5rem)] max-h-[90vh] overflow-y-auto border-deep-purple/15 bg-white p-4 text-deep-purple shadow-card sm:max-w-2xl sm:p-6">
           <DialogHeader>
-            <DialogTitle className="text-xl font-serif text-white">
+            <DialogTitle className="text-xl font-display font-extrabold text-deep-purple">
               {dialogMode === "create" ? "Add New Commercial Product" : "Edit Commercial Product"}
             </DialogTitle>
-            <DialogDescription className="text-xs text-slate-400">
+            <DialogDescription className="text-xs text-deep-purple/60">
               Provide commercial specifications and upload gallery photos for this product.
             </DialogDescription>
           </DialogHeader>
 
-          <form onSubmit={handleSubmitProduct} className="space-y-4 pt-2">
+          <form onSubmit={handleSubmitProduct} className="space-y-4 pt-2 sm:space-y-5">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="space-y-1 sm:col-span-2">
-                <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+                <label htmlFor="product-field-1" className="text-xs font-semibold uppercase tracking-wider text-deep-purple/80">
                   Product Name *
                 </label>
-                <input
+                <input id="product-field-1"
                   type="text"
                   required
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                   placeholder="e.g. Midea V8 Series VRF System"
-                  className="w-full h-10 px-3 text-sm bg-slate-900 border border-slate-700 rounded text-white focus:outline-none focus:ring-2 focus:ring-[#d99a36]"
+                  className="w-full h-11 sm:h-10 px-3 text-base sm:text-sm bg-white border border-deep-purple/20 rounded-xl text-deep-purple placeholder:text-deep-purple/40 focus:outline-none focus:border-vibrant-purple focus:ring-2 focus:ring-vibrant-purple/20"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+                <label htmlFor="product-field-2" className="text-xs font-semibold uppercase tracking-wider text-deep-purple/80">
                   Model No. (Optional)
                 </label>
-                <input
+                <input id="product-field-2"
                   type="text"
                   value={formData.modelNumber}
                   onChange={(e) => setFormData({ ...formData, modelNumber: e.target.value })}
                   placeholder="e.g. V8-M880W-DC"
-                  className="w-full h-10 px-3 text-sm bg-slate-900 border border-slate-700 rounded text-white focus:outline-none focus:ring-2 focus:ring-[#d99a36]"
+                  className="w-full h-11 sm:h-10 px-3 text-base sm:text-sm bg-white border border-deep-purple/20 rounded-xl text-deep-purple placeholder:text-deep-purple/40 focus:outline-none focus:border-vibrant-purple focus:ring-2 focus:ring-vibrant-purple/20"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="space-y-1">
-                <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+                <label htmlFor="product-field-3" className="text-xs font-semibold uppercase tracking-wider text-deep-purple/80">
                   Category *
                 </label>
-                <input
+                <input id="product-field-3"
                   type="text"
                   required
                   value={formData.category}
                   onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                   placeholder="e.g. VRF & Central Air Conditioning"
-                  className="w-full h-10 px-3 text-sm bg-slate-900 border border-slate-700 rounded text-white focus:outline-none focus:ring-2 focus:ring-[#d99a36]"
+                  className="w-full h-11 sm:h-10 px-3 text-base sm:text-sm bg-white border border-deep-purple/20 rounded-xl text-deep-purple placeholder:text-deep-purple/40 focus:outline-none focus:border-vibrant-purple focus:ring-2 focus:ring-vibrant-purple/20"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+                <label htmlFor="product-field-4" className="text-xs font-semibold uppercase tracking-wider text-deep-purple/80">
                   Brand / Manufacturer *
                 </label>
-                <input
+                <input id="product-field-4"
                   type="text"
                   required
                   value={formData.brand}
                   onChange={(e) => setFormData({ ...formData, brand: e.target.value })}
                   placeholder="e.g. Midea, Blue Star, Carrier"
-                  className="w-full h-10 px-3 text-sm bg-slate-900 border border-slate-700 rounded text-white focus:outline-none focus:ring-2 focus:ring-[#d99a36]"
+                  className="w-full h-11 sm:h-10 px-3 text-base sm:text-sm bg-white border border-deep-purple/20 rounded-xl text-deep-purple placeholder:text-deep-purple/40 focus:outline-none focus:border-vibrant-purple focus:ring-2 focus:ring-vibrant-purple/20"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+                <label htmlFor="product-field-5" className="text-xs font-semibold uppercase tracking-wider text-deep-purple/80">
                   Capacity / Rating
                 </label>
-                <input
+                <input id="product-field-5"
                   type="text"
                   value={formData.capacity}
                   onChange={(e) => setFormData({ ...formData, capacity: e.target.value })}
                   placeholder="e.g. 88 HP Modular Capacity"
-                  className="w-full h-10 px-3 text-sm bg-slate-900 border border-slate-700 rounded text-white focus:outline-none focus:ring-2 focus:ring-[#d99a36]"
+                  className="w-full h-11 sm:h-10 px-3 text-base sm:text-sm bg-white border border-deep-purple/20 rounded-xl text-deep-purple placeholder:text-deep-purple/40 focus:outline-none focus:border-vibrant-purple focus:ring-2 focus:ring-vibrant-purple/20"
                 />
               </div>
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+              <label htmlFor="product-field-6" className="text-xs font-semibold uppercase tracking-wider text-deep-purple/80">
                 Warranty &amp; Support
               </label>
-              <input
+              <input id="product-field-6"
                 type="text"
                 value={formData.warranty}
                 onChange={(e) => setFormData({ ...formData, warranty: e.target.value })}
                 placeholder="e.g. 5 Years Compressor Warranty"
-                className="w-full h-10 px-3 text-sm bg-slate-900 border border-slate-700 rounded text-white focus:outline-none focus:ring-2 focus:ring-[#d99a36]"
+                className="w-full h-11 sm:h-10 px-3 text-base sm:text-sm bg-white border border-deep-purple/20 rounded-xl text-deep-purple placeholder:text-deep-purple/40 focus:outline-none focus:border-vibrant-purple focus:ring-2 focus:ring-vibrant-purple/20"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+              <label htmlFor="product-field-7" className="text-xs font-semibold uppercase tracking-wider text-deep-purple/80">
                 Product Description *
               </label>
-              <textarea
+              <textarea id="product-field-7"
                 required
                 rows={3}
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                 placeholder="High-efficiency commercial VRF air conditioning solution with HyperLink technology..."
-                className="w-full p-3 text-sm bg-slate-900 border border-slate-700 rounded text-white focus:outline-none focus:ring-2 focus:ring-[#d99a36]"
+                className="w-full p-3 text-base sm:text-sm bg-white border border-deep-purple/20 rounded-xl text-deep-purple placeholder:text-deep-purple/40 focus:outline-none focus:border-vibrant-purple focus:ring-2 focus:ring-vibrant-purple/20"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+              <label htmlFor="product-field-8" className="text-xs font-semibold uppercase tracking-wider text-deep-purple/80">
                 Key Features &amp; Technical Capabilities (Enter each feature on a new line or separated by commas)
               </label>
-              <textarea
+              <textarea id="product-field-8"
                 rows={4}
                 value={formData.keyFeatures}
                 onChange={(e) => setFormData({ ...formData, keyFeatures: e.target.value })}
                 placeholder={`ShieldBox enclosed electrical architecture\nContinuous heating during defrost cycle\nUp to 1000m total refrigerant piping length\nSmart BMS cloud control & BacNet integration`}
-                className="w-full p-3 text-sm bg-slate-900 border border-slate-700 rounded text-white focus:outline-none focus:ring-2 focus:ring-[#d99a36] font-mono text-xs"
+                className="w-full p-3 text-base sm:text-sm bg-white border border-deep-purple/20 rounded-xl text-deep-purple placeholder:text-deep-purple/40 focus:outline-none focus:border-vibrant-purple focus:ring-2 focus:ring-vibrant-purple/20 font-mono text-xs"
               />
             </div>
 
-            <div className="flex items-center gap-2.5 p-3 bg-slate-900/60 border border-slate-700 rounded">
+            <div className="flex min-h-11 items-center gap-2.5 rounded-xl border border-deep-purple/15 bg-warm-cream/60 p-3">
               <input
                 id="productPublished"
                 type="checkbox"
                 checked={formData.published}
                 onChange={(e) => setFormData({ ...formData, published: e.target.checked })}
-                className="w-4 h-4 accent-[#d99a36] rounded cursor-pointer"
+                className="w-4 h-4 accent-vibrant-purple rounded cursor-pointer"
               />
-              <label htmlFor="productPublished" className="text-xs text-slate-200 font-semibold cursor-pointer">
+              <label htmlFor="productPublished" className="text-xs text-deep-purple/80 font-semibold cursor-pointer">
                 Published (Visible in Catalog &amp; Landing Page)
               </label>
             </div>
@@ -699,11 +721,11 @@ export default function AdminProductsPage() {
             {/* Multi-Image Upload & Gallery Manager */}
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+                <label className="text-xs font-semibold uppercase tracking-wider text-deep-purple/80">
                   Product Photos ({formImages.length}/{MAX_IMAGES})
                 </label>
                 {formImages.length < MAX_IMAGES && (
-                  <label className="cursor-pointer inline-flex items-center gap-1.5 text-xs font-semibold text-[#d99a36] hover:text-[#f4d180] transition-colors">
+                  <label className="cursor-pointer inline-flex items-center gap-1.5 text-xs font-semibold text-vibrant-purple hover:text-deep-purple transition-colors">
                     <Upload className="h-3.5 w-3.5" />
                     <span>{uploadingImage ? "Uploading..." : "Upload Photos"}</span>
                     <input
@@ -719,10 +741,10 @@ export default function AdminProductsPage() {
               </div>
 
               {formImages.length === 0 && !uploadingImage && (
-                <label className="flex flex-col items-center justify-center gap-2 p-6 border-2 border-dashed border-slate-700 rounded-lg cursor-pointer hover:border-[#d99a36]/50 transition-colors">
-                  <Camera className="h-8 w-8 text-slate-600" />
-                  <span className="text-xs text-slate-400">Click or tap to upload product photos</span>
-                  <span className="text-[10px] text-slate-500">JPG, PNG, WebP — Max 10MB per photo</span>
+                <label className="flex flex-col items-center justify-center gap-2 p-6 border-2 border-dashed border-deep-purple/20 rounded-lg cursor-pointer hover:border-vibrant-purple transition-colors">
+                  <Camera className="h-8 w-8 text-deep-purple/60" />
+                  <span className="text-xs text-deep-purple/60">Click or tap to upload product photos</span>
+                  <span className="text-[10px] text-deep-purple/60">JPG, PNG, WebP — Max 10MB per photo</span>
                   <input
                     type="file"
                     multiple
@@ -735,9 +757,9 @@ export default function AdminProductsPage() {
               )}
 
               {uploadingImage && (
-                <div className="flex items-center gap-2 p-3 bg-slate-900/50 rounded-lg">
-                  <Upload className="h-4 w-4 text-[#d99a36] animate-pulse" />
-                  <span className="text-xs text-[#d99a36]">Uploading photos to cloud storage...</span>
+                <div className="flex items-center gap-2 p-3 bg-warm-cream/60 rounded-lg">
+                  <Upload className="h-4 w-4 text-vibrant-purple animate-pulse" />
+                  <span className="text-xs text-vibrant-purple">Uploading photos to cloud storage...</span>
                 </div>
               )}
 
@@ -746,14 +768,14 @@ export default function AdminProductsPage() {
                   {formImages.map((img, idx) => (
                     <div
                       key={img.id || `img-${idx}`}
-                      className={`relative rounded-xl overflow-hidden border-2 bg-slate-900 transition-all flex flex-col shadow-md ${
+                      className={`relative rounded-2xl overflow-hidden border-2 bg-warm-cream transition-all flex flex-col shadow-md ${
                         img.isPrimary
-                          ? "border-[#d99a36] shadow-[#d99a36]/10"
-                          : "border-slate-700/80 hover:border-slate-600"
+                          ? "border-vibrant-purple shadow-soft-lavender/30"
+                          : "border-deep-purple/20 hover:border-deep-purple/15"
                       }`}
                     >
                       {/* Photo Preview */}
-                      <div className="relative aspect-square w-full bg-slate-950 overflow-hidden group/photo">
+                      <div className="relative aspect-square w-full bg-warm-cream overflow-hidden group/photo">
                         <Image
                           src={img.url}
                           alt={`Product Photo ${idx + 1}`}
@@ -764,12 +786,12 @@ export default function AdminProductsPage() {
                         />
 
                         {img.isPrimary ? (
-                          <div className="absolute top-1.5 left-1.5 z-10 bg-[#d99a36] text-[#131726] px-2 py-0.5 rounded text-[9px] font-mono font-bold shadow-md flex items-center gap-1">
+                          <div className="absolute top-1.5 left-1.5 z-10 bg-deep-purple text-warm-cream px-2 py-0.5 rounded text-[10px] font-mono font-bold shadow-md flex items-center gap-1">
                             <Star className="h-2.5 w-2.5 fill-current" />
                             <span>MAIN PHOTO</span>
                           </div>
                         ) : (
-                          <span className="absolute top-1.5 left-1.5 z-10 bg-black/70 text-slate-300 px-1.5 py-0.5 rounded text-[9px] font-mono">
+                          <span className="absolute top-1.5 left-1.5 z-10 bg-deep-purple/80 text-warm-cream px-1.5 py-0.5 rounded text-[10px] font-mono">
                             #{idx + 1}
                           </span>
                         )}
@@ -781,29 +803,29 @@ export default function AdminProductsPage() {
                             e.stopPropagation();
                             handleRemoveImage(img.id);
                           }}
-                          className="absolute top-1.5 right-1.5 z-10 h-7 w-7 sm:h-8 sm:w-8 rounded-full bg-red-600/90 hover:bg-red-600 text-white flex items-center justify-center shadow-lg active:scale-90 transition-all cursor-pointer"
+                          className="absolute top-1.5 right-1.5 z-10 h-9 w-9 rounded-full bg-red-600/90 hover:bg-red-600 text-white flex items-center justify-center shadow-lg active:scale-90 transition-all cursor-pointer"
                           title="Delete photo"
                           aria-label="Delete photo"
                         >
-                          <Trash2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                          <Trash2 className="h-4 w-4" />
                         </button>
                       </div>
 
                       {/* Action Toolbar */}
-                      <div className="p-1.5 bg-slate-900 border-t border-slate-800 flex items-center justify-between gap-1">
+                      <div className="p-1.5 bg-warm-cream border-t border-deep-purple/10 flex items-center justify-between gap-1">
                         <div>
                           {!img.isPrimary ? (
                             <button
                               type="button"
                               onClick={() => handleSetPrimary(img.id)}
-                              className="h-7 sm:h-8 px-2 rounded bg-slate-800 hover:bg-[#d99a36] hover:text-[#131726] text-slate-300 text-[10px] font-semibold transition-colors flex items-center gap-1 cursor-pointer"
+                              className="h-9 px-2.5 rounded bg-warm-cream hover:bg-soft-lavender hover:text-deep-purple text-deep-purple/80 text-[10px] font-semibold transition-colors flex items-center gap-1 cursor-pointer"
                               title="Set as Main Photo"
                             >
                               <Star className="h-3 w-3" />
                               <span className="hidden min-[420px]:inline">Set Main</span>
                             </button>
                           ) : (
-                            <span className="text-[10px] text-[#d99a36] font-semibold px-1">
+                            <span className="text-[10px] text-vibrant-purple font-semibold px-1">
                               Primary
                             </span>
                           )}
@@ -814,7 +836,7 @@ export default function AdminProductsPage() {
                             type="button"
                             onClick={() => handleMoveImage(img.id, "left")}
                             disabled={idx === 0}
-                            className="h-7 w-7 sm:h-8 sm:w-8 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center cursor-pointer transition-colors"
+                            className="h-9 w-9 rounded bg-warm-cream hover:bg-soft-lavender/20 text-deep-purple/80 disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center cursor-pointer transition-colors"
                             title="Move Earlier"
                             aria-label="Move photo earlier"
                           >
@@ -824,7 +846,7 @@ export default function AdminProductsPage() {
                             type="button"
                             onClick={() => handleMoveImage(img.id, "right")}
                             disabled={idx === formImages.length - 1}
-                            className="h-7 w-7 sm:h-8 sm:w-8 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center cursor-pointer transition-colors"
+                            className="h-9 w-9 rounded bg-warm-cream hover:bg-soft-lavender/20 text-deep-purple/80 disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center cursor-pointer transition-colors"
                             title="Move Later"
                             aria-label="Move photo later"
                           >
@@ -838,24 +860,24 @@ export default function AdminProductsPage() {
               )}
             </div>
 
-            <DialogFooter className="pt-4 border-t border-slate-700/60 flex items-center justify-end gap-2">
-              <Button
-                type="button"
-                variant="ghost"
+            <DialogFooter className="flex flex-row items-center justify-end gap-2 border-t border-deep-purple/12 pt-4 sm:space-x-0">
+              <IconButton
+                icon={X}
+                label="Cancel"
+                showLabel
                 onClick={() => {
                   setDialogMode(null);
                   resetFormData();
                 }}
-              >
-                Cancel
-              </Button>
-              <Button type="submit" variant="amber" disabled={isSubmitting}>
-                {isSubmitting
-                  ? "Saving..."
-                  : dialogMode === "create"
-                  ? "Create Product"
-                  : "Save Changes"}
-              </Button>
+              />
+              <IconButton
+                type="submit"
+                icon={Save}
+                label={isSubmitting ? "Saving..." : dialogMode === "create" ? "Create product" : "Save changes"}
+                showLabel
+                tone="primary"
+                loading={isSubmitting}
+              />
             </DialogFooter>
           </form>
         </DialogContent>

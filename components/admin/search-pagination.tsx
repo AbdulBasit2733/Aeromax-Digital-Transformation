@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React from "react";
 import { Search, ChevronLeft, ChevronRight } from "lucide-react";
@@ -76,23 +76,23 @@ export function SearchPagination({
   };
 
   return (
-    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
       {/* Search Input */}
-      <div className="relative w-full sm:w-80">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+      <div className="relative w-full sm:max-w-sm">
+        <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-deep-purple/50" aria-hidden="true" />
         <input
-          type="text"
+          type="search"
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
           placeholder={searchPlaceholder}
-          className="w-full pl-10 pr-4 py-2 bg-[#1e2438] border border-slate-700 rounded-lg text-white placeholder:text-slate-500 focus:outline-none focus:border-[#d99a36] transition-colors text-sm"
+          aria-label={searchPlaceholder}
+          className="h-11 w-full rounded-xl border border-deep-purple/20 bg-white pl-10 pr-4 text-sm text-deep-purple shadow-sm transition-colors placeholder:text-deep-purple/40 focus:border-vibrant-purple focus:outline-none focus:ring-2 focus:ring-vibrant-purple/20"
         />
       </div>
 
       {/* Results Info & Pagination */}
-      <div className="flex flex-wrap items-center justify-between sm:justify-end gap-3 w-full sm:w-auto">
-        {/* Results Count */}
-        <span className="text-xs text-slate-400 whitespace-nowrap">
+      <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-end">
+        <span className="text-xs text-deep-purple/60" aria-live="polite">
           {totalItems > 0 ? (
             <>
               Showing {startIndex}-{endIndex} of {totalItems}
@@ -102,50 +102,59 @@ export function SearchPagination({
           )}
         </span>
 
-        {/* Pagination Controls */}
         {totalPages > 1 && (
-          <div className="flex flex-wrap items-center gap-1">
+          <nav aria-label="Pagination" className="flex items-center gap-1.5">
             <Button
               variant="outline"
-              size="sm"
+              size="icon"
               onClick={handlePrevious}
               disabled={currentPage === 1}
-              className="h-8 w-8 p-0 border-slate-700"
+              aria-label="Previous page"
+              title="Previous page"
+              className="h-11 w-11 rounded-xl p-0 sm:h-9 sm:w-9"
             >
-              <ChevronLeft className="h-4 w-4" />
+              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </Button>
 
-            {getPageNumbers().map((page, index) => (
-              <React.Fragment key={index}>
-                {page === "..." ? (
-                  <span className="px-2 text-slate-500 text-sm">...</span>
-                ) : (
-                  <Button
-                    variant={currentPage === page ? "amber" : "outline"}
-                    size="sm"
-                    onClick={() => onPageChange(page as number)}
-                    className={`h-8 w-8 p-0 text-xs ${
-                      currentPage === page
-                        ? ""
-                        : "border-slate-700 text-slate-300"
-                    }`}
-                  >
-                    {page}
-                  </Button>
-                )}
-              </React.Fragment>
-            ))}
+            {/* Compact indicator on phones */}
+            <span className="px-2 text-xs font-semibold text-deep-purple/70 sm:hidden">
+              Page {currentPage} of {totalPages}
+            </span>
+
+            {/* Numbered pages from sm up */}
+            <div className="hidden items-center gap-1 sm:flex">
+              {getPageNumbers().map((page, index) => (
+                <React.Fragment key={index}>
+                  {page === "..." ? (
+                    <span className="px-1.5 text-sm text-deep-purple/60">...</span>
+                  ) : (
+                    <Button
+                      variant={currentPage === page ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => onPageChange(page as number)}
+                      aria-label={`Page ${page}`}
+                      aria-current={currentPage === page ? "page" : undefined}
+                      className="h-9 w-9 rounded-lg p-0 text-xs"
+                    >
+                      {page}
+                    </Button>
+                  )}
+                </React.Fragment>
+              ))}
+            </div>
 
             <Button
               variant="outline"
-              size="sm"
+              size="icon"
               onClick={handleNext}
               disabled={currentPage === totalPages}
-              className="h-8 w-8 p-0 border-slate-700"
+              aria-label="Next page"
+              title="Next page"
+              className="h-11 w-11 rounded-xl p-0 sm:h-9 sm:w-9"
             >
-              <ChevronRight className="h-4 w-4" />
+              <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </Button>
-          </div>
+          </nav>
         )}
       </div>
     </div>
