@@ -41,7 +41,7 @@ export function MobileBottomNav({
       const sections = [
         "contact",
         "approach",
-        "projects",
+        "products",
         "services",
         "about",
         "home",
@@ -176,7 +176,7 @@ export function MobileBottomNav({
               key={item.id}
               href={item.href}
               onClick={item.onClick}
-              className={`flex flex-col items-center justify-center py-1.5 sm:py-2 px-1 sm:px-2 rounded-lg transition-all duration-150 active:scale-95 relative group ${
+              className={`flex flex-col items-center justify-center py-1.5 sm:py-2 px-1 sm:px-2 rounded-lg transition-colors duration-150 motion-safe:active:scale-95 relative group ${
                 item.isActive
                   ? "!text-deep-purple text-deep-purple font-bold"
                   : "!text-deep-purple/70 text-deep-purple/70 hover:!text-deep-purple hover:text-deep-purple"
@@ -186,7 +186,7 @@ export function MobileBottomNav({
                 <span className="absolute top-0 w-8 sm:w-10 h-[2px] bg-vibrant-purple rounded-full shadow-[0_0_8px_var(--color-vibrant-purple)]" />
               )}
               <div
-                className={`p-1.5 rounded-xl transition-all duration-200 ${
+                className={`p-1.5 rounded-xl transition-colors duration-200 ${
                   item.isActive
                     ? "bg-soft-lavender text-deep-purple"
                     : "text-deep-purple/70 group-hover:text-deep-purple group-hover:bg-soft-lavender/30"
@@ -201,7 +201,7 @@ export function MobileBottomNav({
                 />
               </div>
               <span
-                className={`text-[10px] sm:text-[11px] font-mono tracking-wider transition-colors duration-200 ${
+                className={`text-[10px] sm:text-[11px] font-sans transition-colors duration-200 ${
                   item.isActive
                     ? "font-bold !text-deep-purple text-deep-purple"
                     : "font-medium !text-deep-purple/70 text-deep-purple/70 group-hover:!text-deep-purple group-hover:text-deep-purple"

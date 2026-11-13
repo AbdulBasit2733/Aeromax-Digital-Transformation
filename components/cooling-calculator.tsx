@@ -239,23 +239,15 @@ export function CoolingCalculator({ onApplyEstimate }: CoolingCalculatorProps) {
         }}
         aria-hidden="true"
       />
-      <div
-        className="absolute top-1/4 left-0 w-[520px] h-[380px] bg-soft-lavender/30 blur-[140px] pointer-events-none rounded-full"
-        aria-hidden="true"
-      />
 
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+      <div className="relative max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 space-y-8">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-deep-purple/10">
           <div>
-            <div className="theme-badge mb-4">
-              <Calculator className="w-3.5 h-3.5" />
-              <span>Interactive Cooling Power Calculator</span>
-            </div>
-            <h2 className="text-3xl sm:text-5xl font-sans font-extrabold leading-tight text-deep-purple">
-              Configure Your{" "}
+            <h2 className="text-2xl sm:text-4xl lg:text-5xl font-sans font-extrabold leading-tight text-deep-purple">
+              Configure your{" "}
               <span className="text-vibrant-purple">
-                3D HVAC System
+                3D HVAC system
               </span>
             </h2>
             <p className="mt-3 text-deep-purple/75 max-w-2xl text-sm sm:text-base leading-relaxed font-sans">
@@ -266,10 +258,10 @@ export function CoolingCalculator({ onApplyEstimate }: CoolingCalculatorProps) {
           <button
             type="button"
             onClick={handleReset}
-            className="self-start md:self-auto theme-btn-outline py-2 px-4 text-xs uppercase tracking-wider cursor-pointer"
+            className="self-start md:self-auto theme-btn-outline py-2 px-4 text-xs cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            <span>Reset Inputs</span>
+            <span>Reset inputs</span>
           </button>
         </div>
 
@@ -295,7 +287,7 @@ export function CoolingCalculator({ onApplyEstimate }: CoolingCalculatorProps) {
                       role="radio"
                       aria-checked={selected}
                       onClick={() => setSystemType(s.id)}
-                      className={`text-left p-3.5 rounded-2xl transition-all duration-150 cursor-pointer shadow-card ${
+                      className={`text-left p-3.5 rounded-2xl transition-colors duration-150 cursor-pointer shadow-card ${
                         selected
                           ? "bg-soft-lavender/40 border-2 border-vibrant-purple"
                           : "bg-white border border-deep-purple/15 hover:border-vibrant-purple"
@@ -330,7 +322,7 @@ export function CoolingCalculator({ onApplyEstimate }: CoolingCalculatorProps) {
                       key={facility.id}
                       type="button"
                       onClick={() => setFacilityId(facility.id)}
-                      className={`text-left p-3.5 rounded-2xl transition-all duration-150 flex flex-col justify-between min-h-[92px] cursor-pointer shadow-card ${
+                      className={`text-left p-3.5 rounded-2xl transition-colors duration-150 flex flex-col justify-between min-h-[92px] cursor-pointer shadow-card ${
                         selected
                           ? "bg-soft-lavender/40 border-2 border-vibrant-purple"
                           : "bg-white border border-deep-purple/15 hover:border-vibrant-purple"
@@ -374,8 +366,8 @@ export function CoolingCalculator({ onApplyEstimate }: CoolingCalculatorProps) {
               </div>
 
               <div className={`${panel} space-y-4`}>
-                <div className="flex items-center justify-between gap-4">
-                  <div className="relative">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4">
+                  <div className="relative w-full sm:w-44">
                     <input
                       id={areaInputId}
                       type="number"
@@ -384,13 +376,13 @@ export function CoolingCalculator({ onApplyEstimate }: CoolingCalculatorProps) {
                       step={unit === "sqft" ? 100 : 10}
                       value={area}
                       onChange={(e) => setArea(Number(e.target.value) || 0)}
-                      className="w-44 bg-warm-cream border border-deep-purple/20 rounded-xl px-3 py-1.5 font-mono text-lg font-bold text-deep-purple focus:outline-none focus:border-vibrant-purple focus:ring-1 focus:ring-vibrant-purple"
+                      className="w-full bg-warm-cream border border-deep-purple/20 rounded-xl px-3 py-1.5 pr-12 font-mono text-lg font-bold text-deep-purple focus:outline-none focus:border-vibrant-purple focus:ring-1 focus:ring-vibrant-purple"
                     />
                     <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-mono font-bold text-deep-purple/50">
                       {unit === "sqft" ? "sq ft" : "m²"}
                     </span>
                   </div>
-                  <span className="text-xs font-mono text-deep-purple/70 font-semibold text-right">
+                  <span className="text-xs font-mono text-deep-purple/70 font-semibold sm:text-right">
                     {unit === "sqft"
                       ? `≈ ${Math.round(area / 10.7639).toLocaleString()} m² (${layout.building.widthFt} ft × ${layout.building.depthFt} ft)`
                       : `≈ ${Math.round(area * 10.7639).toLocaleString()} sq ft (${layout.building.widthFt} ft × ${layout.building.depthFt} ft)`}
@@ -564,36 +556,36 @@ export function CoolingCalculator({ onApplyEstimate }: CoolingCalculatorProps) {
         </div>
 
         {/* BOTTOM WIDE FULL-WIDTH BOX: Estimated Total Cooling Capacity & Equipment Results */}
-        <div className="w-full p-6 sm:p-8 lg:p-10 bg-deep-purple text-warm-cream rounded-[2.5rem] shadow-card space-y-6">
+        <div className="w-full p-4 sm:p-8 lg:p-10 bg-deep-purple text-warm-cream rounded-3xl sm:rounded-[2.5rem] shadow-card space-y-6">
           {/* Header & Main Tonnage Figure */}
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-b border-white/15 pb-6">
             <div>
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-soft-lavender text-deep-purple text-xs font-bold uppercase tracking-wider mb-2.5">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-soft-lavender text-deep-purple text-xs font-bold mb-2.5">
                 <Calculator className="w-3.5 h-3.5" />
-                Estimated Total Cooling Capacity
+                <span>Estimated Total Cooling Capacity</span>
               </div>
-              <div className="flex flex-wrap items-baseline gap-3">
-                <span className="text-5xl sm:text-6xl font-sans font-extrabold text-warm-cream tracking-tight">
+              <div className="flex flex-wrap items-baseline gap-2.5 sm:gap-3">
+                <span className="text-4xl sm:text-6xl font-sans font-extrabold text-warm-cream tracking-tight">
                   {totalTons}
                 </span>
-                <span className="text-2xl sm:text-3xl font-bold text-soft-lavender">
+                <span className="text-xl sm:text-3xl font-bold text-soft-lavender">
                   Tons (TR)
                 </span>
-                <span className="text-sm font-mono text-warm-cream/70 ml-2">
+                <span className="text-xs sm:text-sm font-mono text-warm-cream/70 sm:ml-2">
                   ≈ {Math.round(totalTons * 12000).toLocaleString()} BTU/hr
                 </span>
               </div>
               <div className="text-xs sm:text-sm text-warm-cream/75 mt-2 font-sans max-w-2xl">
-                💡 <strong>What is an AC Ton?</strong> 1 Ton (TR) cools roughly 300 to 500 sq ft depending on your building insulation and heat sources.
+                <strong>What is an AC Ton?</strong> 1 Ton (TR) cools roughly 300 to 500 sq ft depending on your building insulation and heat sources.
               </div>
             </div>
 
-            <div className="lg:text-right shrink-0 p-4 rounded-2xl bg-white/5 border border-white/10">
-              <div className="text-[11px] font-mono uppercase text-warm-cream/60">
-                Recommended Configuration
+            <div className="lg:text-right shrink-0 p-3.5 sm:p-4 rounded-2xl bg-white/5 border border-white/10">
+              <div className="text-xs font-sans font-medium text-warm-cream/65">
+                Recommended setup
               </div>
-              <div className="text-base sm:text-lg font-mono font-bold text-soft-lavender mt-1">
-                {layout.indoorUnits.length} Indoor Units across {layout.zoneCount} Rooms
+              <div className="text-sm sm:text-lg font-mono font-bold text-soft-lavender mt-1">
+                {layout.indoorUnits.length} Indoor Units across {layout.zoneCount} {layout.zoneCount === 1 ? "Room" : "Rooms"}
               </div>
               <div className="text-xs font-mono text-warm-cream/70 mt-0.5">
                 {systemType === "chiller" ? "Central Chiller Plant + Cooling Tower" : `${layout.outdoorUnits.length} Outdoor Condensing Units`}
@@ -601,17 +593,17 @@ export function CoolingCalculator({ onApplyEstimate }: CoolingCalculatorProps) {
             </div>
           </div>
 
-          {/* 4 Metric Cards (Responsive Grid: 2 on mobile, 4 on desktop) */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {/* 4 Metric Cards (Responsive Grid: 1 col on S <375px, 2 on M/L, 4 on desktop) */}
+          <div className="grid grid-cols-1 min-[375px]:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
             {metrics.map((m) => {
               const Icon = m.icon;
               return (
-                <div key={m.label} className="p-4 bg-white/10 border border-white/15 rounded-2xl">
-                  <div className="flex items-center gap-2 text-xs text-warm-cream/75 mb-1.5 font-semibold">
+                <div key={m.label} className="p-3.5 sm:p-4 bg-white/10 border border-white/15 rounded-2xl min-w-0">
+                  <div className="flex items-center gap-2 text-xs text-warm-cream/80 mb-1.5 font-semibold">
                     <Icon className="w-4 h-4 text-soft-lavender shrink-0" />
                     <span className="truncate">{m.label}</span>
                   </div>
-                  <div className="text-xl sm:text-2xl font-bold font-mono text-warm-cream">
+                  <div className="text-lg sm:text-2xl font-bold font-mono text-warm-cream">
                     {m.value}{" "}
                     <span className="text-xs font-normal text-warm-cream/75">{m.unit}</span>
                   </div>
@@ -631,21 +623,21 @@ export function CoolingCalculator({ onApplyEstimate }: CoolingCalculatorProps) {
           </div>
 
           {/* Action Row: Primary Consultation CTA + Disclaimer */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
-            <div className="flex items-start gap-2 text-[11px] text-warm-cream/65 leading-relaxed max-w-xl">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 pt-2">
+            <div className="flex items-start gap-2 text-[11px] text-warm-cream/70 leading-relaxed max-w-xl">
               <Info className="w-4 h-4 text-soft-lavender shrink-0 mt-0.5" />
               <p>
-                <strong className="text-warm-cream">Quick Planning Estimate:</strong> This gives you a fast initial estimate. Our engineering team will verify exact building heat loads, equipment selection, and ductwork during a free site survey.
+                <strong className="text-warm-cream">Quick planning estimate:</strong> This gives you a fast initial estimate. Our engineering team verifies exact heat loads, equipment selection, and ductwork during a site survey.
               </p>
             </div>
 
             <button
               type="button"
               onClick={handleApplyToForm}
-              className="theme-btn-primary w-full sm:w-auto px-8 h-12 font-bold tracking-wider text-xs uppercase flex items-center justify-center gap-2 cursor-pointer bg-vibrant-purple text-warm-cream hover:bg-soft-lavender hover:text-deep-purple transition-all shadow-pill shrink-0"
+              className="theme-btn-primary w-full sm:w-auto px-6 sm:px-8 h-12 font-bold text-xs sm:text-sm whitespace-nowrap flex items-center justify-center gap-2 cursor-pointer bg-vibrant-purple text-warm-cream hover:bg-soft-lavender hover:text-deep-purple transition-colors shadow-pill shrink-0"
             >
-              <span>Get Free Detailed Quote &amp; Layout Plan</span>
-              <ArrowRight className="w-4 h-4" />
+              <span>Get quote &amp; layout plan</span>
+              <ArrowRight className="w-4 h-4 shrink-0" />
             </button>
           </div>
         </div>

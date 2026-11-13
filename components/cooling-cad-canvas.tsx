@@ -11,9 +11,11 @@ import {
   Cpu,
   Info,
   Sparkles,
+  X,
 } from "lucide-react";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogTitle,
   DialogDescription,
@@ -157,14 +159,14 @@ export function CoolingCadCanvas({
         <div className="flex items-center gap-2.5">
           <div className="w-2 h-2 rounded-full bg-soft-lavender animate-pulse" />
           <div>
-            <div className="text-xs font-bold uppercase tracking-wider text-warm-cream flex items-center gap-2">
+            <div className="text-xs font-bold text-warm-cream flex items-center gap-2">
               <span>3D HVAC Layout Preview</span>
               <span className="px-2 py-0.5 rounded bg-soft-lavender/20 border border-soft-lavender/40 text-soft-lavender font-mono text-[10px]">
                 {sysMeta.badge}
               </span>
             </div>
             <div className="text-[11px] text-warm-cream/65">
-              {layout.building.widthFt} ft × {layout.building.depthFt} ft • {ceilingHeight} ft ceiling •{" "}
+              {layout.building.widthFt} ft × {layout.building.depthFt} ft / {ceilingHeight} ft ceiling /{" "}
               {layout.zoneCount} {layout.zoneCount === 1 ? "room" : "rooms"}{" "}
               {layout.isZoneCountEstimated ? "(auto-estimated)" : "(custom)"}
             </div>
@@ -172,7 +174,7 @@ export function CoolingCadCanvas({
         </div>
 
         <div className="text-right">
-          <div className="text-[10px] font-mono uppercase text-warm-cream/60">Est. Load</div>
+          <div className="text-[10px] font-sans text-warm-cream/65">Est. Load</div>
           <div className="text-sm font-mono font-bold text-soft-lavender">
             {totalTons} TR ({Math.round(totalTons * 12000).toLocaleString()} BTU/hr)
           </div>
@@ -203,9 +205,9 @@ export function CoolingCadCanvas({
         </Suspense>
 
         {/* Subtle Orbit & Hover Instruction Pill */}
-        <div className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-deep-purple/90 border border-white/10 text-[10px] font-mono text-warm-cream/80 pointer-events-none">
+        <div className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-deep-purple/90 border border-white/10 text-[10px] font-sans text-warm-cream/80 pointer-events-none">
           <Move3d className="w-3 h-3 text-soft-lavender" />
-          <span>Drag to orbit • Scroll to zoom • Hover units for specs</span>
+          <span>Drag to orbit, scroll to zoom, hover units</span>
         </div>
 
         {/* Colour Legend Pill */}
@@ -240,7 +242,7 @@ export function CoolingCadCanvas({
       <div className="p-3.5 bg-deep-purple border-t border-white/10 space-y-3">
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
           <div className="p-2.5 rounded-xl bg-white/5 border border-white/10">
-            <div className="flex items-center gap-1 text-[10px] font-mono uppercase text-warm-cream/60">
+            <div className="flex items-center gap-1 text-[11px] font-sans font-medium text-warm-cream/70">
               <Wind className="w-3 h-3 text-sky-400" />
               <span>Indoor Units</span>
             </div>
@@ -256,7 +258,7 @@ export function CoolingCadCanvas({
           </div>
 
           <div className="p-2.5 rounded-xl bg-white/5 border border-white/10">
-            <div className="flex items-center gap-1 text-[10px] font-mono uppercase text-warm-cream/60">
+            <div className="flex items-center gap-1 text-[11px] font-sans font-medium text-warm-cream/70">
               <Server className="w-3 h-3 text-soft-lavender" />
               <span>Outdoor Plant</span>
             </div>
@@ -270,7 +272,7 @@ export function CoolingCadCanvas({
           </div>
 
           <div className="p-2.5 rounded-xl bg-white/5 border border-white/10">
-            <div className="flex items-center gap-1 text-[10px] font-mono uppercase text-warm-cream/60">
+            <div className="flex items-center gap-1 text-[11px] font-sans font-medium text-warm-cream/70">
               <Layers className="w-3 h-3 text-emerald-400" />
               <span>Cooling Zones</span>
             </div>
@@ -286,7 +288,7 @@ export function CoolingCadCanvas({
           </div>
 
           <div className="p-2.5 rounded-xl bg-white/5 border border-white/10">
-            <div className="flex items-center gap-1 text-[10px] font-mono uppercase text-warm-cream/60">
+            <div className="flex items-center gap-1 text-[11px] font-sans font-medium text-warm-cream/70">
               <Cpu className="w-3 h-3 text-soft-lavender" />
               <span>Distribution</span>
             </div>
@@ -299,9 +301,9 @@ export function CoolingCadCanvas({
 
         {/* Zone-by-Zone Capacity Allocation Strip */}
         <div className="p-2.5 rounded-xl bg-white/5 border border-white/10">
-          <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-warm-cream/60 mb-1.5">
+          <div className="flex items-center justify-between text-[11px] font-sans font-medium text-warm-cream/70 mb-1.5">
             <span>Estimated Zone Capacity Allocation ({layout.zones.length} Zones)</span>
-            <span className="text-soft-lavender">Total = {layout.totalAllocatedTons} TR</span>
+            <span className="text-soft-lavender font-mono">Total = {layout.totalAllocatedTons} TR</span>
           </div>
           <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto pr-1">
             {layout.zones.map((z) => (
@@ -320,31 +322,34 @@ export function CoolingCadCanvas({
 
       {/* Full-Screen Interactive 3D Engineering Modal */}
       <Dialog open={isFullScreen} onOpenChange={setIsFullScreen}>
-        <DialogContent className="max-w-[96vw] sm:max-w-[94vw] w-[1440px] h-[90vh] p-0 bg-deep-purple border border-white/15 text-warm-cream overflow-hidden flex flex-col rounded-3xl shadow-2xl">
-          <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 bg-deep-purple/90 border-b border-white/10 pr-12">
-            <div>
-              <DialogTitle className="text-base sm:text-lg font-sans font-bold text-warm-cream flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-soft-lavender" />
-                <span>3D HVAC System &amp; Zone Engineering Visualization</span>
+        <DialogContent
+          hideCloseButton
+          className="max-w-[96vw] sm:max-w-[94vw] w-[calc(100%-1rem)] sm:w-[94vw] xl:w-[1440px] h-[92dvh] sm:h-[90dvh] p-0 bg-deep-purple border border-white/15 text-warm-cream overflow-hidden flex flex-col rounded-2xl sm:rounded-3xl"
+        >
+          <div className="flex items-start sm:items-center justify-between gap-2.5 sm:gap-3 px-3.5 sm:px-5 py-3 bg-deep-purple border-b border-white/10 shrink-0">
+            <div className="min-w-0 flex-1 space-y-1">
+              <DialogTitle className="text-sm sm:text-lg font-sans font-bold text-warm-cream flex items-center gap-2 leading-snug">
+                <Sparkles className="w-4 h-4 text-soft-lavender shrink-0" />
+                <span className="truncate">3D HVAC Layout Preview</span>
               </DialogTitle>
-              <DialogDescription className="text-xs text-warm-cream/60">
-                {sysMeta.badge} • {layout.building.widthFt} ft × {layout.building.depthFt} ft ({areaSqFt.toLocaleString()} sq ft) • {totalTons} TR across {layout.zoneCount} zones
+              <DialogDescription className="text-[11px] sm:text-xs text-warm-cream/70 truncate">
+                {layout.building.widthFt} ft × {layout.building.depthFt} ft ({areaSqFt.toLocaleString()} sq ft) • {totalTons} TR • {layout.zoneCount} {layout.zoneCount === 1 ? "zone" : "zones"}
               </DialogDescription>
             </div>
 
-            {/* Quick System & Zone Switcher inside Full-Screen Studio */}
-            <div className="flex flex-wrap items-center gap-2">
+            {/* Quick System Switcher & Prominent Close Button */}
+            <div className="flex items-center gap-2 shrink-0">
               {onSystemChange && (
-                <div className="inline-flex p-0.5 rounded-full bg-white/5 border border-white/10">
+                <div className="hidden sm:inline-flex p-0.5 rounded-full bg-white/5 border border-white/10">
                   {(["split", "chiller"] as CoolingSystemType[]).map((sys) => (
                     <button
                       key={sys}
                       type="button"
                       onClick={() => onSystemChange(sys)}
-                      className={`px-3 py-1 rounded-full text-xs font-bold uppercase cursor-pointer transition-colors ${
+                      className={`px-3 py-1 rounded-full text-xs font-bold cursor-pointer transition-colors ${
                         systemType === sys
                           ? "bg-soft-lavender text-deep-purple"
-                          : "text-warm-cream/70 hover:text-warm-cream"
+                          : "text-warm-cream/75 hover:text-warm-cream"
                       }`}
                     >
                       {sys === "split" ? "Split AC" : "Chiller"}
@@ -368,7 +373,7 @@ export function CoolingCadCanvas({
                       className={`px-3 py-1 rounded-full text-xs font-medium cursor-pointer transition-colors ${
                         facilityId === f.id
                           ? "bg-white/20 text-warm-cream font-bold"
-                          : "text-warm-cream/60 hover:text-warm-cream"
+                          : "text-warm-cream/65 hover:text-warm-cream"
                       }`}
                     >
                       {f.label}
@@ -376,8 +381,41 @@ export function CoolingCadCanvas({
                   ))}
                 </div>
               )}
+
+              <DialogClose asChild>
+                <button
+                  type="button"
+                  aria-label="Close 3D preview"
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[40px] min-w-[40px] px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 border border-white/25 text-warm-cream text-xs font-semibold cursor-pointer transition-colors"
+                >
+                  <X className="w-4 h-4 text-warm-cream shrink-0" />
+                  <span>Close</span>
+                </button>
+              </DialogClose>
             </div>
           </div>
+
+          {onSystemChange && (
+            <div className="flex sm:hidden items-center justify-between gap-2 px-3.5 py-2 bg-deep-purple/95 border-b border-white/10 shrink-0">
+              <span className="text-[11px] font-medium text-warm-cream/75">System:</span>
+              <div className="inline-flex p-0.5 rounded-full bg-white/5 border border-white/10">
+                {(["split", "chiller"] as CoolingSystemType[]).map((sys) => (
+                  <button
+                    key={sys}
+                    type="button"
+                    onClick={() => onSystemChange(sys)}
+                    className={`px-3 py-1 rounded-full text-[11px] font-bold cursor-pointer transition-colors ${
+                      systemType === sys
+                        ? "bg-soft-lavender text-deep-purple"
+                        : "text-warm-cream/75 hover:text-warm-cream"
+                    }`}
+                  >
+                    {sys === "split" ? "Split AC" : "Chiller"}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           <SceneControls
             controls={controls}
@@ -401,8 +439,8 @@ export function CoolingCadCanvas({
             </Suspense>
 
             {/* Side Overlay Summary Card in Full Screen */}
-            <div className="hidden md:block absolute top-4 left-4 w-72 rounded-2xl bg-deep-purple/90 backdrop-blur-md border border-white/15 p-4 space-y-2.5 pointer-events-none">
-              <div className="text-[10px] font-mono uppercase tracking-wider text-soft-lavender font-bold flex items-center gap-1.5">
+            <div className="hidden md:block absolute top-4 left-4 w-72 rounded-2xl bg-deep-purple/95 border border-white/15 p-4 space-y-2.5 pointer-events-none">
+              <div className="text-xs font-sans font-bold text-soft-lavender flex items-center gap-1.5">
                 <Gauge className="w-3.5 h-3.5" />
                 <span>Estimated Equipment Schedule</span>
               </div>

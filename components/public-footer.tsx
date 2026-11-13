@@ -1,10 +1,10 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight, Phone } from "lucide-react";
+import { BrandLogo } from "@/components/brand-logo";
 import { SITE_CONFIG } from "@/lib/site-config";
 
 const emptySubscribe = () => () => {};
@@ -35,24 +35,7 @@ export function PublicFooter() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 sm:gap-10 py-8 sm:py-12">
           {/* Brand & Overview */}
           <div className="space-y-4 sm:col-span-2 lg:col-span-2">
-            <Link href="/" className="brand group flex items-center gap-3">
-              <div className="relative flex items-center justify-center h-8 w-8 sm:h-9 sm:w-9 shrink-0 rounded-lg bg-deep-purple text-warm-cream p-1.5 border border-deep-purple/20 group-hover:border-vibrant-purple group-hover:bg-vibrant-purple transition-all shadow-sm">
-                <Image
-                  src="/logo_2.webp"
-                  alt="Aeromax Engineering Logo"
-                  width={24}
-                  height={24}
-                  className="h-full w-full object-contain brightness-0 invert group-hover:scale-105 transition-transform"
-                  priority
-                />
-              </div>
-              <span className="font-sans tracking-widest text-xs sm:text-sm font-bold uppercase text-deep-purple whitespace-nowrap">
-                AEROMAX
-                <span className="text-deep-purple/60 font-normal tracking-widest text-[10px] sm:text-xs ml-1.5 hidden min-[380px]:inline">
-                  ENGINEERING
-                </span>
-              </span>
-            </Link>
+            <BrandLogo />
             <p className="text-deep-purple/75 text-sm max-w-sm sm:max-w-md lg:max-w-sm leading-relaxed">
               Industrial MEP engineering, commercial VRF climate systems, and
               precision structural coordination built for durability across
