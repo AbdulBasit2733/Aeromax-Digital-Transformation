@@ -144,8 +144,11 @@ export const contactRateLimiter = createRateLimiter({
 });
 
 export function getClientIp(headers: Headers): string {
-  const cfIp = headers.get("cf-connecting-ip");
-  if (cfIp) return cfIp.trim();
+  // Only trust CF-Connecting-IP when explicitly behind Cloudflare; otherwise Nginx X-Real-IP is authoritative.
+  if (process.env.TRUST_CLOUDFLARE === "true") {
+    const cfIp = headers.get("cf-connecting-ip");
+    if (cfIp) return cfIp.trim();
+  }
 
   const realIp = headers.get("x-real-ip");
   if (realIp) return realIp.trim();

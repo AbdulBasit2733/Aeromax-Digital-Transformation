@@ -13,7 +13,7 @@ export async function proxy(req: NextRequest) {
     if (req.method === "POST" || pathname.includes("callback")) {
       const rateLimit = await authRateLimiter.check(`auth:${ip}`);
       if (!rateLimit.success) {
-        return new NextResponse(
+        const res = new NextResponse(
           JSON.stringify({
             error: "Too many sign-in attempts. Please try again later.",
             retryAfter: rateLimit.retryAfter,
@@ -29,6 +29,8 @@ export async function proxy(req: NextRequest) {
             },
           }
         );
+        applySecurityHeaders(res, pathname.startsWith("/admin"));
+        return res;
       }
     }
   }
@@ -48,7 +50,7 @@ export async function proxy(req: NextRequest) {
       return NextResponse.redirect(new URL("/admin", req.url));
     }
     const response = NextResponse.next();
-    applySecurityHeaders(response);
+    applySecurityHeaders(response, true);
     return response;
   }
 
@@ -69,15 +71,18 @@ export async function proxy(req: NextRequest) {
   }
 
   const response = NextResponse.next();
-  applySecurityHeaders(response);
+  applySecurityHeaders(response, pathname.startsWith("/admin"));
   return response;
 }
 
-function applySecurityHeaders(res: NextResponse) {
+function applySecurityHeaders(res: NextResponse, isAdmin = false) {
   res.headers.set("X-Frame-Options", "DENY");
   res.headers.set("X-Content-Type-Options", "nosniff");
   res.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
   res.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  if (isAdmin) {
+    res.headers.set("X-Robots-Tag", "noindex, nofollow");
+  }
 }
 
 export const config = {

@@ -6,6 +6,10 @@ import { store } from "@/lib/store";
 import { getClientIp } from "@/lib/rate-limit";
 
 const isProduction = process.env.NODE_ENV === "production";
+const authSecret = process.env.AUTH_SECRET;
+if (isProduction && !authSecret) {
+  throw new Error("AUTH_SECRET environment variable must be set in production.");
+}
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   providers: [
@@ -87,6 +91,6 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       return session;
     },
   },
-  secret: process.env.AUTH_SECRET || "44625c20477e5b50ecf8162c54998506376da2b61620511036727cc3e1403298",
+  secret: authSecret || "44625c20477e5b50ecf8162c54998506376da2b61620511036727cc3e1403298",
   trustHost: true,
 });
