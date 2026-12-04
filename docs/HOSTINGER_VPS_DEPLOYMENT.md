@@ -20,8 +20,8 @@ This guide covers deploying **Aeromax Engineering** (Next.js 16 + Prisma + Supab
 
 3. Verify DNS propagation from your local terminal or VPS:
    ```bash
-   dig +short yourdomain.com A
-   dig +short www.yourdomain.com A
+   dig +short aeromaxengineering.com A
+   dig +short www.aeromaxengineering.com A
    ```
    Wait until both return `<YOUR_VPS_IPv4>` before issuing SSL certificates in Step 5.
 
@@ -117,11 +117,11 @@ SUPABASE_STORAGE_BUCKET="aeromax-media"
 
 # NextAuth v5 (REQUIRED in production - auth.ts fails closed if omitted)
 AUTH_SECRET="<paste-openssl-rand-hex-32-output>"
-NEXTAUTH_URL="https://yourdomain.com"
-AUTH_URL="https://yourdomain.com"
+NEXTAUTH_URL="https://aeromaxengineering.com"
+AUTH_URL="https://aeromaxengineering.com"
 
 # Admin Credentials
-ADMIN_EMAIL="admin@yourdomain.com"
+ADMIN_EMAIL="admin@aeromaxengineering.com"
 ADMIN_PASSWORD_HASH="<paste-bcrypt-hash>"
 ```
 
@@ -166,15 +166,14 @@ pm2 startup
 ### 5.1 Install the Repository Nginx Config
 ```bash
 sudo cp /var/www/aeromax/deploy/nginx/aeromax.conf /etc/nginx/sites-available/aeromax
-sudo sed -i 's/yourdomain.com/YOUR_ACTUAL_DOMAIN/g' /etc/nginx/sites-available/aeromax
 sudo rm -f /etc/nginx/sites-enabled/default
 sudo ln -s /etc/nginx/sites-available/aeromax /etc/nginx/sites-enabled/aeromax
 ```
 
-> **Note for initial SSL issuance:** Before Certbot generates `/etc/letsencrypt/live/...` files, comment out the `ssl_certificate*` and `include /etc/letsencrypt/*` lines (or run Certbot with `--nginx` on a minimal port 80 block first), then restore the HTTPS block and run:
+> **Note for initial SSL issuance:** Before Certbot generates `/etc/letsencrypt/live/aeromaxengineering.com/` files, comment out the `ssl_certificate*` and `include /etc/letsencrypt/*` lines (or run Certbot with `--nginx` on a minimal port 80 block first), then restore the HTTPS block and run:
 
 ```bash
-sudo certbot --nginx -d YOUR_ACTUAL_DOMAIN -d www.YOUR_ACTUAL_DOMAIN
+sudo certbot --nginx -d aeromaxengineering.com -d www.aeromaxengineering.com
 sudo nginx -t
 sudo systemctl reload nginx
 ```
@@ -196,17 +195,17 @@ sudo systemctl status certbot.timer
    ```
 2. **Confirm security headers & hidden `X-Powered-By`**:
    ```bash
-   curl -I https://YOUR_ACTUAL_DOMAIN
+   curl -I https://aeromaxengineering.com
    # Expect: Strict-Transport-Security, X-Frame-Options: DENY, X-Content-Type-Options: nosniff
    # Expect NO X-Powered-By or Server version
    ```
 3. **Confirm `/admin` has `X-Robots-Tag: noindex, nofollow`**:
    ```bash
-   curl -I https://YOUR_ACTUAL_DOMAIN/admin/login
+   curl -I https://aeromaxengineering.com/admin/login
    ```
 4. **Confirm Nginx rate limiting on `/api/auth`** (6+ rapid POST requests should return `429`):
    ```bash
-   for i in {1..8}; do curl -s -o /dev/null -w "%{http_code}\n" -X POST https://YOUR_ACTUAL_DOMAIN/api/auth/callback/credentials; done
+   for i in {1..8}; do curl -s -o /dev/null -w "%{http_code}\n" -X POST https://aeromaxengineering.com/api/auth/callback/credentials; done
    ```
 
 ### 6.2 Standard Redeploy Workflow
