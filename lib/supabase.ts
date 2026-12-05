@@ -30,6 +30,48 @@ export interface UploadResult {
 }
 
 /**
+ * Validates file magic bytes against the claimed MIME type to prevent spoofed uploads.
+ */
+export function hasValidMagicBytes(
+  buffer: Buffer | Uint8Array,
+  contentType: string
+): boolean {
+  if (buffer.length < 4) return false;
+  switch (contentType) {
+    case "image/jpeg":
+      return buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
+    case "image/png":
+      return (
+        buffer[0] === 0x89 &&
+        buffer[1] === 0x50 &&
+        buffer[2] === 0x4e &&
+        buffer[3] === 0x47
+      );
+    case "image/webp":
+      return (
+        buffer.length >= 12 &&
+        buffer[0] === 0x52 &&
+        buffer[1] === 0x49 &&
+        buffer[2] === 0x46 &&
+        buffer[3] === 0x46 &&
+        buffer[8] === 0x57 &&
+        buffer[9] === 0x45 &&
+        buffer[10] === 0x42 &&
+        buffer[11] === 0x50
+      );
+    case "application/pdf":
+      return (
+        buffer[0] === 0x25 &&
+        buffer[1] === 0x50 &&
+        buffer[2] === 0x44 &&
+        buffer[3] === 0x46
+      );
+    default:
+      return false;
+  }
+}
+
+/**
  * Uploads an image or document to Supabase Storage
  */
 export async function uploadToSupabaseStorage(
@@ -38,6 +80,13 @@ export async function uploadToSupabaseStorage(
   contentType: string
 ): Promise<UploadResult> {
   try {
+    if (!hasValidMagicBytes(fileBuffer, contentType)) {
+      return {
+        success: false,
+        error: "File content does not match its declared MIME type.",
+      };
+    }
+
     if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
       // In offline / fallback mode without credentials
       return {

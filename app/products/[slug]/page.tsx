@@ -1,4 +1,5 @@
 import React from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PublicHeader } from "@/components/public-header";
@@ -6,6 +7,11 @@ import { PublicFooter } from "@/components/public-footer";
 import { ProductDetailGallery } from "@/components/product-detail-gallery";
 import { getProductsAction, getProductBySlugAction } from "@/actions/products";
 import { SITE_CONFIG } from "@/lib/site-config";
+import {
+  SEO_KEYWORDS,
+  buildProductJsonLd,
+  serializeJsonLd,
+} from "@/lib/seo";
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -32,6 +38,67 @@ export async function generateStaticParams() {
     console.error("Error in generateStaticParams for products:", err);
   }
   return [];
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const res = await getProductBySlugAction(slug);
+
+  if (!res.success || !res.data) {
+    return {
+      title: "Commercial HVAC & MEP System",
+    };
+  }
+
+  const product = res.data;
+  const primaryImg =
+    product.images?.find((img) => img.isPrimary)?.url ||
+    product.images?.[0]?.url ||
+    product.image ||
+    "/aeromax-hero.png";
+  const title = `${product.title} (${product.capacity}) — HVAC & MEP Supply in Chhatrapati Sambhajinagar (Aurangabad)`;
+  const description = `${product.description} Turnkey ${product.brand} ${product.category} installation, piping, and commissioning by Aeromax MEP Consultants across Chhatrapati Sambhajinagar (Aurangabad), Shendra DMIC, Waluj MIDC & Chikalthana MIDC.`;
+
+  return {
+    title,
+    description,
+    keywords: [
+      product.title,
+      `${product.brand} ${product.category}`,
+      `${product.brand} VRF HVAC contractor Aurangabad`,
+      `${product.brand} HVAC dealer Chhatrapati Sambhajinagar`,
+      ...(product.modelNumber ? [product.modelNumber] : []),
+      ...SEO_KEYWORDS,
+    ],
+    alternates: {
+      canonical: `/products/${product.slug}`,
+    },
+    openGraph: {
+      title,
+      description,
+      url: `${SITE_CONFIG.url}/products/${product.slug}`,
+      type: "website",
+      locale: "en_IN",
+      images: [
+        {
+          url: primaryImg,
+          width: 1200,
+          height: 630,
+          alt: `${product.title} — ${product.brand} ${product.category}`,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [primaryImg],
+    },
+  };
 }
 
 /**
@@ -63,9 +130,16 @@ export default async function ProductDetailPage({
 
   const product = res.data;
   const featuresList = parseKeyFeatures(product.keyFeatures);
+  const productJsonLd = buildProductJsonLd(product);
 
   return (
     <div className="flex flex-col min-h-screen bg-warm-cream text-deep-purple relative">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(productJsonLd),
+        }}
+      />
       {/* Blueprint CAD Background Grid */}
       <div
         className="absolute inset-0 opacity-[0.045] pointer-events-none"
@@ -80,7 +154,7 @@ export default async function ProductDetailPage({
       <PublicHeader />
 
       <main className="flex-1 pt-24 sm:pt-32 pb-20 sm:pb-24 relative z-10">
-        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
+        <div className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-10">
           
           {/* ARCHITECTURAL BREADCRUMB & METADATA BAR */}
           <nav
@@ -274,7 +348,7 @@ export default async function ProductDetailPage({
                   <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
                     <span className="text-deep-purple/70 font-sans font-medium">Turnkey deployment regions</span>
                     <span className="text-deep-purple/85 sm:text-right font-sans font-medium">
-                      Chikaltha MIDC, Shendra DMIC, Waluj, Auric Smart City
+                      Chhatrapati Sambhajinagar (Aurangabad) — Chikalthana MIDC, Shendra DMIC, Waluj MIDC &amp; Auric Smart City
                     </span>
                   </div>
                 </div>

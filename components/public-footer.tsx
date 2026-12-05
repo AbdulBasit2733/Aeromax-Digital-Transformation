@@ -31,20 +31,21 @@ export function PublicFooter() {
         }}
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-16 pb-28 sm:pb-32 lg:pb-16 relative z-10">
+      <div className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-10 pt-12 sm:pt-16 pb-28 sm:pb-32 lg:pb-16 relative z-10">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 sm:gap-10 py-8 sm:py-12">
           {/* Brand & Overview */}
           <div className="space-y-4 sm:col-span-2 lg:col-span-2">
             <BrandLogo />
             <p className="text-deep-purple/75 text-sm max-w-sm sm:max-w-md lg:max-w-sm leading-relaxed">
-              Industrial MEP engineering, commercial VRF climate systems, and
-              precision structural coordination built for durability across
+              Certified MEP consultants, commercial VRF/VRV climate systems,
+              cleanroom AHUs, and turnkey mechanical, electrical &amp; plumbing
+              engineering across Chhatrapati Sambhajinagar (Aurangabad) and
               Maharashtra&apos;s manufacturing corridors.
             </p>
             <div className="pt-2 text-[11px] text-deep-purple/60 font-mono tracking-wider space-y-1">
-              <div className="font-bold">REGIONAL OPERATIONS:</div>
+              <div className="font-bold">REGIONAL MEP OPERATIONS:</div>
               <div className="text-deep-purple/80 leading-relaxed">
-                Shendra DMIC • Chikaltha MIDC • Waluj • Auric City
+                Chhatrapati Sambhajinagar (Aurangabad) • Shendra DMIC • Chikalthana MIDC • Waluj MIDC • Auric City
               </div>
             </div>
           </div>

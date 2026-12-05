@@ -1,6 +1,8 @@
 {
-  "name": "Aeromax Engineering Solutions",
-  "short_name": "Aeromax",
+  "name": "Aeromax Engineering Solutions — MEP & HVAC Consultants",
+  "short_name": "Aeromax MEP",
+  "description": "Certified MEP consultants and turnkey commercial HVAC, VRF/VRV, cleanroom AHU, electrical, and plumbing contractors in Chhatrapati Sambhajinagar (Aurangabad) & Maharashtra.",
+  "start_url": "/",
   "icons": [
     {
       "src": "/android-chrome-192x192.png",
@@ -13,7 +15,7 @@
       "type": "image/png"
     }
   ],
-  "theme_color": "#131726",
-  "background_color": "#131726",
+  "theme_color": "#210D35",
+  "background_color": "#FFF7F3",
   "display": "standalone"
 }

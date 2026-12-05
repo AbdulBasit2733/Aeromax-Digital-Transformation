@@ -240,7 +240,7 @@ export function CoolingCalculator({ onApplyEstimate }: CoolingCalculatorProps) {
         aria-hidden="true"
       />
 
-      <div className="relative max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 space-y-8">
+      <div className="relative max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-10 space-y-8">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-deep-purple/10">
           <div>

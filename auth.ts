@@ -46,7 +46,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         let passwordValid = false;
         try {
           passwordValid = await bcrypt.compare(password, hashToTest);
-          if (!passwordValid && fallbackPassword) {
+          if (!passwordValid && !isProduction && fallbackPassword) {
             passwordValid = password === fallbackPassword;
           }
         } catch {

@@ -26,7 +26,7 @@ export function SectionDivider({
       className={`relative w-full overflow-hidden py-10 sm:py-14 select-none pointer-events-none ${className}`}
       aria-hidden="true"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-10">
         <div className="relative flex items-center justify-center">
           {/* Left Wing Animated Gradient Line */}
           <div className="relative flex-1 flex items-center justify-end overflow-hidden">

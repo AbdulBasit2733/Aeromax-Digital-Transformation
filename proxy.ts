@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { auth } from "@/auth";
 import { authRateLimiter, getClientIp } from "@/lib/rate-limit";
 
 // Next.js 16 Proxy convention (replaces deprecated middleware)
@@ -35,14 +36,10 @@ export async function proxy(req: NextRequest) {
     }
   }
 
-  // 2. Admin Route Protection
-  const sessionToken =
-    req.cookies.get("authjs.session-token")?.value ||
-    req.cookies.get("__Secure-authjs.session-token")?.value ||
-    req.cookies.get("next-auth.session-token")?.value ||
-    req.cookies.get("__Secure-next-auth.session-token")?.value;
-
-  const isAuthenticated = Boolean(sessionToken);
+  // 2. Admin Route Protection (cryptographic NextAuth JWT verification)
+  const session = await auth();
+  const isAuthenticated =
+    (session?.user as { role?: string } | undefined)?.role === "admin";
 
   // If visiting login while already authenticated -> redirect to dashboard
   if (pathname === "/admin/login") {

@@ -28,6 +28,7 @@ export function PublicHeader() {
 
         const sections = [
           "contact",
+          "regions",
           "approach",
           "products",
           "services",
@@ -100,7 +101,7 @@ export function PublicHeader() {
             : "bg-warm-cream/90 backdrop-blur-md py-3 sm:py-4 border-b border-deep-purple/10"
         }`}
       >
-        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 flex items-center justify-between gap-2.5 sm:gap-3">
+        <div className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-10 flex items-center justify-between gap-2.5 sm:gap-3">
           {/* Brand */}
           <BrandLogo onClick={() => scrollTo("home")} />
 

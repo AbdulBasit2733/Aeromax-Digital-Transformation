@@ -1,9 +1,15 @@
 import React from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PublicHeader } from "@/components/public-header";
 import { PublicFooter } from "@/components/public-footer";
 import { SITE_CONFIG } from "@/lib/site-config";
+import {
+  SEO_KEYWORDS,
+  buildServiceJsonLd,
+  serializeJsonLd,
+} from "@/lib/seo";
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -32,6 +38,61 @@ export async function generateStaticParams() {
     console.error("Error in generateStaticParams for services:", err);
   }
   return [];
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const res = await getServiceBySlugAction(slug);
+
+  if (!res.success || !res.data) {
+    return {
+      title: "MEP Engineering Service",
+    };
+  }
+
+  const service = res.data;
+  const title = `${service.title} — MEP Consultants in Chhatrapati Sambhajinagar (Aurangabad)`;
+  const description = `${service.overview} Certified ${service.title.toLowerCase()} & turnkey MEP consulting across Chhatrapati Sambhajinagar (Aurangabad), Shendra DMIC, Waluj MIDC, Chikalthana MIDC, and Auric Smart City.`;
+
+  return {
+    title,
+    description,
+    keywords: [
+      `${service.title} consultants`,
+      `${service.title} in Chhatrapati Sambhajinagar`,
+      `${service.title} in Aurangabad`,
+      `${service.category} contractors near me`,
+      ...SEO_KEYWORDS,
+    ],
+    alternates: {
+      canonical: `/services/${service.slug}`,
+    },
+    openGraph: {
+      title,
+      description,
+      url: `${SITE_CONFIG.url}/services/${service.slug}`,
+      type: "website",
+      locale: "en_IN",
+      images: [
+        {
+          url: service.image || "/aeromax-hero.png",
+          width: 1200,
+          height: 630,
+          alt: `${service.title} — Aeromax Engineering MEP Consultants`,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [service.image || "/aeromax-hero.png"],
+    },
+  };
 }
 
 export default async function ServiceDetailPage({
@@ -68,9 +129,16 @@ export default async function ServiceDetailPage({
 
   const serviceIcon =
     iconMap[service.icon] || <Layers className="h-6 w-6 text-vibrant-purple" />;
+  const serviceJsonLd = buildServiceJsonLd(service);
 
   return (
     <div className="flex flex-col min-h-screen bg-warm-cream text-deep-purple relative">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(serviceJsonLd),
+        }}
+      />
       {/* Subtle Blueprint CAD Grid */}
       <div
         className="absolute inset-0 opacity-[0.045] pointer-events-none"
@@ -84,8 +152,8 @@ export default async function ServiceDetailPage({
 
       <PublicHeader />
 
-      <main className="flex-1 pt-24 sm:pt-32 pb-20 sm:pb-24 px-3.5 sm:px-6 lg:px-8 relative z-10">
-        <div className="max-w-6xl mx-auto space-y-10 sm:space-y-12">
+      <main className="flex-1 pt-24 sm:pt-32 pb-20 sm:pb-24 px-4 sm:px-6 lg:px-10 relative z-10">
+        <div className="max-w-[1440px] w-full mx-auto space-y-10 sm:space-y-12">
           {/* Clean Breadcrumb Bar */}
           <nav
             aria-label="Breadcrumb"
@@ -240,7 +308,7 @@ export default async function ServiceDetailPage({
                       <span>Active industrial zones</span>
                     </dt>
                     <dd className="font-sans font-medium text-deep-purple/85 leading-snug">
-                      Shendra DMIC, Chikaltha MIDC, Waluj, and Auric Smart City
+                      Chhatrapati Sambhajinagar (Aurangabad) — Shendra DMIC, Chikalthana MIDC, Waluj MIDC, Bidkin &amp; Auric Smart City
                     </dd>
                   </div>
                 </dl>

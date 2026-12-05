@@ -163,7 +163,19 @@ pm2 startup
 
 ## 5. Configure Nginx & Free Let's Encrypt SSL
 
-### 5.1 Install the Repository Nginx Config
+### 5.1 Audit Global Nginx Variables First (Multi-App VPS)
+If your VPS already defines global Nginx settings in `/etc/nginx/nginx.conf` or `/etc/nginx/conf.d/*.conf`, inspect them before editing the site file so you don't create duplicate `limit_req_zone` or conflicting directives:
+
+```bash
+sudo nginx -T | grep -E "limit_req_zone|limit_conn_zone|client_max_body_size|server_tokens|ssl_protocols|gzip"
+```
+
+Verify that globally (or in `/etc/nginx/sites-available/aeromax`):
+- `server_tokens off;` is active.
+- `client_max_body_size` is at least `15M` (Nginx defaults to `1m`, which will reject >1MB uploads in `actions/upload.ts` with `413`).
+- `limit_req_zone` zones (`aeromax_auth`, `aeromax_general`) and `limit_conn_zone` (`aeromax_conn`) are defined **once** in `http {}` (either globally in `/etc/nginx/conf.d/rate-limits.conf` or at the top of `/etc/nginx/sites-available/aeromax`, never duplicated).
+
+### 5.2 Install or Merge the Repository Nginx Config
 ```bash
 sudo cp /var/www/aeromax/deploy/nginx/aeromax.conf /etc/nginx/sites-available/aeromax
 sudo rm -f /etc/nginx/sites-enabled/default
